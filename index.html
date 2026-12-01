@@ -1,96 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>D3cSnow</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FAF9F5">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="./elixir/icon.svg" type="image/svg+xml">
-<style>
-/* Deliberately self-contained: one small page, no shared stylesheet to keep in
-   sync. The token values match elixir/css/tokens.css. */
-:root{
-  --paper:#FAF9F5; --paper-2:#FFFDF9;
-  --ink:#2E2A24; --ink-2:#6B6459; --ink-3:#8A8175;
-  --rule:#E7E3D9; --rule-2:#D6D0C2;
-  --serif:ui-serif,Georgia,"Iowan Old Style","Times New Roman","Noto Serif TC",serif;
-  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;
-  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --paper:#171614; --paper-2:#1E1D1A;
-    --ink:#E4E0D6; --ink-2:#A29B8D; --ink-3:#7D766A;
-    --rule:#2C2A26; --rule-2:#3D3A34;
-  }
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;background:var(--paper);color:var(--ink);
-  font-family:var(--serif);font-size:17px;line-height:1.62;
-  -webkit-font-smoothing:antialiased;
-}
-.sheet{max-width:600px;margin:0 auto;padding:14vh 24px calc(72px + env(safe-area-inset-bottom))}
-
-h1{font-family:var(--serif);font-size:25px;font-weight:400;letter-spacing:.015em;margin:0}
-.sub{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-3);margin-top:4px}
-
-.index{margin:44px 0 0}
-.entry{
-  display:grid;grid-template-columns:2.4em 1fr;gap:0 16px;align-items:baseline;
-  text-decoration:none;color:inherit;
-  padding:22px 4px;border-top:1px solid var(--rule);
-  transition:background 120ms cubic-bezier(.2,0,.2,1);
-}
-.entry:last-of-type{border-bottom:1px solid var(--rule)}
-.entry:hover{background:var(--paper-2)}
-.entry .no{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-3)}
-.entry .ttl{font-size:19px}
-.entry .dsc{grid-column:2;font-size:15px;color:var(--ink-2);margin-top:4px;max-width:34em}
-
-.note{
-  margin:40px 0 0;padding-top:18px;border-top:1px solid var(--rule);
-  font-family:var(--sans);font-size:13px;line-height:1.75;color:var(--ink-3);max-width:34em;
-}
-.note em{font-style:normal;color:var(--ink-2)}
-
-@media (max-width:520px){
-  .sheet{padding:9vh 20px calc(56px + env(safe-area-inset-bottom))}
-  .index{margin-top:32px}
-  .entry{grid-template-columns:2em 1fr;gap:0 12px;padding:18px 2px}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>大體解剖 Lab 跑臺</title>
+  <meta name="description" content="從大體解剖照片辨識肌肉、神經與動脈，按單元練習或進行限時跑臺。">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-<div class="sheet">
-
-  <h1>D3cSnow</h1>
-  <div class="sub">index</div>
-
-  <nav class="index">
-    <a class="entry" href="./elixir/">
-      <span class="no">01</span>
-      <span class="ttl">Elixir</span>
-      <span class="dsc">A spaced-repetition study system — daily drills, a Leitner queue,
-        and the term roadmap. Works offline.</span>
-    </a>
-    <a class="entry" href="./cadaver-lab/" lang="zh-Hant">
-      <span class="no">02</span>
-      <span class="ttl">大體解剖 Lab 跑臺</span>
-      <span class="dsc">看大體照片練習上肢、胸腔、腹腔與骨盆腔。可選單元練習或限時跑臺。</span>
-    </a>
-  </nav>
-
-  <p class="note">
-    Elixir keeps everything in <em>this browser, on this device</em>. Nothing is uploaded
-    and there is no backend.<br>
-    Moving between devices: <em>export</em> a file from the Progress tab, then
-    <em>import</em> it on the other one.
-  </p>
-
-</div>
+<main>
+  <header><h1>大體解剖 Lab 跑臺</h1><button id="units" type="button" hidden>← 選單元</button></header>
+  <p id="loading" role="status">載入題庫中…</p>
+  <section id="setup" hidden aria-labelledby="unit-title">
+    <h2 id="unit-title" tabindex="-1">選擇單元</h2>
+    <div class="unit-grid" id="unitGrid"></div>
+    <div class="controls">
+      <label>構造<select id="type"><option value="all">全部構造</option><option value="muscle">肌肉</option><option value="nerve">神經</option><option value="artery">動脈</option><option value="vein">靜脈</option><option value="organ">器官與器官構造</option><option value="other">其他構造</option></select></label>
+      <label>模式<select id="mode"><option value="practice">單元練習</option><option value="timed">限時跑臺</option><option value="wrong">錯題複習</option></select></label>
+      <label id="timeOption" hidden>每站時間<select id="seconds"><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
+    </div>
+    <p id="setupInfo" class="muted" aria-live="polite"></p>
+    <div class="buttons"><button id="start" class="primary" type="button">開始練習</button><button id="resume" type="button" hidden>接續上次</button></div>
+  </section>
+  <section id="practice" aria-label="跑臺作答" hidden>
+    <div class="station-bar"><h2 id="station" tabindex="-1"></h2><span id="timer" role="timer" hidden></span><button id="zoom" type="button">放大照片</button></div>
+    <figure>
+      <div id="viewport">
+        <div id="photo"><img id="specimen" alt="作答用大體解剖照片"><div id="overlays" aria-hidden="true"></div></div>
+        <p id="imageError" hidden>照片載入失敗。可跳過這一站。</p>
+      </div>
+      <figcaption id="orientation"></figcaption>
+    </figure>
+    <form id="answerForm">
+      <label for="answer" id="prompt">辨識「？」所指的構造。</label>
+      <div class="answerrow">
+        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="輸入構造名稱" required>
+        <button class="primary" id="check" type="submit">檢查答案</button>
+      </div>
+    </form>
+    <div id="feedback" role="status"></div>
+    <div class="buttons station-actions">
+      <button id="reveal" type="button">顯示答案</button>
+      <button id="next" type="button">跳過</button>
+    </div>
+    <details id="source" hidden><summary>照片來源與授權</summary><div id="credit"></div></details>
+  </section>
+  <section id="results" hidden aria-labelledby="result-title">
+    <h2 id="result-title" tabindex="-1">本輪結果</h2>
+    <p id="score"></p>
+    <div class="buttons"><button id="retry" class="primary" type="button">複習本輪錯題</button></div>
+    <ol id="resultList"></ol>
+  </section>
+  <footer><details>
+    <summary>練習說明與參考</summary>
+    <p>照片題以大體解剖實習範圍編排。可輸入標準英文、中文與題庫列出的同義名稱。單元練習進度與錯題會保存在此瀏覽器。</p>
+    <p>選題依 B13 期末 Lab 考古詳解與 B12 傳承 Lab 解答編排。B12 解剖共筆及 Rohen 大體解剖照片圖譜第 7 版用於核對構造與辨識關係。</p>
+    <p>名詞依據 <a href="https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/" target="_blank" rel="noopener">FIPAT Terminologia Anatomica</a>。操作流程參考 <a href="https://quiz.ntumedsa.org/" target="_blank" rel="noopener">臺大醫跑臺機</a>。</p>
+    <button id="clear" type="button">清除本機練習紀錄</button>
+  </details></footer>
+</main>
 </body>
 </html>

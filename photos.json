@@ -1,0 +1,3622 @@
+[
+  {
+    "id": "axilla",
+    "file": "assets/axilla.jpg",
+    "title": "腋窩深層解剖，內側觀",
+    "regions": [
+      "axilla",
+      "upper"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Axilla.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        3,
+        21.5,
+        29,
+        5
+      ],
+      [
+        1.5,
+        33,
+        20,
+        10
+      ],
+      [
+        4,
+        47,
+        15.5,
+        10
+      ],
+      [
+        6,
+        59,
+        15,
+        10
+      ],
+      [
+        6,
+        74,
+        21,
+        11
+      ],
+      [
+        74,
+        7,
+        22,
+        17
+      ],
+      [
+        60,
+        60,
+        36,
+        10
+      ],
+      [
+        70,
+        78.5,
+        25,
+        11
+      ],
+      [
+        40,
+        83,
+        23,
+        17
+      ]
+    ],
+    "questions": [
+      {
+        "id": "median",
+        "answer": "Median nerve",
+        "zh": "正中神經",
+        "type": "nerve",
+        "target": [
+          18,
+          24
+        ],
+        "aliases": [
+          "nervus medianus"
+        ],
+        "note": "臂神經叢的終支之一；注意與腋動脈的相對位置。"
+      },
+      {
+        "id": "axillary-artery",
+        "answer": "Axillary artery",
+        "zh": "腋動脈",
+        "type": "artery",
+        "target": [
+          11,
+          37.5
+        ],
+        "aliases": [
+          "arteria axillaris"
+        ],
+        "note": "鎖骨下動脈通過第一肋外緣後延續為腋動脈。"
+      },
+      {
+        "id": "ulnar",
+        "answer": "Ulnar nerve",
+        "zh": "尺神經",
+        "type": "nerve",
+        "target": [
+          12,
+          52
+        ],
+        "aliases": [
+          "nervus ulnaris"
+        ],
+        "note": "臂神經叢內側束的終支。"
+      },
+      {
+        "id": "radial",
+        "answer": "Radial nerve",
+        "zh": "橈神經",
+        "type": "nerve",
+        "target": [
+          13,
+          64
+        ],
+        "aliases": [
+          "nervus radialis"
+        ],
+        "note": "臂神經叢後束的終支。"
+      },
+      {
+        "id": "pect-minor",
+        "answer": "Pectoralis minor",
+        "zh": "胸小肌",
+        "type": "muscle",
+        "target": [
+          85,
+          15
+        ],
+        "aliases": [
+          "pectoralis minor muscle",
+          "musculus pectoralis minor"
+        ],
+        "note": "原圖使用 lesser pectoral muscle；此處採標準名稱 Pectoralis minor。",
+        "labFocus": true
+      },
+      {
+        "id": "thoracodorsal",
+        "answer": "Thoracodorsal nerve",
+        "zh": "胸背神經",
+        "type": "nerve",
+        "target": [
+          82,
+          84
+        ],
+        "aliases": [
+          "nervus thoracodorsalis"
+        ],
+        "note": "支配闊背肌；原圖使用 latissimus dorsi nerve。",
+        "labFocus": true
+      },
+      {
+        "id": "lat",
+        "answer": "Latissimus dorsi",
+        "zh": "闊背肌",
+        "type": "muscle",
+        "target": [
+          51,
+          91
+        ],
+        "aliases": [
+          "latissimus dorsi muscle",
+          "musculus latissimus dorsi"
+        ],
+        "note": "形成腋窩後壁及後腋襞的一部分。",
+        "labFocus": true
+      }
+    ],
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/Axilla.jpg"
+  },
+  {
+    "original": "Slide1cord.JPG",
+    "file": "assets/slide1cord.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Slide1cord.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide1cord.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "brachial-plexus",
+    "title": "頸根部與肩部深層解剖",
+    "regions": [
+      "upper"
+    ],
+    "masks": [
+      [
+        38,
+        12,
+        19,
+        6
+      ],
+      [
+        66,
+        15,
+        23,
+        6
+      ],
+      [
+        57,
+        27,
+        23,
+        7
+      ],
+      [
+        24,
+        31,
+        17,
+        4
+      ],
+      [
+        37,
+        40,
+        22,
+        4
+      ],
+      [
+        47,
+        49,
+        21,
+        4
+      ],
+      [
+        63,
+        60,
+        16,
+        5
+      ],
+      [
+        77,
+        66,
+        18,
+        5
+      ],
+      [
+        12,
+        85,
+        19,
+        5
+      ],
+      [
+        11,
+        19,
+        6,
+        6
+      ],
+      [
+        9,
+        31,
+        7,
+        6
+      ],
+      [
+        9,
+        44,
+        7,
+        7
+      ],
+      [
+        8,
+        61,
+        7,
+        7
+      ],
+      [
+        10,
+        73,
+        7,
+        7
+      ]
+    ],
+    "questions": [
+      {
+        "id": "scalenus-medius",
+        "answer": "Middle scalene muscle",
+        "zh": "中斜角肌",
+        "type": "muscle",
+        "target": [
+          47,
+          15
+        ],
+        "note": "位於臂神經叢根的後方。",
+        "aliases": [
+          "middle scalene",
+          "middle scalene muscle",
+          "Scalenus medius muscle",
+          "Scalenus medius",
+          "musculus scalenus medius"
+        ],
+        "latin": "Musculus scalenus medius"
+      },
+      {
+        "id": "levator-scapulae",
+        "answer": "Levator scapulae",
+        "zh": "提肩胛肌",
+        "type": "muscle",
+        "target": [
+          78,
+          18
+        ],
+        "note": "由上頸椎橫突延伸至肩胛骨上角。",
+        "aliases": [
+          "Levator scapulae muscle"
+        ]
+      },
+      {
+        "id": "scalenus-posterior",
+        "answer": "Posterior scalene muscle",
+        "zh": "後斜角肌",
+        "type": "muscle",
+        "target": [
+          69,
+          30
+        ],
+        "note": "位於中斜角肌的後方。",
+        "aliases": [
+          "posterior scalene",
+          "posterior scalene muscle",
+          "Scalenus posterior muscle",
+          "Scalenus posterior",
+          "musculus scalenus posterior"
+        ],
+        "latin": "Musculus scalenus posterior"
+      },
+      {
+        "id": "superior-trunk",
+        "answer": "Superior trunk of brachial plexus",
+        "zh": "臂神經叢上幹",
+        "type": "nerve",
+        "target": [
+          47,
+          42
+        ],
+        "note": "一般由 C5、C6 前支匯合形成。",
+        "aliases": [
+          "superior trunk",
+          "upper trunk"
+        ]
+      },
+      {
+        "id": "posterior-cord",
+        "answer": "Posterior cord of brachial plexus",
+        "zh": "臂神經叢後束",
+        "type": "nerve",
+        "target": [
+          57,
+          51
+        ],
+        "note": "由臂神經叢三個幹的後分部匯合形成。",
+        "aliases": [
+          "posterior cord"
+        ]
+      },
+      {
+        "id": "lateral-cord",
+        "answer": "Lateral cord of brachial plexus",
+        "zh": "臂神經叢外側束",
+        "type": "nerve",
+        "target": [
+          86,
+          68
+        ],
+        "note": "由上幹與中幹的前分部匯合形成。",
+        "aliases": [
+          "lateral cord"
+        ]
+      }
+    ],
+    "note": "此照片為頸根部與頸側深層，並非後頸正中／枕下三角。"
+  },
+  {
+    "original": "Slide10AAAA.JPG",
+    "file": "assets/slide10aaaa.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Slide10AAAA.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide10AAAA.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "palm-muscles",
+    "title": "手掌淺層解剖，掌側觀",
+    "regions": [
+      "hand",
+      "upper"
+    ],
+    "masks": [
+      [
+        7,
+        7,
+        25,
+        8
+      ],
+      [
+        5,
+        27,
+        21,
+        8
+      ],
+      [
+        3,
+        56,
+        26,
+        9
+      ],
+      [
+        6,
+        82,
+        22,
+        4
+      ],
+      [
+        4,
+        88,
+        24,
+        12
+      ],
+      [
+        81,
+        9,
+        19,
+        8
+      ],
+      [
+        81,
+        24,
+        19,
+        12
+      ],
+      [
+        72,
+        42,
+        28,
+        11
+      ],
+      [
+        75,
+        57,
+        25,
+        5
+      ],
+      [
+        75,
+        68,
+        25,
+        12
+      ],
+      [
+        76,
+        85,
+        24,
+        9
+      ]
+    ],
+    "questions": [
+      {
+        "id": "apb",
+        "answer": "Abductor pollicis brevis",
+        "zh": "拇短外展肌",
+        "type": "muscle",
+        "target": [
+          19,
+          11
+        ],
+        "note": "魚際最淺層的肌肉之一。",
+        "aliases": [
+          "Abductor pollicis brevis muscle"
+        ]
+      },
+      {
+        "id": "fpb",
+        "answer": "Flexor pollicis brevis",
+        "zh": "拇短屈肌",
+        "type": "muscle",
+        "target": [
+          16,
+          31
+        ],
+        "note": "魚際肌群中參與拇指掌指關節屈曲的肌肉。",
+        "aliases": [
+          "Flexor pollicis brevis muscle"
+        ]
+      },
+      {
+        "id": "adductor-pollicis",
+        "answer": "Adductor pollicis",
+        "zh": "拇收肌",
+        "type": "muscle",
+        "target": [
+          17,
+          61
+        ],
+        "note": "位於手掌深層，具斜頭與橫頭。",
+        "aliases": [
+          "Adductor pollicis muscle"
+        ]
+      },
+      {
+        "id": "lumbricals",
+        "answer": "Lumbrical muscles",
+        "zh": "蚓狀肌",
+        "type": "muscle",
+        "target": [
+          86,
+          60
+        ],
+        "note": "由指深屈肌腱起始，止於伸肌腱膜。",
+        "aliases": [
+          "lumbricals",
+          "lumbrical muscle",
+          "Lumbrical muscles muscle"
+        ]
+      },
+      {
+        "id": "adm",
+        "answer": "Abductor digiti minimi",
+        "zh": "小指外展肌",
+        "type": "muscle",
+        "target": [
+          90,
+          12
+        ],
+        "note": "小魚際淺層肌肉，位於手掌尺側。",
+        "aliases": [
+          "abductor digiti minimi muscle of hand",
+          "Abductor digiti minimi muscle"
+        ]
+      },
+      {
+        "id": "fdmb",
+        "answer": "Flexor digiti minimi brevis",
+        "zh": "小指短屈肌",
+        "type": "muscle",
+        "target": [
+          90,
+          30
+        ],
+        "note": "小魚際肌群，屈曲小指掌指關節。",
+        "aliases": [
+          "Flexor digiti minimi brevis muscle"
+        ]
+      },
+      {
+        "id": "median-digital",
+        "answer": "Common palmar digital nerves of median nerve",
+        "zh": "正中神經之掌側總指神經",
+        "type": "nerve",
+        "target": [
+          17,
+          94
+        ],
+        "note": "正中神經在手掌的感覺分支；圖中綠色引線指向神經。",
+        "aliases": [
+          "common palmar digital branches of median nerve",
+          "common palmar digital nerves"
+        ]
+      }
+    ]
+  },
+  {
+    "original": "Hand dissection 1.jpg",
+    "file": "assets/hand-dissection-1.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Hand_dissection_1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand_dissection_1.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "palm-arteries",
+    "title": "手掌血管解剖，掌側觀",
+    "regions": [
+      "hand",
+      "upper"
+    ],
+    "masks": [
+      [
+        7,
+        4,
+        11,
+        9
+      ],
+      [
+        80,
+        5,
+        12,
+        9
+      ],
+      [
+        70,
+        46,
+        15,
+        13
+      ]
+    ],
+    "questions": [
+      {
+        "id": "radial-artery",
+        "answer": "Radial artery",
+        "zh": "橈動脈",
+        "type": "artery",
+        "target": [
+          13,
+          8
+        ],
+        "note": "經橈側腕部進入手部，主要參與形成深掌弓。",
+        "aliases": []
+      },
+      {
+        "id": "ulnar-artery",
+        "answer": "Ulnar artery",
+        "zh": "尺動脈",
+        "type": "artery",
+        "target": [
+          86,
+          9
+        ],
+        "note": "經腕部尺側進入手掌，主要參與形成淺掌弓。",
+        "aliases": []
+      },
+      {
+        "id": "common-digital",
+        "answer": "Common palmar digital arteries",
+        "zh": "掌側總指動脈",
+        "type": "artery",
+        "target": [
+          77,
+          52
+        ],
+        "note": "由淺掌弓發出，向遠端分為掌側固有指動脈。",
+        "aliases": [
+          "common digital arteries",
+          "common palmar digital artery"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "original": "Slide3DDDD.JPG",
+    "file": "assets/slide3dddd.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/df/Slide3DDDD.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide3DDDD.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "pectoral-surface",
+    "title": "胸前壁與肩部淺層解剖",
+    "regions": [
+      "pectoral",
+      "upper"
+    ],
+    "masks": [
+      [
+        40,
+        7,
+        21,
+        4
+      ],
+      [
+        38,
+        14,
+        20,
+        5
+      ],
+      [
+        13,
+        63,
+        11,
+        8
+      ],
+      [
+        53,
+        50,
+        19,
+        13
+      ],
+      [
+        28,
+        72,
+        10,
+        5
+      ]
+    ],
+    "questions": [
+      {
+        "id": "deltoid",
+        "answer": "Deltoid",
+        "zh": "三角肌",
+        "type": "muscle",
+        "target": [
+          50,
+          9
+        ],
+        "note": "覆蓋肩部，與胸大肌之間形成三角胸溝。",
+        "aliases": [
+          "deltoideus",
+          "musculus deltoideus",
+          "Deltoid muscle"
+        ]
+      },
+      {
+        "id": "pectoralis-major",
+        "answer": "Pectoralis major",
+        "zh": "胸大肌",
+        "type": "muscle",
+        "target": [
+          62,
+          57
+        ],
+        "note": "胸前壁淺層大肌肉，止於肱骨結節間溝外側唇。",
+        "aliases": [
+          "Pectoralis major muscle"
+        ]
+      },
+      {
+        "id": "median-nerve",
+        "answer": "Median nerve",
+        "zh": "正中神經",
+        "type": "nerve",
+        "target": [
+          18,
+          68
+        ],
+        "note": "可在此觀察其自腋窩向臂部延續。",
+        "aliases": []
+      }
+    ]
+  },
+  {
+    "original": "Slide13EE.JPG",
+    "file": "assets/slide13ee.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/36/Slide13EE.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide13EE.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "anterior-arm",
+    "title": "臂前側淺層解剖",
+    "regions": [
+      "upper",
+      "pectoral"
+    ],
+    "masks": [
+      [
+        18,
+        22,
+        19,
+        12
+      ],
+      [
+        79,
+        16,
+        19,
+        4
+      ],
+      [
+        80,
+        30,
+        16,
+        9
+      ],
+      [
+        19,
+        41,
+        16,
+        5
+      ],
+      [
+        25,
+        53,
+        11,
+        8
+      ],
+      [
+        73,
+        63,
+        26,
+        8
+      ],
+      [
+        74,
+        86,
+        17,
+        12
+      ]
+    ],
+    "questions": [
+      {
+        "id": "pectoralis-major",
+        "answer": "Pectoralis major",
+        "zh": "胸大肌",
+        "type": "muscle",
+        "target": [
+          28,
+          28
+        ],
+        "note": "此觀顯示其向肱骨的附著區域。",
+        "aliases": [
+          "Pectoralis major muscle"
+        ]
+      },
+      {
+        "id": "deltoid",
+        "answer": "Deltoid",
+        "zh": "三角肌",
+        "type": "muscle",
+        "target": [
+          88,
+          35
+        ],
+        "note": "覆蓋肩關節外側的肌肉。",
+        "aliases": [
+          "deltoideus",
+          "Deltoid muscle"
+        ]
+      },
+      {
+        "id": "median",
+        "answer": "Median nerve",
+        "zh": "正中神經",
+        "type": "nerve",
+        "target": [
+          31,
+          57
+        ],
+        "note": "沿臂前側伴隨肱動脈下行。",
+        "aliases": []
+      },
+      {
+        "id": "musculocutaneous",
+        "answer": "Musculocutaneous nerve",
+        "zh": "肌皮神經",
+        "type": "nerve",
+        "target": [
+          85,
+          68
+        ],
+        "note": "穿喙肱肌後行於肱二頭肌與肱肌之間。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "biceps",
+        "answer": "Biceps brachii",
+        "zh": "肱二頭肌",
+        "type": "muscle",
+        "target": [
+          83,
+          91
+        ],
+        "note": "臂前群肌，主要參與屈肘與前臂旋後。",
+        "aliases": [
+          "Biceps brachii muscle"
+        ]
+      }
+    ]
+  },
+  {
+    "original": "Slide1dj.JPG",
+    "file": "assets/slide1dj.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Slide1dj.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide1dj.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "shoulder-deep",
+    "title": "肩部與腋窩深層解剖",
+    "regions": [
+      "upper",
+      "axilla",
+      "pectoral"
+    ],
+    "masks": [
+      [
+        7,
+        18,
+        12,
+        5
+      ],
+      [
+        76,
+        9,
+        13,
+        5
+      ],
+      [
+        8,
+        29,
+        19,
+        5
+      ],
+      [
+        4,
+        45,
+        17,
+        5
+      ],
+      [
+        74,
+        28,
+        24,
+        5
+      ],
+      [
+        11,
+        60,
+        14,
+        5
+      ],
+      [
+        30,
+        63,
+        15,
+        5
+      ],
+      [
+        43,
+        68,
+        20,
+        5
+      ],
+      [
+        69,
+        72,
+        23,
+        7
+      ],
+      [
+        44,
+        77,
+        12,
+        6
+      ],
+      [
+        6,
+        85,
+        18,
+        8
+      ]
+    ],
+    "questions": [
+      {
+        "id": "axillary",
+        "answer": "Axillary nerve",
+        "zh": "腋神經",
+        "type": "nerve",
+        "target": [
+          18,
+          31
+        ],
+        "note": "由臂神經叢後束發出，與肱骨後旋動脈一起穿過四邊孔，繞至肱骨外科頸後側。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "radial",
+        "answer": "Radial nerve",
+        "zh": "橈神經",
+        "type": "nerve",
+        "target": [
+          13,
+          47
+        ],
+        "note": "臂神經叢後束的較大終支。",
+        "aliases": []
+      },
+      {
+        "id": "subclavian",
+        "answer": "Subclavian artery",
+        "zh": "鎖骨下動脈",
+        "type": "artery",
+        "target": [
+          86,
+          30
+        ],
+        "note": "通過第一肋外緣後改名腋動脈。",
+        "aliases": []
+      },
+      {
+        "id": "pectoralis",
+        "answer": "Pectoralis major",
+        "zh": "胸大肌",
+        "type": "muscle",
+        "target": [
+          82,
+          76
+        ],
+        "note": "此觀顯示胸大肌與腋窩的相對位置。",
+        "aliases": [
+          "Pectoralis major muscle"
+        ]
+      },
+      {
+        "id": "biceps",
+        "answer": "Biceps brachii",
+        "zh": "肱二頭肌",
+        "type": "muscle",
+        "target": [
+          15,
+          89
+        ],
+        "note": "長頭與短頭共同形成肱二頭肌。",
+        "aliases": [
+          "Biceps brachii muscle"
+        ]
+      }
+    ]
+  },
+  {
+    "original": "Slide3y.JPG",
+    "file": "assets/slide3y.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/93/Slide3y.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide3y.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "neck-root-vessels",
+    "title": "頸根部神經與血管解剖",
+    "regions": [
+      "upper"
+    ],
+    "masks": [
+      [
+        65,
+        5,
+        20,
+        8
+      ],
+      [
+        88,
+        15,
+        7,
+        7
+      ],
+      [
+        89,
+        27,
+        7,
+        7
+      ],
+      [
+        94,
+        36,
+        6,
+        7
+      ],
+      [
+        80,
+        40,
+        20,
+        9
+      ],
+      [
+        93,
+        47,
+        7,
+        7
+      ],
+      [
+        70,
+        55,
+        8,
+        7
+      ],
+      [
+        70,
+        62,
+        8,
+        7
+      ],
+      [
+        63,
+        24,
+        16,
+        5
+      ],
+      [
+        12,
+        35,
+        20,
+        5
+      ],
+      [
+        0,
+        49,
+        21,
+        5
+      ],
+      [
+        0,
+        54,
+        24,
+        8
+      ],
+      [
+        4,
+        64,
+        17,
+        5
+      ],
+      [
+        4,
+        78,
+        16,
+        5
+      ],
+      [
+        12,
+        89,
+        20,
+        5
+      ],
+      [
+        24,
+        81,
+        20,
+        5
+      ],
+      [
+        41,
+        66,
+        24,
+        5
+      ],
+      [
+        78,
+        60,
+        20,
+        8
+      ],
+      [
+        78,
+        85,
+        21,
+        9
+      ],
+      [
+        52,
+        89,
+        25,
+        8
+      ],
+      [
+        49,
+        60,
+        19,
+        5
+      ],
+      [
+        59,
+        49,
+        18,
+        5
+      ],
+      [
+        51,
+        39,
+        22,
+        5
+      ]
+    ],
+    "questions": [
+      {
+        "id": "subclavian",
+        "answer": "Subclavian artery",
+        "zh": "鎖骨下動脈",
+        "type": "artery",
+        "target": [
+          53,
+          69
+        ],
+        "note": "在頸根部跨越第一肋並向上肢延續。",
+        "aliases": []
+      },
+      {
+        "id": "vertebral",
+        "answer": "Vertebral artery",
+        "zh": "椎動脈",
+        "type": "artery",
+        "target": [
+          89,
+          64
+        ],
+        "note": "通常起自鎖骨下動脈第一部並進入頸椎橫突孔。",
+        "aliases": []
+      },
+      {
+        "id": "internal-thoracic",
+        "answer": "Internal thoracic artery",
+        "zh": "內胸動脈",
+        "type": "artery",
+        "target": [
+          63,
+          94
+        ],
+        "note": "起自鎖骨下動脈，沿胸骨旁向下行。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "ulnar",
+        "answer": "Ulnar nerve",
+        "zh": "尺神經",
+        "type": "nerve",
+        "target": [
+          12,
+          81
+        ],
+        "note": "由臂神經叢內側束發出。",
+        "aliases": []
+      },
+      {
+        "id": "median",
+        "answer": "Median nerve",
+        "zh": "正中神經",
+        "type": "nerve",
+        "target": [
+          13,
+          67
+        ],
+        "note": "由外側根與內側根共同形成。",
+        "aliases": []
+      }
+    ],
+    "note": "此照片為頸根部，並非後頸正中／枕下三角。"
+  },
+  {
+    "original": "Infraspinatus muscle 1.JPG",
+    "file": "assets/infraspinatus-muscle-1.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/88/Infraspinatus_muscle_1.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Infraspinatus_muscle_1.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "posterior-shoulder",
+    "title": "肩胛區深層解剖，後側觀",
+    "regions": [
+      "scapular",
+      "upper"
+    ],
+    "masks": [
+      [
+        54,
+        7,
+        16,
+        14
+      ],
+      [
+        76,
+        22,
+        24,
+        7
+      ],
+      [
+        69,
+        42,
+        24,
+        11
+      ],
+      [
+        67,
+        68,
+        20,
+        12
+      ],
+      [
+        26,
+        52,
+        16,
+        13
+      ],
+      [
+        0,
+        56,
+        16,
+        12
+      ],
+      [
+        19,
+        67,
+        12,
+        12
+      ],
+      [
+        28,
+        78,
+        20,
+        11
+      ],
+      [
+        19,
+        90,
+        25,
+        10
+      ]
+    ],
+    "questions": [
+      {
+        "id": "infraspinatus",
+        "answer": "Infraspinatus",
+        "zh": "棘下肌",
+        "type": "muscle",
+        "target": [
+          81,
+          48
+        ],
+        "note": "位於肩胛骨棘下窩，為旋轉肌袖的一部分。",
+        "aliases": [
+          "Infraspinatus muscle"
+        ]
+      },
+      {
+        "id": "teres-minor",
+        "answer": "Teres minor",
+        "zh": "小圓肌",
+        "type": "muscle",
+        "target": [
+          78,
+          74
+        ],
+        "note": "位於棘下肌下方，亦為旋轉肌袖成員。",
+        "aliases": [
+          "Teres minor muscle"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "teres-major",
+        "answer": "Teres major",
+        "zh": "大圓肌",
+        "type": "muscle",
+        "target": [
+          38,
+          84
+        ],
+        "note": "位於小圓肌下方，構成後腋襞的一部分。",
+        "aliases": [
+          "Teres major muscle"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "radial",
+        "answer": "Radial nerve",
+        "zh": "橈神經",
+        "type": "nerve",
+        "target": [
+          25,
+          73
+        ],
+        "note": "在上臂後方沿肱骨橈神經溝走行。先辨認肱三頭肌各頭，再追蹤神經在深層的連續性。",
+        "aliases": []
+      },
+      {
+        "id": "triceps-long",
+        "answer": "Long head of triceps brachii",
+        "zh": "肱三頭肌長頭",
+        "type": "muscle",
+        "target": [
+          34,
+          58
+        ],
+        "note": "起自肩胛骨盂下結節。",
+        "aliases": [
+          "triceps brachii long head",
+          "long head of triceps brachii muscle",
+          "Long head of triceps brachii muscle"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "deltoid",
+        "answer": "Deltoid",
+        "zh": "三角肌",
+        "type": "muscle",
+        "target": [
+          62,
+          14
+        ],
+        "note": "反折後可暴露深面的旋轉肌袖。",
+        "aliases": [
+          "deltoideus",
+          "Deltoid muscle"
+        ]
+      }
+    ]
+  },
+  {
+    "original": "Trapezius muscle.JPG",
+    "file": "assets/trapezius-muscle.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Trapezius_muscle.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Trapezius_muscle.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "superficial-back",
+    "title": "上背部淺層解剖，後側觀",
+    "regions": [
+      "scapular"
+    ],
+    "masks": [
+      [
+        38,
+        47,
+        28,
+        8
+      ],
+      [
+        10,
+        88,
+        25,
+        10
+      ],
+      [
+        73,
+        84,
+        26,
+        12
+      ]
+    ],
+    "questions": [
+      {
+        "id": "trapezius",
+        "answer": "Trapezius",
+        "zh": "斜方肌",
+        "type": "muscle",
+        "target": [
+          52,
+          51
+        ],
+        "note": "淺背肌，附著於肩胛棘與肩峰。",
+        "aliases": [
+          "Trapezius muscle"
+        ]
+      },
+      {
+        "id": "latissimus",
+        "answer": "Latissimus dorsi",
+        "zh": "闊背肌",
+        "type": "muscle",
+        "target": [
+          22,
+          94
+        ],
+        "note": "廣大的淺背肌，向肱骨延伸並構成後腋襞。",
+        "aliases": [
+          "Latissimus dorsi muscle"
+        ]
+      }
+    ]
+  },
+  {
+    "original": "Slide15f.JPG",
+    "file": "assets/slide15f.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/77/Slide15f.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide15f.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "id": "lateral-neck",
+    "title": "頸側深層解剖，側面觀",
+    "regions": [
+      "neck"
+    ],
+    "masks": [
+      [
+        0,
+        3,
+        35,
+        56
+      ]
+    ],
+    "questions": [
+      {
+        "id": "splenius",
+        "answer": "Splenius capitis",
+        "zh": "頭夾肌",
+        "type": "muscle",
+        "target": [
+          89,
+          26
+        ],
+        "note": "原圖編號15；位於頸後外側，深於胸鎖乳突肌及斜方肌。",
+        "aliases": [
+          "Splenius capitis muscle"
+        ],
+        "labFocus": true
+      }
+    ],
+    "note": "這張標本由外側暴露頸後肌。原圖左側對照表已遮蔽。",
+    "markerMode": "number"
+  },
+  {
+    "id": "nuchal-layers",
+    "file": "assets/posterior-neck.jpg",
+    "title": "後頸分層解剖，後側觀",
+    "regions": [
+      "neck"
+    ],
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5111321/figure/F4/",
+    "imageUrl": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/c045/5111321/1af4c56ebf0a/JCVJS-7-204-g004.jpg",
+    "author": "Sukhdeep Singh Jhawar, Maximiliano Nunez, Paolo Pacca, Daniel Seclen Voscoboinik, Huy Truong",
+    "license": "CC BY-NC-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "note": "正常大體標本的分層解剖研究圖，非病人術中照。出自 Jhawar et al., 2016, Figure 4。血管灌注染色並有肌肉反折；使用僅限非商業，圖片衍生內容遵守相同授權。",
+    "masks": [
+      [
+        22,
+        7.5,
+        6,
+        2.3
+      ],
+      [
+        32,
+        7.5,
+        6,
+        2.3
+      ],
+      [
+        79,
+        8.3,
+        10,
+        2.3
+      ],
+      [
+        89,
+        12.8,
+        11,
+        2.3
+      ],
+      [
+        18.5,
+        35.7,
+        9,
+        2.3
+      ],
+      [
+        30,
+        33.2,
+        9,
+        2.3
+      ],
+      [
+        68,
+        28.1,
+        10,
+        2.3
+      ],
+      [
+        54.7,
+        32.8,
+        6,
+        4
+      ],
+      [
+        63,
+        34,
+        10,
+        2.5
+      ],
+      [
+        59.5,
+        41,
+        8,
+        2.3
+      ],
+      [
+        41.5,
+        57.3,
+        8,
+        2.3
+      ],
+      [
+        54.5,
+        67.7,
+        5,
+        2.3
+      ],
+      [
+        59.5,
+        71.5,
+        5,
+        2.3
+      ],
+      [
+        11,
+        83.8,
+        8,
+        2.3
+      ],
+      [
+        18,
+        89,
+        10,
+        2.3
+      ],
+      [
+        34,
+        93.7,
+        10,
+        2.3
+      ]
+    ],
+    "questions": [
+      {
+        "id": "semispinalis-capitis",
+        "answer": "Semispinalis capitis",
+        "zh": "頭半棘肌",
+        "type": "muscle",
+        "target": [
+          84,
+          9.4
+        ],
+        "note": "b圖；反折頭夾肌後暴露的深層肌肉。",
+        "aliases": [
+          "semispinalis capitis muscle"
+        ],
+        "crop": [
+          50,
+          0,
+          50,
+          24.5
+        ]
+      },
+      {
+        "id": "splenius-capitis",
+        "answer": "Splenius capitis",
+        "zh": "頭夾肌",
+        "type": "muscle",
+        "target": [
+          94,
+          14
+        ],
+        "note": "b圖；已向外側反折，暴露其深面的頭半棘肌。",
+        "aliases": [
+          "splenius capitis muscle"
+        ],
+        "crop": [
+          50,
+          0,
+          50,
+          24.5
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "rcp-major",
+        "answer": "Rectus capitis posterior major",
+        "zh": "頭後大直肌",
+        "type": "muscle",
+        "target": [
+          68,
+          35.2
+        ],
+        "note": "d圖；形成枕下三角的上內側界。",
+        "aliases": [
+          "rectus capitis posterior major muscle"
+        ],
+        "crop": [
+          50,
+          24.5,
+          50,
+          25.5
+        ]
+      },
+      {
+        "id": "rcp-minor",
+        "answer": "Rectus capitis posterior minor",
+        "zh": "頭後小直肌",
+        "type": "muscle",
+        "target": [
+          73,
+          29.2
+        ],
+        "note": "d圖；位於頭後大直肌內側。",
+        "aliases": [
+          "rectus capitis posterior minor muscle"
+        ],
+        "crop": [
+          50,
+          24.5,
+          50,
+          25.5
+        ]
+      },
+      {
+        "id": "obliquus-superior",
+        "answer": "Obliquus capitis superior",
+        "zh": "頭上斜肌",
+        "type": "muscle",
+        "target": [
+          57.7,
+          34.8
+        ],
+        "note": "d圖；形成枕下三角的上外側界。",
+        "aliases": [
+          "obliquus capitis superior muscle",
+          "superior oblique muscle of head"
+        ],
+        "crop": [
+          50,
+          24.5,
+          50,
+          25.5
+        ]
+      },
+      {
+        "id": "obliquus-inferior",
+        "answer": "Obliquus capitis inferior",
+        "zh": "頭下斜肌",
+        "type": "muscle",
+        "target": [
+          63.5,
+          42.1
+        ],
+        "note": "d圖；形成枕下三角的下外側界。",
+        "aliases": [
+          "obliquus capitis inferior muscle",
+          "inferior oblique muscle of head"
+        ],
+        "crop": [
+          50,
+          24.5,
+          50,
+          25.5
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "suboccipital",
+        "answer": "Suboccipital nerve",
+        "zh": "枕下神經",
+        "type": "nerve",
+        "target": [
+          23,
+          90.1
+        ],
+        "note": "g圖；C1後支行於椎動脈下方及寰椎後弓上方。",
+        "aliases": [
+          "dorsal ramus of C1",
+          "posterior ramus of C1",
+          "C1 dorsal ramus"
+        ],
+        "crop": [
+          0,
+          75,
+          50,
+          25
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "deep-forearm",
+    "file": "assets/forearm-deep.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide8MMMM.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "title": "遠端前臂，前側深層",
+    "regions": [
+      "upper",
+      "forearm"
+    ],
+    "masks": [
+      [
+        0.6,
+        20,
+        23.3,
+        11.2
+      ],
+      [
+        5.6,
+        41,
+        10,
+        9.7
+      ],
+      [
+        2.5,
+        59.1,
+        14.8,
+        10.5
+      ],
+      [
+        0.5,
+        84,
+        18.4,
+        6.8
+      ],
+      [
+        72.6,
+        73.6,
+        22,
+        7.5
+      ]
+    ],
+    "questions": [
+      {
+        "id": "anterior-interosseous-nerve",
+        "answer": "Anterior interosseous nerve",
+        "zh": "前骨間神經",
+        "type": "nerve",
+        "target": [
+          11,
+          25.4
+        ],
+        "note": "正中神經的分支，在骨間膜前方與前骨間動脈伴行，往遠端到達旋前方肌深面。",
+        "labFocus": true,
+        "aliases": [
+          "anterior interosseous n.",
+          "nervus interosseus anterior",
+          "AIN"
+        ],
+        "prompt": "「？」的引線標示一組伴行構造。請命名其中的神經。"
+      },
+      {
+        "id": "anterior-interosseous-artery",
+        "answer": "Anterior interosseous artery",
+        "zh": "前骨間動脈",
+        "type": "artery",
+        "target": [
+          11,
+          25.4
+        ],
+        "note": "通常由總骨間動脈發出，沿前臂骨間膜的前面下行。",
+        "labFocus": true,
+        "aliases": [
+          "arteria interossea anterior"
+        ],
+        "prompt": "「？」的引線標示一組伴行構造。請命名其中的動脈。"
+      },
+      {
+        "id": "pronator-quadratus",
+        "answer": "Pronator quadratus",
+        "zh": "旋前方肌",
+        "type": "muscle",
+        "target": [
+          10,
+          64.3
+        ],
+        "note": "肌纖維在遠端橈骨與尺骨間橫向排列，位於長屈肌腱深面。",
+        "labFocus": true,
+        "aliases": [
+          "musculus pronator quadratus"
+        ]
+      },
+      {
+        "id": "flexor-pollicis-longus",
+        "answer": "Flexor pollicis longus",
+        "zh": "拇長屈肌",
+        "type": "muscle",
+        "target": [
+          11,
+          87
+        ],
+        "note": "沿橈側追蹤肌腱可到達拇指末節。",
+        "labFocus": true,
+        "aliases": [
+          "musculus flexor pollicis longus"
+        ],
+        "prompt": "「？」引線所指的肌腱來自哪塊肌肉？"
+      },
+      {
+        "id": "flexor-digitorum-profundus",
+        "answer": "Flexor digitorum profundus",
+        "zh": "指深屈肌",
+        "type": "muscle",
+        "target": [
+          83,
+          77
+        ],
+        "note": "指深屈肌腱延伸至第 2–5 指遠端指骨，可屈曲遠端指間關節。",
+        "labFocus": true,
+        "aliases": [
+          "musculus flexor digitorum profundus"
+        ],
+        "prompt": "「？」引線所指的一組肌腱來自哪塊肌肉？"
+      }
+    ]
+  },
+  {
+    "id": "palm-arch",
+    "file": "assets/superficial-palmar-arch.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Slide15RRR.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "title": "手掌，掌側淺層",
+    "regions": [
+      "upper",
+      "hand"
+    ],
+    "masks": [
+      [
+        8.1,
+        5.6,
+        17,
+        7
+      ],
+      [
+        70.8,
+        7.3,
+        18.2,
+        6.9
+      ],
+      [
+        75.7,
+        16.1,
+        21,
+        7.3
+      ],
+      [
+        71.9,
+        26.2,
+        17.9,
+        10.5
+      ],
+      [
+        6.4,
+        22.4,
+        11.7,
+        7.3
+      ],
+      [
+        4.2,
+        37,
+        18.7,
+        7.4
+      ],
+      [
+        72,
+        40.3,
+        27.4,
+        11
+      ],
+      [
+        75.1,
+        54.7,
+        21,
+        4
+      ],
+      [
+        3.5,
+        74.9,
+        24.8,
+        8.6
+      ]
+    ],
+    "questions": [
+      {
+        "id": "superficial-palmar-arch",
+        "answer": "Superficial palmar arch",
+        "zh": "淺掌弓",
+        "type": "artery",
+        "target": [
+          84,
+          46
+        ],
+        "note": "通常主要由尺動脈形成，位於掌腱膜深面和屈肌腱淺面，發出掌側總指動脈。",
+        "labFocus": true,
+        "aliases": [
+          "superficial palmar arterial arch",
+          "arcus palmaris superficialis",
+          "掌淺弓"
+        ],
+        "prompt": "「？」引線標示掌部淺層的血管弓。請命名其中的動脈弓。"
+      },
+      {
+        "id": "abductor-minimi",
+        "answer": "Abductor digiti minimi",
+        "zh": "小指外展肌",
+        "type": "muscle",
+        "target": [
+          86,
+          19.5
+        ],
+        "note": "在小魚際最尺側，沿小指尺側辨識。",
+        "labFocus": true
+      },
+      {
+        "id": "flexor-minimi",
+        "answer": "Flexor digiti minimi brevis",
+        "zh": "小指短屈肌",
+        "type": "muscle",
+        "target": [
+          81,
+          31.5
+        ],
+        "note": "在小魚際，由外展肌往橈側找，肌腱抵達小指近節指骨底。",
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "scapular-spaces",
+    "file": "assets/scapular-spaces.webp",
+    "source": "https://frcsplast.app/learn/specimens/subscapularis-quadrangular-space",
+    "originalSource": "https://lane.stanford.edu/biomed-resources/bassett/bassettView.html?bn=91-7",
+    "author": "David L. Bassett、William B. Gruber，Stanford University Bassett Collection（91-7）。照片由 FRCS Plast Part A 裁切與標註。",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "title": "左肩帶與腋窩後壁，前側觀",
+    "regions": [
+      "axilla",
+      "scapular",
+      "upper"
+    ],
+    "masks": [],
+    "note": "肩帶已與胸廓分離。部分肌肉及血管在製備時切斷，腋動脈與多數臂神經叢分支移出視野。",
+    "questions": [
+      {
+        "id": "subscapularis",
+        "answer": "Subscapularis",
+        "zh": "肩胛下肌",
+        "type": "muscle",
+        "target": [
+          31.8,
+          51.4
+        ],
+        "note": "覆蓋肩胛骨前面的肩胛下窩，可沿肌纖維往肱骨小結節追蹤。",
+        "labFocus": true,
+        "pin": true
+      },
+      {
+        "id": "suprascapular-nerve",
+        "answer": "Suprascapular nerve",
+        "zh": "肩胛上神經",
+        "type": "nerve",
+        "target": [
+          47,
+          16.7
+        ],
+        "note": "沿肩胛骨上緣找肩胛切跡，神經通常走在肩胛上橫韌帶下方。此標本顯示切斷端。",
+        "labFocus": true,
+        "pin": true
+      },
+      {
+        "id": "thoracodorsal-nerve",
+        "answer": "Thoracodorsal nerve",
+        "zh": "胸背神經",
+        "type": "nerve",
+        "target": [
+          57.8,
+          57
+        ],
+        "note": "從腋窩後壁沿胸背血管追蹤到闊背肌深面。",
+        "labFocus": true,
+        "pin": true
+      },
+      {
+        "id": "posterior-circumflex-humeral",
+        "answer": "Posterior circumflex humeral artery",
+        "zh": "肱骨後旋動脈",
+        "type": "artery",
+        "target": [
+          63.4,
+          64.1
+        ],
+        "note": "走向四邊孔並繞過肱骨外科頸。典型標本中在四邊孔與腋神經伴行。",
+        "labFocus": true,
+        "aliases": [
+          "Posterior humeral circumflex artery",
+          "Posterior circumflex artery of humerus",
+          "Arteria circumflexa humeri posterior",
+          "PCHA",
+          "旋肱後動脈"
+        ],
+        "pin": true
+      },
+      {
+        "id": "subscapular-artery",
+        "answer": "Subscapular artery",
+        "zh": "肩胛下動脈",
+        "type": "artery",
+        "target": [
+          58.7,
+          67.3
+        ],
+        "note": "此圖為切斷端。循遠端可區分轉向肩胛骨背面的旋肩胛動脈與往闊背肌下行的胸背動脈。",
+        "labFocus": true,
+        "aliases": [
+          "arteria subscapularis"
+        ],
+        "pin": true
+      },
+      {
+        "id": "circumflex-scapular",
+        "answer": "Circumflex scapular artery",
+        "zh": "旋肩胛動脈",
+        "type": "artery",
+        "target": [
+          54.9,
+          70.6
+        ],
+        "note": "朝肩胛骨外側緣、穿過三邊孔往背側。在圖上可與繼續下行的胸背動脈分開追蹤。",
+        "labFocus": true,
+        "aliases": [
+          "Scapular circumflex artery",
+          "Circumflex artery of scapula",
+          "arteria circumflexa scapulae",
+          "肩胛旋動脈"
+        ],
+        "pin": true
+      },
+      {
+        "id": "thoracodorsal-artery",
+        "answer": "Thoracodorsal artery",
+        "zh": "胸背動脈",
+        "type": "artery",
+        "target": [
+          46.4,
+          74.7
+        ],
+        "note": "沿肩胛下動脈分支往下追到闊背肌，注意和往肩胛骨背側的分支區別。",
+        "labFocus": true,
+        "aliases": [
+          "arteria thoracodorsalis"
+        ],
+        "pin": true
+      }
+    ]
+  },
+  {
+    "id": "heart-coronary",
+    "file": "assets/heart-coronary.jpg",
+    "title": "離體心臟，心底與冠狀溝",
+    "regions": [
+      "thorax"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Coronary_arteries_1.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        8.645833333333334,
+        9.722222222222221,
+        11.770833333333334,
+        8.055555555555555
+      ],
+      [
+        27.8125,
+        3.0555555555555554,
+        16.5625,
+        8.333333333333334
+      ],
+      [
+        55.41666666666667,
+        18.88888888888889,
+        11.041666666666668,
+        8.194444444444445
+      ],
+      [
+        1.0416666666666667,
+        35.69444444444444,
+        15.520833333333334,
+        12.083333333333332
+      ],
+      [
+        83.33333333333334,
+        45.138888888888886,
+        16.354166666666668,
+        12.36111111111111
+      ],
+      [
+        9.375,
+        84.30555555555556,
+        23.75,
+        7.222222222222222
+      ],
+      [
+        90.10416666666667,
+        87.22222222222221,
+        9.270833333333334,
+        12.083333333333332
+      ]
+    ],
+    "questions": [
+      {
+        "id": "right-coronary",
+        "answer": "Right coronary artery",
+        "zh": "右冠狀動脈",
+        "type": "artery",
+        "target": [
+          8.645833333333334,
+          41.666666666666664
+        ],
+        "note": "由升主動脈右主動脈竇發出，沿右心房與右心室間的冠狀溝走行。",
+        "aliases": [
+          "RCA"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "ascending-aorta",
+        "answer": "Ascending aorta",
+        "zh": "升主動脈",
+        "type": "artery",
+        "target": [
+          33.85416666666667,
+          7.361111111111111
+        ],
+        "note": "在心底可先辨認較粗厚的動脈壁。左右冠狀動脈起於主動脈根部。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "right-auricle",
+        "answer": "Right auricle",
+        "zh": "右心耳",
+        "type": "organ",
+        "target": [
+          14.479166666666668,
+          13.75
+        ],
+        "note": "右心房向前凸出的耳狀附屬部，與右心室之間可循冠狀溝定位。",
+        "aliases": [
+          "Right atrial appendage"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "apex",
+        "answer": "Apex of heart",
+        "zh": "心尖",
+        "type": "organ",
+        "target": [
+          94.375,
+          92.63888888888889
+        ],
+        "note": "主要由左心室形成。離體標本可先用心尖與心底找方向。",
+        "aliases": [
+          "Cardiac apex",
+          "Heart apex"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "heart-atria",
+    "file": "assets/heart-atria.jpg",
+    "title": "離體心臟，心底與流出道",
+    "regions": [
+      "thorax"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Atria_1.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        5.208333333333334,
+        4.166666666666667,
+        20.416666666666668,
+        10.277777777777777
+      ],
+      [
+        73.4375,
+        10.972222222222221,
+        23.333333333333336,
+        10.13888888888889
+      ],
+      [
+        3.6458333333333335,
+        36.388888888888886,
+        12.604166666666668,
+        5.138888888888888
+      ],
+      [
+        80.83333333333334,
+        44.02777777777778,
+        16.041666666666668,
+        10.555555555555555
+      ],
+      [
+        2.604166666666667,
+        66.38888888888889,
+        15.416666666666668,
+        10.277777777777777
+      ],
+      [
+        70.20833333333334,
+        81.94444444444444,
+        23.020833333333336,
+        10.555555555555555
+      ]
+    ],
+    "questions": [
+      {
+        "id": "svc",
+        "answer": "Superior vena cava",
+        "zh": "上腔靜脈",
+        "type": "vein",
+        "target": [
+          14.583333333333334,
+          9.305555555555555
+        ],
+        "note": "在心底找到它進入右心房的開口，可與前方管壁較厚的升主動脈區分。",
+        "aliases": [
+          "SVC"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "trunk",
+        "answer": "Pulmonary trunk",
+        "zh": "肺動脈幹",
+        "type": "artery",
+        "target": [
+          84.47916666666667,
+          15.416666666666666
+        ],
+        "note": "從右心室流出道發出，在分成左右肺動脈之前稱肺動脈幹。",
+        "aliases": [
+          "Main pulmonary artery",
+          "Truncus pulmonalis",
+          "肺幹"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "pulmonary-valve",
+        "answer": "Pulmonary valve",
+        "zh": "肺動脈瓣",
+        "type": "organ",
+        "target": [
+          81.66666666666667,
+          87.63888888888889
+        ],
+        "note": "位於右心室流出道與肺動脈幹交界，可在切開後查看半月形瓣葉。",
+        "aliases": [
+          "Pulmonary semilunar valve",
+          "Pulmonic valve",
+          "肺半月瓣"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "left-auricle",
+        "answer": "Left auricle",
+        "zh": "左心耳",
+        "type": "organ",
+        "target": [
+          88.22916666666667,
+          48.888888888888886
+        ],
+        "note": "位於肺動脈幹左側，是從左心房向前伸出的附屬部。",
+        "aliases": [
+          "Left atrial appendage"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "mediastinum",
+    "file": "assets/mediastinum.jpg",
+    "title": "上縱膈與胸廓入口，前側觀",
+    "regions": [
+      "thorax"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Slide13eeee.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        5.520833333333334,
+        16.52777777777778,
+        8.333333333333334,
+        7.083333333333333
+      ],
+      [
+        61.145833333333336,
+        13.333333333333332,
+        8.645833333333334,
+        7.083333333333333
+      ],
+      [
+        33.645833333333336,
+        29.305555555555554,
+        12.1875,
+        4.722222222222222
+      ],
+      [
+        0.625,
+        33.333333333333336,
+        18.4375,
+        7.083333333333333
+      ],
+      [
+        0.625,
+        41.11111111111111,
+        14.0625,
+        9.86111111111111
+      ],
+      [
+        70.83333333333334,
+        45.0,
+        18.645833333333336,
+        6.944444444444445
+      ],
+      [
+        0.5208333333333334,
+        57.77777777777778,
+        20.416666666666668,
+        9.86111111111111
+      ],
+      [
+        0.5208333333333334,
+        75.41666666666667,
+        20.3125,
+        10.277777777777777
+      ],
+      [
+        4.166666666666667,
+        88.19444444444444,
+        17.1875,
+        6.944444444444445
+      ],
+      [
+        33.75,
+        86.25,
+        14.375,
+        7.638888888888888
+      ],
+      [
+        63.85416666666667,
+        86.94444444444444,
+        16.666666666666668,
+        4.722222222222222
+      ]
+    ],
+    "questions": [
+      {
+        "id": "right-vagus",
+        "answer": "Right vagus nerve",
+        "zh": "右迷走神經",
+        "type": "nerve",
+        "target": [
+          9.166666666666668,
+          20.13888888888889
+        ],
+        "note": "在頸根部伴隨血管下行，進入胸腔後走向肺根後方。",
+        "aliases": [
+          "Right vagus n.",
+          "Vagus nerve",
+          "迷走神經"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "left-brachiocephalic",
+        "answer": "Left brachiocephalic vein",
+        "zh": "左頭臂靜脈",
+        "type": "vein",
+        "target": [
+          10.416666666666668,
+          80.55555555555556
+        ],
+        "note": "沿上縱膈橫越到右側，與右頭臂靜脈合成上腔靜脈。",
+        "aliases": [
+          "Left innominate vein",
+          "左無名靜脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "svc",
+        "answer": "Superior vena cava",
+        "zh": "上腔靜脈",
+        "type": "vein",
+        "target": [
+          13.125,
+          90.97222222222221
+        ],
+        "note": "由左右頭臂靜脈匯合後向下進右心房。",
+        "aliases": [
+          "SVC"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "trachea",
+        "answer": "Trachea",
+        "zh": "氣管",
+        "type": "organ",
+        "target": [
+          39.47916666666667,
+          31.666666666666664
+        ],
+        "note": "於大血管後方，可用氣管軟骨環與血管區別。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "pericardium",
+        "answer": "Pericardium",
+        "zh": "心包",
+        "type": "organ",
+        "target": [
+          72.60416666666667,
+          89.16666666666667
+        ],
+        "note": "心臟周圍的囊狀構造，纖維性心包上方與大血管外膜相續。",
+        "aliases": [
+          "心包膜"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "lungs",
+    "file": "assets/lungs.jpg",
+    "title": "離體胸腔臟器，前側觀",
+    "regions": [
+      "thorax"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Heart_and_lungs.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [],
+    "questions": [
+      {
+        "id": "right-lung",
+        "answer": "Right lung",
+        "zh": "右肺",
+        "type": "organ",
+        "target": [
+          34.583333333333336,
+          41.666666666666664
+        ],
+        "note": "由前面觀察時，標本右側在畫面左方。右肺通常有三葉，可找水平裂與斜裂。",
+        "aliases": [
+          "Pulmo dexter"
+        ],
+        "labFocus": true,
+        "pin": true
+      },
+      {
+        "id": "left-lung",
+        "answer": "Left lung",
+        "zh": "左肺",
+        "type": "organ",
+        "target": [
+          72.08333333333334,
+          49.30555555555556
+        ],
+        "note": "左肺通常有上下兩葉，前緣可見心切跡，與心臟朝左的輪廓一起辨識。",
+        "aliases": [
+          "Pulmo sinister"
+        ],
+        "labFocus": true,
+        "pin": true
+      }
+    ],
+    "markerMode": "pin"
+  },
+  {
+    "id": "abdomen-overview",
+    "file": "assets/abdomen-overview.jpg",
+    "title": "上腹部深層解剖",
+    "regions": [
+      "abdomen"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Abdominal_cavity.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        40.520833333333336,
+        9.444444444444445,
+        18.4375,
+        10.833333333333334
+      ],
+      [
+        19.270833333333336,
+        24.86111111111111,
+        14.270833333333334,
+        12.083333333333332
+      ],
+      [
+        1.875,
+        37.638888888888886,
+        24.270833333333336,
+        10.277777777777777
+      ],
+      [
+        56.25,
+        32.22222222222222,
+        25.104166666666668,
+        10.833333333333334
+      ],
+      [
+        69.6875,
+        46.80555555555556,
+        11.875,
+        10.0
+      ],
+      [
+        0.0,
+        63.75,
+        23.333333333333336,
+        10.0
+      ],
+      [
+        29.270833333333336,
+        75.13888888888889,
+        35.10416666666667,
+        11.11111111111111
+      ]
+    ],
+    "questions": [
+      {
+        "id": "hepatic-portal-vein",
+        "answer": "Hepatic portal vein",
+        "zh": "肝門靜脈",
+        "type": "vein",
+        "target": [
+          26.25,
+          30.555555555555554
+        ],
+        "note": "沿脾靜脈與上腸繫膜靜脈匯合處向肝門追蹤。",
+        "aliases": [
+          "Portal vein",
+          "Vena portae hepatis",
+          "門靜脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "left-gastric-vein",
+        "answer": "Left gastric vein",
+        "zh": "左胃靜脈",
+        "type": "vein",
+        "target": [
+          68.33333333333334,
+          35.69444444444444
+        ],
+        "note": "沿胃小彎區走行，通常匯入肝門靜脈。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "splenic-vein",
+        "answer": "Splenic vein",
+        "zh": "脾靜脈",
+        "type": "vein",
+        "target": [
+          75.83333333333334,
+          50.97222222222222
+        ],
+        "note": "在胰後方走向腸繫膜上靜脈，兩者形成肝門靜脈。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "smv",
+        "answer": "Superior mesenteric vein",
+        "zh": "腸繫膜上靜脈",
+        "type": "vein",
+        "target": [
+          47.1875,
+          79.72222222222221
+        ],
+        "note": "典型位置在腸繫膜上動脈右側，往胰頸後方追可找到與脾靜脈的匯合處。",
+        "aliases": [
+          "SMV",
+          "上腸繫膜靜脈",
+          "上腸系膜靜脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "common-hepatic-duct",
+        "answer": "Common hepatic duct",
+        "zh": "總肝管",
+        "type": "organ",
+        "target": [
+          9.791666666666668,
+          68.05555555555556
+        ],
+        "note": "左右肝管會合後形成總肝管，與膽囊管相接後稱總膽管。",
+        "aliases": [
+          "肝總管",
+          "Ductus hepaticus communis"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "hepatic-artery",
+    "file": "assets/hepatic-artery.jpg",
+    "title": "肝門與十二指腸上方，前側觀",
+    "regions": [
+      "abdomen"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Common_hepatic_artery.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        34.16666666666667,
+        4.861111111111111,
+        16.25,
+        10.13888888888889
+      ],
+      [
+        61.66666666666667,
+        12.222222222222221,
+        11.145833333333334,
+        10.833333333333334
+      ],
+      [
+        8.333333333333334,
+        23.055555555555554,
+        24.0625,
+        10.13888888888889
+      ],
+      [
+        44.895833333333336,
+        27.916666666666664,
+        23.854166666666668,
+        10.13888888888889
+      ],
+      [
+        13.75,
+        51.388888888888886,
+        14.895833333333334,
+        10.555555555555555
+      ],
+      [
+        63.333333333333336,
+        45.833333333333336,
+        35.10416666666667,
+        10.972222222222221
+      ],
+      [
+        47.60416666666667,
+        60.55555555555556,
+        31.5625,
+        12.916666666666666
+      ]
+    ],
+    "questions": [
+      {
+        "id": "common-hepatic-artery",
+        "answer": "Common hepatic artery",
+        "zh": "總肝動脈",
+        "type": "artery",
+        "target": [
+          56.25,
+          32.77777777777778
+        ],
+        "note": "通常由腹腔幹發出，沿胰上緣到達十二指腸上方。",
+        "aliases": [
+          "肝總動脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "proper-hepatic-artery",
+        "answer": "Proper hepatic artery",
+        "zh": "肝固有動脈",
+        "type": "artery",
+        "target": [
+          18.125,
+          26.38888888888889
+        ],
+        "note": "總肝動脈分出胃十二指腸動脈後的續段，沿肝十二指腸韌帶往肝門上行。",
+        "aliases": [
+          "Hepatic artery proper",
+          "固有肝動脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "gastroduodenal-artery",
+        "answer": "Gastroduodenal artery",
+        "zh": "胃十二指腸動脈",
+        "type": "artery",
+        "target": [
+          63.4375,
+          65.27777777777777
+        ],
+        "note": "從總肝動脈向下走到十二指腸第一部後方。",
+        "aliases": [
+          "GDA"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "right-gastric-artery",
+        "answer": "Right gastric artery",
+        "zh": "右胃動脈",
+        "type": "artery",
+        "target": [
+          21.875,
+          57.22222222222222
+        ],
+        "note": "原圖標作 pyloric artery。從幽門附近沿胃小彎追蹤，可和胃十二指腸動脈的下降走向區分。",
+        "aliases": [
+          "Pyloric artery"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "gallbladder",
+    "file": "assets/gallbladder.jpg",
+    "title": "右上腹，肝下方解剖",
+    "regions": [
+      "abdomen"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Gallbladder_and_hepatic_artery_2.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        29.270833333333336,
+        10.13888888888889,
+        16.770833333333336,
+        10.277777777777777
+      ],
+      [
+        61.04166666666667,
+        24.583333333333332,
+        11.25,
+        11.25
+      ],
+      [
+        0.0,
+        42.638888888888886,
+        29.6875,
+        9.027777777777777
+      ],
+      [
+        67.5,
+        40.69444444444444,
+        24.6875,
+        10.277777777777777
+      ],
+      [
+        25.0,
+        58.33333333333333,
+        24.895833333333336,
+        10.555555555555555
+      ],
+      [
+        73.54166666666667,
+        68.88888888888889,
+        24.583333333333336,
+        10.13888888888889
+      ],
+      [
+        11.354166666666668,
+        82.5,
+        16.354166666666668,
+        10.555555555555555
+      ],
+      [
+        76.04166666666667,
+        88.75,
+        23.645833333333336,
+        6.388888888888888
+      ]
+    ],
+    "questions": [
+      {
+        "id": "gallbladder",
+        "answer": "Gallbladder",
+        "zh": "膽囊",
+        "type": "organ",
+        "target": [
+          14.791666666666668,
+          47.5
+        ],
+        "note": "在肝臟臟面的膽囊窩內，可由囊體往膽囊頸追到膽囊管。",
+        "aliases": [
+          "Vesica biliaris",
+          "Gall bladder"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "common-hepatic-duct",
+        "answer": "Common hepatic duct",
+        "zh": "總肝管",
+        "type": "organ",
+        "target": [
+          34.375,
+          62.916666666666664
+        ],
+        "note": "在膽囊管匯入前辨識其由肝門往下延伸的管段。",
+        "aliases": [
+          "Ductus hepaticus communis",
+          "肝總管"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "mesenteric",
+    "file": "assets/mesenteric.jpg",
+    "title": "小腸與腸繫膜展開標本",
+    "regions": [
+      "abdomen"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Intestinal_arteries.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        35.9375,
+        2.2222222222222223,
+        17.395833333333336,
+        12.083333333333332
+      ],
+      [
+        40.3125,
+        46.52777777777778,
+        13.645833333333334,
+        7.777777777777778
+      ],
+      [
+        37.395833333333336,
+        79.72222222222221,
+        13.333333333333334,
+        4.444444444444445
+      ]
+    ],
+    "questions": [
+      {
+        "id": "sma",
+        "answer": "Superior mesenteric artery",
+        "zh": "腸繫膜上動脈",
+        "type": "artery",
+        "target": [
+          44.16666666666667,
+          8.333333333333334
+        ],
+        "note": "沿腸繫膜根向腸管方向展開，可見它的空腸支形成動脈弓。",
+        "aliases": [
+          "SMA",
+          "上腸繫膜動脈",
+          "腸系膜上動脈",
+          "上腸系膜動脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "arcades",
+        "answer": "Arterial arcades",
+        "zh": "動脈弓",
+        "type": "artery",
+        "target": [
+          47.5,
+          50.55555555555556
+        ],
+        "note": "空腸支在腸繫膜內彼此吻合形成弓，再分出直血管到腸壁。",
+        "aliases": [
+          "Jejunal arterial arcades",
+          "Mesenteric arterial arcades",
+          "腸繫膜動脈弓"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "jejunum",
+        "answer": "Jejunum",
+        "zh": "空腸",
+        "type": "organ",
+        "target": [
+          44.16666666666667,
+          81.94444444444444
+        ],
+        "note": "常可用較少層的動脈弓與較長的直血管輔助區分空腸與迴腸。",
+        "aliases": [],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "retroperitoneum",
+    "file": "assets/retroperitoneum.jpg",
+    "title": "腹後壁至骨盆入口",
+    "regions": [
+      "abdomen",
+      "pelvis"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Slide2ewew.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        35.520833333333336,
+        0.0,
+        4.895833333333334,
+        5.138888888888888
+      ],
+      [
+        27.291666666666668,
+        11.805555555555555,
+        4.0625,
+        4.027777777777778
+      ],
+      [
+        4.895833333333334,
+        14.722222222222221,
+        16.5625,
+        6.805555555555555
+      ],
+      [
+        0.4166666666666667,
+        25.13888888888889,
+        13.854166666666668,
+        6.527777777777778
+      ],
+      [
+        26.145833333333336,
+        27.5,
+        3.854166666666667,
+        3.75
+      ],
+      [
+        36.25,
+        25.0,
+        5.729166666666667,
+        5.833333333333333
+      ],
+      [
+        0.5208333333333334,
+        36.666666666666664,
+        10.520833333333334,
+        6.944444444444445
+      ],
+      [
+        29.270833333333336,
+        39.166666666666664,
+        4.375,
+        4.166666666666667
+      ],
+      [
+        0.5208333333333334,
+        48.33333333333333,
+        17.291666666666668,
+        6.666666666666666
+      ],
+      [
+        12.708333333333334,
+        55.69444444444444,
+        18.541666666666668,
+        7.083333333333333
+      ],
+      [
+        31.25,
+        63.33333333333333,
+        9.375,
+        7.222222222222222
+      ],
+      [
+        58.020833333333336,
+        57.08333333333333,
+        10.0,
+        3.4722222222222223
+      ],
+      [
+        65.41666666666667,
+        6.944444444444445,
+        23.958333333333336,
+        6.944444444444445
+      ],
+      [
+        81.97916666666667,
+        20.13888888888889,
+        16.770833333333336,
+        6.944444444444445
+      ],
+      [
+        23.75,
+        82.5,
+        17.604166666666668,
+        7.083333333333333
+      ],
+      [
+        68.75,
+        81.52777777777777,
+        16.5625,
+        7.083333333333333
+      ],
+      [
+        77.08333333333334,
+        89.30555555555556,
+        13.75,
+        6.666666666666666
+      ]
+    ],
+    "questions": [
+      {
+        "id": "inferior-mesenteric-artery",
+        "answer": "Inferior mesenteric artery",
+        "zh": "腸繫膜下動脈",
+        "type": "artery",
+        "target": [
+          77.8125,
+          10.416666666666666
+        ],
+        "note": "由腹主動脈較低處發出、起點在主動脈分叉上方，標本上沿左下行追蹤。",
+        "aliases": [
+          "IMA",
+          "下腸繫膜動脈",
+          "腸系膜下動脈",
+          "下腸系膜動脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "femoral-nerve",
+        "answer": "Femoral nerve",
+        "zh": "股神經",
+        "type": "nerve",
+        "target": [
+          6.145833333333334,
+          40.0
+        ],
+        "note": "由腰神經叢發出，自腰大肌外側緣走向髂肌表面與腹股溝韌帶下方。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "obturator-nerve",
+        "answer": "Obturator nerve",
+        "zh": "閉孔神經",
+        "type": "nerve",
+        "target": [
+          6.979166666666667,
+          28.333333333333332
+        ],
+        "note": "自腰大肌內側緣出現，循骨盆側壁到閉孔管。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "lumbosacral-trunk",
+        "answer": "Lumbosacral trunk",
+        "zh": "腰薦幹",
+        "type": "nerve",
+        "target": [
+          8.333333333333334,
+          51.666666666666664
+        ],
+        "note": "由部分 L4 前支與 L5 前支組成，越過薦骨翼接入薦神經叢。",
+        "aliases": [
+          "腰骶幹"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "external-iliac-artery",
+        "answer": "Left external iliac artery",
+        "zh": "左髂外動脈",
+        "type": "artery",
+        "target": [
+          90.41666666666667,
+          23.61111111111111
+        ],
+        "note": "沿骨盆緣朝腹股溝韌帶深面走行，越過後延續為股動脈。",
+        "aliases": [
+          "External iliac artery",
+          "髂外動脈"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "common-iliac-artery",
+        "answer": "Right common iliac artery",
+        "zh": "右總髂動脈",
+        "type": "artery",
+        "target": [
+          11.979166666666668,
+          18.61111111111111
+        ],
+        "note": "在腹主動脈分叉後向下走行，分成髂內及髂外動脈。",
+        "aliases": [
+          "Common iliac artery",
+          "總髂動脈"
+        ],
+        "labFocus": true
+      }
+    ]
+  },
+  {
+    "id": "pelvis-overview",
+    "file": "assets/pelvis-overview.jpg",
+    "title": "女性骨盆腔，上方觀",
+    "regions": [
+      "pelvis"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Anatomical_dissection_of_the_pelvic_cavity.jpg",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        82.29166666666667,
+        3.4722222222222223,
+        17.708333333333336,
+        42.083333333333336
+      ]
+    ],
+    "questions": [
+      {
+        "id": "bladder",
+        "answer": "Urinary bladder",
+        "zh": "膀胱",
+        "type": "organ",
+        "target": [
+          43.22916666666667,
+          86.66666666666667
+        ],
+        "note": "在子宮前方，靠近恥骨聯合後方。",
+        "aliases": [
+          "Bladder",
+          "Vesica urinaria"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "uterus",
+        "answer": "Uterus",
+        "zh": "子宮",
+        "type": "organ",
+        "target": [
+          42.395833333333336,
+          55.138888888888886
+        ],
+        "note": "位於膀胱與直腸之間，應配合前後方向確認。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "rectum",
+        "answer": "Rectum",
+        "zh": "直腸",
+        "type": "organ",
+        "target": [
+          38.4375,
+          30.13888888888889
+        ],
+        "note": "位於子宮後方與薦骨前方，向下續接肛管。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "ovary",
+        "answer": "Right ovary",
+        "zh": "右卵巢",
+        "type": "organ",
+        "target": [
+          33.75,
+          41.52777777777778
+        ],
+        "note": "位於子宮外側，與鄰近的輸卵管及支持韌帶對照辨認。",
+        "aliases": [
+          "Ovary",
+          "卵巢"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "round-ligament",
+        "answer": "Round ligament of uterus",
+        "zh": "子宮圓韌帶",
+        "type": "other",
+        "target": [
+          12.5,
+          66.80555555555556
+        ],
+        "note": "自子宮角向前外側延伸，經深腹股溝環進入腹股溝管。",
+        "aliases": [
+          "Round ligament of the uterus",
+          "Uterine round ligament",
+          "Ligamentum teres uteri"
+        ],
+        "labFocus": true
+      }
+    ],
+    "markerMode": "number"
+  },
+  {
+    "id": "pelvis-ureter",
+    "file": "assets/pelvis-ureter.jpg",
+    "title": "女性骨盆側壁，側方深層",
+    "regions": [
+      "pelvis"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Ureter_and_uterine_artery.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        84.6875,
+        7.361111111111111,
+        15.0,
+        34.02777777777778
+      ]
+    ],
+    "questions": [
+      {
+        "id": "obturator-nerve",
+        "answer": "Obturator nerve",
+        "zh": "閉孔神經",
+        "type": "nerve",
+        "target": [
+          26.5625,
+          15.13888888888889
+        ],
+        "note": "沿骨盆側壁前行，向閉孔管走，辨認時追蹤其遠端。",
+        "aliases": [
+          "Nervus obturatorius"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "uterine-artery",
+        "answer": "Uterine artery",
+        "zh": "子宮動脈",
+        "type": "artery",
+        "target": [
+          32.8125,
+          54.30555555555556
+        ],
+        "note": "通常從髂內動脈前支發出，在子宮頸外側跨過輸尿管上方後往子宮走。",
+        "aliases": [
+          "Arteria uterina"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "ureter",
+        "answer": "Ureter",
+        "zh": "輸尿管",
+        "type": "organ",
+        "target": [
+          73.85416666666667,
+          17.36111111111111
+        ],
+        "note": "循骨盆側壁往膀胱走。在靠近子宮頸的地方通常從子宮動脈下方通過。",
+        "aliases": [],
+        "labFocus": true
+      },
+      {
+        "id": "internal-iliac-artery",
+        "answer": "Right internal iliac artery",
+        "zh": "右髂內動脈",
+        "type": "artery",
+        "target": [
+          69.16666666666667,
+          10.0
+        ],
+        "note": "由總髂動脈分出後向骨盆深處走，與沿骨盆緣往腹股溝的髂外動脈區分。",
+        "aliases": [
+          "Internal iliac artery",
+          "髂內動脈",
+          "Hypogastric artery"
+        ],
+        "labFocus": true
+      }
+    ],
+    "markerMode": "number"
+  },
+  {
+    "id": "pelvis-sacral",
+    "file": "assets/pelvis-sacral.jpg",
+    "title": "骨盆後壁，前側觀",
+    "regions": [
+      "pelvis"
+    ],
+    "source": "https://commons.wikimedia.org/wiki/File:Sacral_plexus.JPG",
+    "author": "Anatomist90",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "masks": [
+      [
+        82.29166666666667,
+        0.0,
+        17.708333333333336,
+        40.69444444444444
+      ],
+      [
+        18.020833333333336,
+        29.02777777777778,
+        4.791666666666667,
+        7.222222222222222
+      ],
+      [
+        21.875,
+        52.22222222222222,
+        5.3125,
+        6.944444444444445
+      ],
+      [
+        24.270833333333336,
+        68.05555555555556,
+        4.0625,
+        5.833333333333333
+      ],
+      [
+        27.708333333333336,
+        72.77777777777777,
+        3.75,
+        5.0
+      ],
+      [
+        55.520833333333336,
+        28.333333333333332,
+        5.520833333333334,
+        6.805555555555555
+      ],
+      [
+        52.395833333333336,
+        48.888888888888886,
+        5.3125,
+        7.361111111111111
+      ],
+      [
+        52.708333333333336,
+        66.11111111111111,
+        4.166666666666667,
+        5.833333333333333
+      ],
+      [
+        50.10416666666667,
+        74.44444444444444,
+        4.166666666666667,
+        5.833333333333333
+      ]
+    ],
+    "questions": [
+      {
+        "id": "lumbosacral-trunk",
+        "answer": "Lumbosacral trunk",
+        "zh": "腰薦幹",
+        "type": "nerve",
+        "target": [
+          35.3125,
+          7.638888888888888
+        ],
+        "note": "跨越薦骨翼後與薦神經前支在骨盆後壁會合。",
+        "aliases": [
+          "腰骶幹"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "sacral-sympathetic",
+        "answer": "Sacral part of sympathetic trunk",
+        "zh": "交感幹薦部",
+        "type": "nerve",
+        "target": [
+          35.833333333333336,
+          16.666666666666668
+        ],
+        "note": "位於薦骨前面、薦前孔內側，可與位置較外側且較粗的薦神經前支區分。",
+        "aliases": [
+          "Sacral sympathetic trunk",
+          "Sacral sympathetic chain",
+          "薦交感幹",
+          "薦部交感幹"
+        ],
+        "labFocus": true
+      },
+      {
+        "id": "internal-iliac-vein",
+        "answer": "Left internal iliac vein",
+        "zh": "左髂內靜脈",
+        "type": "vein",
+        "target": [
+          66.04166666666667,
+          50.69444444444444
+        ],
+        "note": "收集骨盆靜脈回流，向上與髂外靜脈合為總髂靜脈。",
+        "aliases": [
+          "Internal iliac vein",
+          "髂內靜脈"
+        ],
+        "labFocus": true
+      }
+    ],
+    "markerMode": "number"
+  },
+  {
+    "id": "abdominal-wall-bassett",
+    "file": "assets/abdominal-wall-bassett.webp",
+    "title": "左下腹壁與腹股溝，前側深層",
+    "regions": [
+      "abdomen"
+    ],
+    "masks": [],
+    "source": "https://frcsplast.app/learn/specimens/inguinal-abdominal-wall-female",
+    "originalSource": "https://lane.stanford.edu/biomed-resources/bassett/bassettView.html?bn=137-6",
+    "author": "David L. Bassett、William B. Gruber，Stanford University Bassett Collection（137-6）。照片由 FRCS Plast Part A 裁切與標註。",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "questions": [
+      {
+        "id": "inferior-epigastric-artery",
+        "answer": "Inferior epigastric artery",
+        "zh": "下腹壁動脈",
+        "type": "artery",
+        "target": [
+          40.7,
+          23
+        ],
+        "note": "由髂外動脈發出後向內上方走行，是辨認深腹股溝環與腹股溝三角的界標。",
+        "aliases": [
+          "Arteria epigastrica inferior",
+          "腹壁下動脈"
+        ],
+        "pin": true,
+        "labFocus": true
+      },
+      {
+        "id": "internal-oblique",
+        "answer": "Internal abdominal oblique muscle",
+        "zh": "腹內斜肌",
+        "type": "muscle",
+        "target": [
+          54.6,
+          6.8
+        ],
+        "note": "位於腹外斜肌深面與腹橫肌淺面。沿腹壁向內可追蹤至腱膜。",
+        "aliases": [
+          "Internal oblique",
+          "Internal oblique muscle",
+          "Musculus obliquus internus abdominis"
+        ],
+        "pin": true,
+        "labFocus": true
+      },
+      {
+        "id": "transversus",
+        "answer": "Transversus abdominis",
+        "zh": "腹橫肌",
+        "type": "muscle",
+        "target": [
+          67.4,
+          13
+        ],
+        "note": "三層扁平腹肌中最深的一層，肌纖維多呈橫向。",
+        "aliases": [
+          "Transverse abdominal muscle",
+          "Musculus transversus abdominis"
+        ],
+        "pin": true,
+        "labFocus": true
+      },
+      {
+        "id": "ilioinguinal",
+        "answer": "Ilioinguinal nerve",
+        "zh": "髂腹股溝神經",
+        "type": "nerve",
+        "target": [
+          61,
+          24.9
+        ],
+        "note": "沿下腹壁肌層走向腹股溝管，最後由淺腹股溝環穿出。",
+        "aliases": [
+          "Nervus ilioinguinalis"
+        ],
+        "pin": true,
+        "labFocus": true
+      },
+      {
+        "id": "inguinal-ligament",
+        "answer": "Inguinal ligament",
+        "zh": "腹股溝韌帶",
+        "type": "other",
+        "target": [
+          50.3,
+          51.9
+        ],
+        "note": "由腹外斜肌腱膜下緣形成，從髂前上棘連到恥骨結節。",
+        "aliases": [
+          "Ligamentum inguinale"
+        ],
+        "pin": true,
+        "labFocus": true
+      },
+      {
+        "id": "rectus",
+        "answer": "Rectus abdominis",
+        "zh": "腹直肌",
+        "type": "muscle",
+        "target": [
+          25.8,
+          17.6
+        ],
+        "note": "照片中腹直肌已向內側翻起，露出後方的層次與下腹壁血管。",
+        "aliases": [
+          "Musculus rectus abdominis"
+        ],
+        "pin": true,
+        "labFocus": true
+      }
+    ]
+  }
+]
