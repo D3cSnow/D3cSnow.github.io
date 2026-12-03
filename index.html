@@ -1,64 +1,8 @@
 <!doctype html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>大體解剖 Lab 跑臺</title>
-  <meta name="description" content="從大體解剖照片辨識肌肉、神經與動脈，按單元練習或進行限時跑臺。">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
-</head>
-<body>
-<main>
-  <header><h1>大體解剖 Lab 跑臺</h1><button id="units" type="button" hidden>← 選單元</button></header>
-  <p id="loading" role="status">載入題庫中…</p>
-  <section id="setup" hidden aria-labelledby="unit-title">
-    <h2 id="unit-title" tabindex="-1">選擇單元</h2>
-    <div class="unit-grid" id="unitGrid"></div>
-    <div class="controls">
-      <label>構造<select id="type"><option value="all">全部構造</option><option value="muscle">肌肉</option><option value="nerve">神經</option><option value="artery">動脈</option><option value="vein">靜脈</option><option value="organ">器官與器官構造</option><option value="other">其他構造</option></select></label>
-      <label>模式<select id="mode"><option value="practice">單元練習</option><option value="timed">限時跑臺</option><option value="wrong">錯題複習</option></select></label>
-      <label id="timeOption" hidden>每站時間<select id="seconds"><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
-    </div>
-    <p id="setupInfo" class="muted" aria-live="polite"></p>
-    <div class="buttons"><button id="start" class="primary" type="button">開始練習</button><button id="resume" type="button" hidden>接續上次</button></div>
-  </section>
-  <section id="practice" aria-label="跑臺作答" hidden>
-    <div class="station-bar"><h2 id="station" tabindex="-1"></h2><span id="timer" role="timer" hidden></span><button id="zoom" type="button">放大照片</button></div>
-    <figure>
-      <div id="viewport">
-        <div id="photo"><img id="specimen" alt="作答用大體解剖照片"><div id="overlays" aria-hidden="true"></div></div>
-        <p id="imageError" hidden>照片載入失敗。可跳過這一站。</p>
-      </div>
-      <figcaption id="orientation"></figcaption>
-    </figure>
-    <form id="answerForm">
-      <label for="answer" id="prompt">辨識「？」所指的構造。</label>
-      <div class="answerrow">
-        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="輸入構造名稱" required>
-        <button class="primary" id="check" type="submit">檢查答案</button>
-      </div>
-    </form>
-    <div id="feedback" role="status"></div>
-    <div class="buttons station-actions">
-      <button id="reveal" type="button">顯示答案</button>
-      <button id="next" type="button">跳過</button>
-    </div>
-    <details id="source" hidden><summary>照片來源與授權</summary><div id="credit"></div></details>
-  </section>
-  <section id="results" hidden aria-labelledby="result-title">
-    <h2 id="result-title" tabindex="-1">本輪結果</h2>
-    <p id="score"></p>
-    <div class="buttons"><button id="retry" class="primary" type="button">複習本輪錯題</button></div>
-    <ol id="resultList"></ol>
-  </section>
-  <footer><details>
-    <summary>練習說明與參考</summary>
-    <p>照片題以大體解剖實習範圍編排。可輸入標準英文、中文與題庫列出的同義名稱。單元練習進度與錯題會保存在此瀏覽器。</p>
-    <p>選題依 B13 期末 Lab 考古詳解與 B12 傳承 Lab 解答編排。B12 解剖共筆及 Rohen 大體解剖照片圖譜第 7 版用於核對構造與辨識關係。</p>
-    <p>名詞依據 <a href="https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/" target="_blank" rel="noopener">FIPAT Terminologia Anatomica</a>。操作流程參考 <a href="https://quiz.ntumedsa.org/" target="_blank" rel="noopener">臺大醫跑臺機</a>。</p>
-    <button id="clear" type="button">清除本機練習紀錄</button>
-  </details></footer>
-</main>
-</body>
-</html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122f38"><title>醫學實驗複習室 · D3cSnow</title><link rel="stylesheet" href="physiology/index.htmlstudy.css"></head>
+<body><header class="mast"><div class="wrap"><b>D3cSnow</b><span>醫學實驗複習室</span></div></header>
+<main class="wrap"><div class="intro"><p class="kicker">MEDICAL LABORATORY</p><h1>實驗複習室</h1><p>選擇科目，開始今天的複習。</p></div>
+<section class="portals" aria-label="科目">
+<article class="portal phys"><p class="kicker">PHYSIOLOGY</p><h2>生理學實驗</h2><p>從實驗現象推回機轉，練習數據判讀、公式計算與歷屆考點。</p><div class="actions"><a class="btn" href="physiology/index.html">閱讀攻略</a><a class="secondary" href="physiology/index.html#practice">進入題庫</a></div></article>
+<article class="portal"><p class="kicker">GROSS ANATOMY</p><h2>大體解剖跑臺</h2><p>依部位辨識標本構造，透過單元練習與限時跑臺熟悉考場節奏。</p><div class="actions"><a class="btn" href="anatomy.html">進入跑臺</a></div></article>
+</section></main></body></html>
