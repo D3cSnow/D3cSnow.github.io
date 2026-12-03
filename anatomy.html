@@ -3,25 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>大體解剖 Lab 跑臺</title>
+  <title>大體解剖跑臺</title>
   <meta name="description" content="從大體解剖照片辨識肌肉、神經與動脈，按單元練習或進行限時跑臺。">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
 <main>
-  <nav><a href="index.html">複習首頁</a></nav>
-  <header><h1>大體解剖 Lab 跑臺</h1><button id="units" type="button" hidden>← 選單元</button></header>
+  <header>
+    <h1>大體解剖跑臺</h1>
+    <nav aria-label="導覽"><button id="units" type="button" hidden>選題</button><a href="./">首頁</a></nav>
+  </header>
   <p id="loading" role="status">載入題庫中…</p>
-  <section id="setup" hidden aria-labelledby="unit-title">
-    <h2 id="unit-title" tabindex="-1">選擇單元</h2>
-    <div class="unit-grid" id="unitGrid"></div>
+  <section id="setup" hidden aria-label="選題">
     <div class="controls">
+      <label>單元<select id="unit"></select></label>
       <label>構造<select id="type"><option value="all">全部構造</option><option value="muscle">肌肉</option><option value="nerve">神經</option><option value="artery">動脈</option><option value="vein">靜脈</option><option value="organ">器官與器官構造</option><option value="other">其他構造</option></select></label>
       <label>模式<select id="mode"><option value="practice">單元練習</option><option value="timed">限時跑臺</option><option value="wrong">錯題複習</option></select></label>
       <label id="timeOption" hidden>每站時間<select id="seconds"><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
     </div>
-    <p id="setupInfo" class="muted" aria-live="polite"></p>
+    <p id="setupInfo" class="muted" role="status" hidden></p>
     <div class="buttons"><button id="start" class="primary" type="button">開始練習</button><button id="resume" type="button" hidden>接續上次</button></div>
   </section>
   <section id="practice" aria-label="跑臺作答" hidden>
@@ -36,7 +37,7 @@
     <form id="answerForm">
       <label for="answer" id="prompt">辨識「？」所指的構造。</label>
       <div class="answerrow">
-        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" placeholder="輸入構造名稱" required>
+        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required>
         <button class="primary" id="check" type="submit">檢查答案</button>
       </div>
     </form>
@@ -53,12 +54,11 @@
     <div class="buttons"><button id="retry" class="primary" type="button">複習本輪錯題</button></div>
     <ol id="resultList"></ol>
   </section>
-  <footer><details>
-    <summary>練習說明與參考</summary>
-    <p>照片題以大體解剖實習範圍編排。可輸入標準英文、中文與題庫列出的同義名稱。單元練習進度與錯題會保存在此瀏覽器。</p>
-    <p>選題依 B13 期末 Lab 考古詳解與 B12 傳承 Lab 解答編排。B12 解剖共筆及 Rohen 大體解剖照片圖譜第 7 版用於核對構造與辨識關係。</p>
-    <p>名詞依據 <a href="https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/" target="_blank" rel="noopener">FIPAT Terminologia Anatomica</a>。操作流程參考 <a href="https://quiz.ntumedsa.org/" target="_blank" rel="noopener">臺大醫跑臺機</a>。</p>
-    <button id="clear" type="button">清除本機練習紀錄</button>
+  <footer id="settings"><details>
+    <summary>參考與設定</summary>
+    <p>B13 期末 Lab 詳解、B12 Lab 解答與解剖共筆、Rohen 解剖圖譜第 7 版</p>
+    <p><a href="https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/" target="_blank" rel="noopener">FIPAT 解剖名詞</a> · <a href="https://quiz.ntumedsa.org/" target="_blank" rel="noopener">臺大醫跑臺機</a></p>
+    <button id="clear" type="button">清除練習紀錄</button>
   </details></footer>
 </main>
 </body>

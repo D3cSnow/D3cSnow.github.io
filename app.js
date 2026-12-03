@@ -77,17 +77,12 @@ function matches(q, region) {
 }
 
 function updateSetup() {
-  for (const button of $('unitGrid').children) {
-    const count = bank.filter(q => matches(q, button.dataset.unit)).length;
-    button.lastElementChild.textContent = count + ' 題';
-    button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
-  }
   const length = bank.filter(q => matches(q, unit)).length;
   const timed = $('mode').value === 'timed';
   $('timeOption').hidden = !timed;
+  $('setupInfo').hidden = length > 0 && !timed;
   $('setupInfo').textContent = length === 0 ? '這個條件目前沒有題目。' :
-    timed ? `本輪 ${Math.min(length, 10)} 站。時間到自動換站，整輪結束後公布答案。` :
-      '每站答完立即檢查，最後可複習本輪錯題。';
+    timed ? `本輪 ${Math.min(length, 10)} 站 · 到時自動換站` : '';
   $('start').disabled = length === 0;
   $('start').textContent = timed ? '開始跑臺' : $('mode').value === 'wrong' ? '開始複習' : '開始練習';
   $('resume').hidden = !previous;
@@ -98,6 +93,7 @@ function show(page) {
   screen = page;
   for (const id of ['setup', 'practice', 'results']) $(id).hidden = id !== page;
   $('units').hidden = page === 'setup';
+  $('settings').hidden = page !== 'setup';
 }
 
 function saveProgress() {
@@ -163,7 +159,7 @@ function showCredit(q) {
     link('原圖與來源說明', q.photo.source),
     element('p', q.photo.author),
     link(q.photo.license, q.photo.licenseUrl),
-    element('p', '本站加上作答標記，部分照片加遮罩或裁切，沿用原授權。'),
+    element('p', '加上作答標記，部分照片經遮罩或裁切。'),
   );
   if (q.photo.note) $('credit').append(element('p', q.photo.note));
   if (q.photo.originalSource) $('credit').append(link('館藏原圖', q.photo.originalSource));
@@ -177,7 +173,7 @@ function stopTimer() {
 function tick() {
   if (!deadline || screen !== 'practice' || inspecting) return;
   const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-  const label = '⏱ ' + seconds + ' 秒';
+  const label = seconds + ' 秒';
   if ($('timer').textContent !== label) $('timer').textContent = label;
   $('timer').classList.toggle('urgent', seconds <= 5);
   if (seconds === 0) submitTimed();
@@ -201,9 +197,9 @@ function renderStation(focus = false) {
   const timed = round.mode === 'timed' && !inspecting;
   stopTimer();
   showingLabels = false;
-  $('station').textContent = `第 ${round.index + 1} 站 / 共 ${round.questions.length} 站`;
+  $('station').textContent = `${round.index + 1} / ${round.questions.length} 站`;
   $('timer').hidden = !timed;
-  $('timer').textContent = '⏱ —';
+  $('timer').textContent = '—';
   $('timer').classList.remove('urgent');
   $('orientation').textContent = q.photo.title;
   $('prompt').textContent = q.prompt || (q.pin ? '辨識紅點中央的構造。' : '辨識「？」標記的構造。');
@@ -371,6 +367,7 @@ $('resume').onclick = () => {
     return;
   }
   unit = session.unit;
+  $('unit').value = unit;
   startRound(questions, session.mode, session);
 };
 $('units').onclick = () => {
@@ -378,7 +375,11 @@ $('units').onclick = () => {
   stopTimer();
   show('setup');
   updateSetup();
-  $('unit-title').focus();
+  $('unit').focus();
+};
+$('unit').onchange = () => {
+  unit = $('unit').value;
+  updateSetup();
 };
 $('type').onchange = updateSetup;
 $('mode').onchange = updateSetup;
@@ -452,16 +453,11 @@ fetch('photos.json')
     bank = photos.flatMap(photo => photo.questions.map(q => ({...q, id: photo.id + ':' + q.id, photo})));
     if (!units.some(([key]) => key === unit)) unit = 'all';
     for (const [key, name] of units) {
-      const button = element('button', name);
-      button.type = 'button';
-      button.dataset.unit = key;
-      button.append(element('span'));
-      button.onclick = () => {
-        unit = key;
-        updateSetup();
-      };
-      $('unitGrid').append(button);
+      const option = element('option', name);
+      option.value = key;
+      $('unit').append(option);
     }
+    $('unit').value = unit;
     $('loading').hidden = true;
     show('setup');
     updateSetup();
