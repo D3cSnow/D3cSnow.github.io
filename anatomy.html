@@ -184,7 +184,7 @@ function draw(){
     if(photo&&c.mark){x.strokeStyle='#ff1e1e';x.lineWidth=4;x.beginPath();x.arc(c.mark[0],c.mark[1],Math.max(12,f.w/55),0,7);x.stroke();}
     if(ov&&ov.end){x.strokeStyle='#22d36b';x.lineWidth=3;x.beginPath();x.arc(ov.end[0],ov.end[1],Math.max(10,f.w/70),0,7);x.stroke();}
     if(picking&&pickPt){x.strokeStyle='#22d36b';x.lineWidth=3;const r=Math.max(12,f.w/60);x.beginPath();x.arc(pickPt[0],pickPt[1],r,0,7);x.moveTo(pickPt[0]-r*1.6,pickPt[1]);x.lineTo(pickPt[0]+r*1.6,pickPt[1]);x.moveTo(pickPt[0],pickPt[1]-r*1.6);x.lineTo(pickPt[0],pickPt[1]+r*1.6);x.stroke();}
-    if(answered){x.font=`bold ${Math.max(16,Math.round(f.w/40))}px sans-serif`;x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ffe14d';x.textBaseline='bottom';
+    if(answered&&conf){x.font=`bold ${Math.max(16,Math.round(f.w/40))}px sans-serif`;x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ffe14d';x.textBaseline='bottom';
       if(end){x.textAlign=end[0]>f.w/2?'right':'left';const tx=end[0]+(end[0]>f.w/2?-8:8),ty=end[1]-8;x.strokeText(c.name,tx,ty);x.fillText(c.name,tx,ty)}
       else{x.textAlign='left';x.textBaseline='top';x.strokeText(c.name,sx+12,sy+12);x.fillText(c.name,sx+12,sy+12)}}
     x.restore();
