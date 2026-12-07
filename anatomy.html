@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大體跑台練習（含 VH Dissector）</title>
+<link rel="stylesheet" href="portal-nav.css">
 <style>
 :root{--bg:#f6f4f1;--panel:#fff;--ink:#1d1b19;--mute:#6b665f;--line:#e2ddd5;--accent:#b4232c;--ok:#1f7a4a;--bad:#b4232c;--chip:#efebe5}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161514;--panel:#201f1d;--ink:#eeeae4;--mute:#a39d94;--line:#34312d;--accent:#ff5a5f;--ok:#4cc38a;--bad:#ff6b6b;--chip:#2a2826}}
@@ -54,6 +55,7 @@ canvas{display:block;max-width:100%;max-height:calc(100vh - 110px);width:auto;he
 <body>
 <header>
   <h1>大體跑台練習</h1>
+  <a class="portal-back" href="./">← 複習入口</a>
   <select id="region" aria-label="範圍"></select>
   <select id="pool" aria-label="題目"><option value="all">全部題目</option><option value="wrong">只練錯題</option><option value="new">沒做過的</option><option value="hot">只練常考（歷屆考過≥3次）</option><option value="hot2">常考（考過≥2次）</option><option value="exam">歷屆考題原圖</option><option value="star">★ 你 docx 挑過的圖</option><option value="vh">VH 解剖步驟圖（箭頭）</option><option value="quiz">VH 小考圖（定位點）</option></select>
   <select id="secs" aria-label="計時"><option value="30">30 秒</option><option value="25">25 秒</option><option value="0">不計時</option></select>

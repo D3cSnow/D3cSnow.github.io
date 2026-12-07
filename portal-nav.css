@@ -1,0 +1,13 @@
+.portal-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-size: 0.875rem;
+  text-underline-offset: 0.2em;
+}
+
+.portal-back:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

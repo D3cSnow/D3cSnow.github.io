@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>腎臟箭頭推理</title>
+<link rel="stylesheet" href="portal-nav.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, quick to use between pages of notes
+   IDEA: a hospital lab-result slip — each scenario is a "patient", each row a value you mark high / low / unchanged
+   PICTURE: the slip itself, with ↑ ↓ — toggles and a stamped verdict after reveal
+   COLOUR and TYPE: white paper, ink #14171f, prussian #0b4f8a for correct, carmine #c1121f for wrong; Noto Sans TC
+   LAYOUT: one column, slip first, controls under it; stacks naturally on a phone */
+:root{color-scheme:light dark;--bg:#f3f1ec;--paper:#ffffff;--ink:#14171f;--mut:#5f6672;--line:#dcd8cf;--ok:#0b4f8a;--bad:#c1121f;--okbg:#e7f0fa;--badbg:#fdecee;--sel:#14171f;--selink:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101318;--paper:#181c23;--ink:#e9ebef;--mut:#9aa2ae;--line:#2c323c;--ok:#6fb1ff;--bad:#ff6b75;--okbg:#14263b;--badbg:#3a1519;--sel:#e9ebef;--selink:#101318}}
+:root[data-theme=dark]{--bg:#101318;--paper:#181c23;--ink:#e9ebef;--mut:#9aa2ae;--line:#2c323c;--ok:#6fb1ff;--bad:#ff6b75;--okbg:#14263b;--badbg:#3a1519;--sel:#e9ebef;--selink:#101318}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:4px 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar select,.bar button{min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:0 12px;font-size:16px}
+.stat{margin-left:auto;font-size:14px;color:var(--mut)}
+</style>
+<div class="wrap">
+<a class="portal-back" href="./">← 複習入口</a>
+<h1>腎臟箭頭推理</h1>
+<p class="sub">每個病人情境，把每一列標成 ↑、↓ 或 —（不太變），全部選完再按「揭曉」。題目取自林水龍老師考古常考的情境。</p>
+<div class="bar">
+<select id="mode" aria-label="出題範圍"><option value="all">全部情境隨機</option><option value="wrong">只練錯過的</option><option value="seq">照順序</option></select>
+<button id="reset" type="button">清除紀錄</button>
+<span class="stat" id="stat"></span>
+</div>
+
+<style>
+.slip{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.35);overflow:hidden}
+.head{padding:16px 18px 12px;border-bottom:2px dashed var(--line)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
+.case{font-size:clamp(20px,4vw,26px);font-weight:700;line-height:1.25;margin:6px 0 2px}
+.hint{font-size:14px;color:var(--mut);margin:2px 0 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.lab{font-weight:500}
+.tg{display:flex;gap:6px}
+.tg button{width:48px;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:20px;font-weight:700}
+.tg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.why{grid-column:1/-1;font-size:14px;color:var(--mut);display:none}
+.done .why{display:block}
+.row.ok{background:var(--okbg)}.row.bad{background:var(--badbg)}
+.row.ok .lab::after{content:"  ✓";color:var(--ok);font-weight:700}
+.row.bad .lab::after{content:attr(data-ans);color:var(--bad);font-weight:700;margin-left:6px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;border-top:2px dashed var(--line)}
+.go{min-height:46px;padding:0 22px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.go[disabled]{opacity:.35;cursor:not-allowed}
+.ghost{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent}
+.verdict{margin-left:auto;font-weight:700;font-size:18px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:480px){.row{padding:10px 12px}.head,.foot{padding-left:12px;padding-right:12px}.tg button{width:44px}}
+</style>
+<div class="slip" id="slip" aria-live="polite"></div>
+<p class="note">— 代表「不太變」或「維持正常」。部分題目有兩個可接受的答案（例如 DKA 的血鉀），選其中一個就算對。紀錄只存在這台裝置的瀏覽器裡。</p>
+</div>
+
+<script>
+{
+const U='u',D='d',N='n';
+const S=[
+{t:'心衰竭（未治療）',tag:'B10、B08、B05、B04',h:'先想：腎臟「感覺到」的有效循環血量是多還是少？',r:[
+['有效循環血量',D,'心輸出量↓，動脈端灌流不足；雖然全身水分其實變多。'],
+['腎交感神經',U,'Baroreceptor 感受低壓 → 交感↑。'],
+['Renin',U,'交感（β₁）、afferent 壓力↓、macula densa NaCl↓ 三條路都促進。'],
+['Aldosterone',U,'Ang II 刺激腎上腺。'],
+['ANP',U,'心房、心室被撐開 → ANP、BNP↑（看的是心房被撐，不是動脈血壓）。'],
+['ADH',U,'有效循環血量↓ 是非滲透壓刺激。'],
+['PCT 的 NHE3 活性',U,'Ang II（AT1）與交感（α₁）都活化 NHE3，留鈉。'],
+['RBF',D,'交感使 afferent、efferent 收縮；GFR 下降較少 → filtration fraction↑。']]},
+{t:'醛固酮瘤（原發性高醛固酮）',tag:'B09、B08、B05',h:'Aldosterone 是自己亂分泌的，不受 renin 控制。',r:[
+['血壓',U,'ENaC、NCC 過度回收 Na⁺。'],
+['Plasma renin',D,'體液、血壓上升 → JG cell 被抑制。'],
+['ANP',U,'輕度 volume expansion 撐開心房 → aldosterone escape 的機制之一。'],
+['血鉀',D,'ENaC↑ → 管腔更負 → ROMK 排 K⁺；沒有 Ang II 在近端先拿走 Na⁺。'],
+['血液 pH',U,'Intercalated cell H⁺-ATPase↑ → 代謝性鹼中毒。'],
+['TTKG',U,'Aldosterone 作用強，> 10。'],
+['水腫',N,'不會水腫：ANP 與 pressure natriuresis 使排鈉回到等於攝入（escape）。']]},
+{t:'醛固酮瘤病人輸注 2 L 生理食鹽水',tag:'B05',h:'正常人輸鹽水後 RAAS 會被壓下來，腫瘤呢？',r:[
+['Aldosterone',N,'腫瘤是 autonomous，降不下來 → 這就是確診 protocol。'],
+['Renin',D,'本來就被抑制，輸鹽水後更低。'],
+['ANP',U,'體液再增加，心房被撐開。']]},
+{t:'醛固酮瘤合併低血鉀，又給 furosemide',tag:'B09',h:'NKCC2 被擋 → 更多 Na⁺ 跑去哪裡？',r:[
+['送到 CD 的 Na⁺',U,'TAL 回收不到的 Na⁺ 往下送。'],
+['血鉀',D,'更多 Na⁺ 到 ENaC＋aldosterone 本來就高 → 排鉀更多，低血鉀更嚴重。'],
+['血液 pH',U,'H⁺ 分泌也增加，鹼中毒更嚴重。'],
+['尿鈣',U,'TAL 管腔正電位消失，Ca²⁺ paracellular 回收↓。']]},
+{t:'Liddle syndrome（ENaC β、γ 過度活化）',tag:'B03',h:'和醛固酮瘤長得很像，差在哪一個數值？',r:[
+['血壓',U,'ENaC 一直開著，Na⁺ 回收過多。'],
+['Renin',D,'體液多 → 被抑制。'],
+['Aldosterone',D,'Renin、Ang II 低 → 被抑制（和醛固酮瘤的鑑別點）。'],
+['血鉀',D,'Na⁺ 進細胞多，管腔更負 → 排 K⁺。'],
+['血液 pH',U,'代謝性鹼中毒。']]},
+{t:'分泌 renin 的腫瘤',tag:'B08',h:'從 renin 往下推整條 RAAS。',r:[
+['Renin',U,'腫瘤直接分泌。'],
+['Aldosterone',U,'Ang II↑ 刺激（續發性高醛固酮）。'],
+['血壓',U,'Ang II 收縮血管＋鈉水滯留。'],
+['血鉀',D,'Aldosterone↑ 排鉀。'],
+['血液 pH',U,'代謝性鹼中毒。']]},
+{t:'長期服用 thiazide（NCC 抑制劑）',tag:'B10、B08、B07',h:'像 Gitelman syndrome。',r:[
+['有效循環血量',D,'排鈉利尿。'],
+['Renin',U,'體液↓ → RAAS 代償。'],
+['Aldosterone',U,'Ang II↑。'],
+['血鉀',D,'更多 Na⁺ 到 CD＋aldosterone↑＋流量↑ → 排鉀。'],
+['血液 pH',U,'代謝性鹼中毒。'],
+['尿鈣',D,'低尿鈣：體液↓ 使 PCT 回收 Ca²⁺↑；DCT 細胞內 Na⁺↓ 使 TRPV5／NCX1 回收↑。'],
+['血鎂',D,'DCT 的 TRPM6 下調。'],
+['血壓',D,'長期排鈉 → 臨床用於高血壓。']]},
+{t:'服用 furosemide（NKCC2 抑制劑）',tag:'B00–B02',h:'像 Bartter syndrome；注意 macula densa 也有 NKCC2。',r:[
+['有效循環血量',D,'最強的利尿劑。'],
+['Renin',U,'體液↓，加上 macula densa 的 NKCC2 被擋 → 以為 NaCl 很少 → renin 大增。'],
+['Aldosterone',U,'跟著 Ang II。'],
+['血鉀',D,'更多 Na⁺ 與流量到 CD。'],
+['血液 pH',U,'代謝性鹼中毒。'],
+['尿鈣',U,'TAL 管腔正電位消失 → paracellular 回收↓（可治高血鈣）。'],
+['尿液濃縮能力',D,'髓質梯度靠 TAL 的 NKCC2 建立。']]},
+{t:'服用 spironolactone（aldosterone 受體拮抗劑）',tag:'',h:'把 aldosterone 的作用拿掉。',r:[
+['血鉀',U,'ENaC↓ → 失去排鉀的驅動力（保鉀利尿劑）。'],
+['血液 pH',D,'H⁺ 分泌↓，傾向代謝性酸中毒。'],
+['Renin',U,'輕度失鈉 → RAAS 代償。'],
+['Aldosterone',U,'受體被擋，負回饋失效、renin↑ → 血中 aldosterone 反而上升。']]},
+{t:'服用 ARB',tag:'B08',h:'Ang II 的作用被擋。',r:[
+['Renin',U,'Ang II 對 JG cell 的負回饋消失。'],
+['Aldosterone',D,'Ang II 無法刺激腎上腺。'],
+['血鉀',U,'Aldosterone↓ → 排鉀↓（ACEI／ARB 的副作用）。'],
+['TTKG',D,'Aldosterone 作用變弱。'],
+['PCT 的 HCO₃⁻ 再吸收',D,'Ang II 本來活化 NHE3，NHE3 的 H⁺ 是回收 HCO₃⁻ 的工具。'],
+['Intercalated cell 的 H⁺ 分泌',D,'Aldosterone↓ → H⁺-ATPase↓。']]},
+{t:'服用 ARB 又低血壓（或脫水）',tag:'B08',h:'低血壓時 GFR 原本靠什麼撐？',r:[
+['Afferent arteriole 阻力',D,'Autoregulation 已經讓 afferent 擴張。'],
+['Efferent arteriole 阻力',D,'本來靠 Ang II 收縮 efferent 撐住 P_GC，被 ARB 拿掉了。'],
+['P_GC',D,'下游水龍頭打開 → 腎小球內壓掉下來。'],
+['GFR',D,'可能大降（急性腎損傷）。']]},
+{t:'嚴重腹瀉',tag:'B05',h:'流失的是水、Na⁺、K⁺，還有 HCO₃⁻。',r:[
+['有效循環血量',D,'大量流失體液。'],
+['Renin',U,'低血容。'],
+['Aldosterone',U,'Ang II↑。'],
+['ADH',U,'低血容的非滲透壓刺激。'],
+['ANP',D,'心房沒有被撐開。'],
+['血鉀',D,'腸液含 K⁺，加上 aldosterone↑。'],
+['血液 pH',D,'腸液、胰液富含 HCO₃⁻ → 代謝性酸中毒。'],
+['腎臟 NH₄⁺ 排泄',U,'酸中毒時增加的排酸幾乎全靠 NH₄⁺（glutamine 代謝↑）。']]},
+{t:'大量嘔吐',tag:'B04',h:'吐掉的是 HCl。',r:[
+['有效循環血量',D,'失水失鹽。'],
+['Aldosterone',U,'RAAS 代償。'],
+['血鉀',D,'Aldosterone↑＋鹼中毒使 K⁺ 進細胞、腎排鉀。'],
+['血液 pH',U,'失 HCl → 代謝性鹼中毒。'],
+['尿 Cl⁻',D,'腎拚命回收 NaCl → 尿 Cl⁻ 很低（和 Bartter、Gitelman、利尿劑相反）。']]},
+{t:'SIADH',tag:'B10',h:'ADH 關不掉，但鈉的處理正常。',r:[
+['ADH',U,'不當分泌。'],
+['血清滲透壓',D,'水被留太多 → 稀釋。'],
+['血鈉',D,'稀釋性低血鈉。'],
+['尿滲透壓',U,'不當地濃（> 血清）。'],
+['Free water clearance',D,'C_H₂O 為負值。'],
+['有效循環血量',N,'Euvolemic，不水腫。'],
+['尿鈉',U,'體液稍多 → aldosterone 稍降、排鈉正常偏高。']]},
+{t:'腦部手術後中樞性尿崩症',tag:'B05',h:'下視丘或後腦下垂體受損。',r:[
+['ADH',D,'分泌不足。'],
+['尿量',U,'CD 的 AQP2 插不上去，大量低張尿。'],
+['尿滲透壓',D,'稀尿。'],
+['Free water clearance',U,'C_H₂O 為正值。'],
+['血清滲透壓',U,'失去自由水。'],
+['血鈉',U,'高血鈉、口渴。']]},
+{t:'鋰鹽造成的腎性尿崩症',tag:'',h:'ADH 有，但腎臟聽不到。',r:[
+['ADH',U,'血漿滲透壓高 → 下視丘分泌更多，但沒效。'],
+['尿滲透壓',D,'AQP2↓，尿無法濃縮。'],
+['給 desmopressin 後尿量',N,'腎臟沒反應（central DI 才會有效）。']]},
+{t:'喝太多酒',tag:'',h:'酒精對 ADH 的作用。',r:[
+['ADH',D,'酒精抑制 ADH 分泌。'],
+['尿量',U,'Water diuresis。'],
+['尿滲透壓',D,'稀尿。']]},
+{t:'泡在水裡、水深到脖子',tag:'',h:'靜水壓把下肢的血擠回胸腔。',r:[
+['回心血量',U,'中心血量增加。'],
+['ANP',U,'心房被撐開。'],
+['Renin',D,'ANP 抑制、灌流增加。'],
+['Aldosterone',D,'Renin 與 ANP 都讓它下降。'],
+['ADH',D,'心房 stretch receptor 抑制 ADH。'],
+['尿量',U,'所以泡溫泉想尿尿。']]},
+{t:'第一型糖尿病酮酸中毒（DKA）',tag:'B10、B08、B07',h:'高血糖＋酮酸＋缺 insulin。',r:[
+['有效循環血量',D,'滲透性利尿。'],
+['ADH',U,'高滲＋低血容。'],
+['Renin',U,'低血容。'],
+['血液 pH',D,'酮酸 → 代謝性酸中毒。'],
+['PaCO₂',D,'周邊化學受器 → 過度換氣（Kussmaul）代償。'],
+['濾過的 HCO₃⁻ 量',D,'Filtered load = GFR × 血漿 HCO₃⁻，血漿 HCO₃⁻ 已被酸用掉。'],
+['腎臟 NH₄⁺ 排泄',U,'PCT 的 glutamine 代謝↑，產生新的 HCO₃⁻。'],
+['血鉀（血中濃度）',[U,N],'缺 insulin、酸中毒、高滲使 K⁺ 移出細胞 → 正常或偏高；但身體總鉀因利尿而流失。']]},
+{t:'早期糖尿病的腎小球（hyperfiltration）',tag:'B08',h:'Glucose 多 → SGLT 也多 → 連帶誰被回收？',r:[
+['PCT 的 Na⁺ 再吸收',U,'SGLT1/2 表現↑，Na⁺ 一起被帶走（hyper-reabsorption）。'],
+['流到 macula densa 的 NaCl',D,'在近端就被拿走了。'],
+['Afferent arteriole 阻力',D,'TGF：NaCl 少 → NO↑、adenosine↓ → afferent 擴張。'],
+['P_GC',U,'Afferent 擴張＋RAS 收縮 efferent。'],
+['GFR',U,'Hyperfiltration，長期傷腎。']]},
+{t:'服用 SGLT2 inhibitor',tag:'B10、B08、B03、B00–B02',h:'把上一題的 hyper-reabsorption 拿掉。',r:[
+['尿糖',U,'擋住 PCT 90% 的 glucose 回收。'],
+['血糖',D,'糖從尿流失。'],
+['尿鈉',U,'SGLT2 同時帶 Na⁺。'],
+['流到 macula densa 的 NaCl',U,'近端沒回收的 Na⁺ 往下送。'],
+['P_GC',D,'TGF 使 afferent 收縮 → 矯正 hyperfiltration（腎保護）。'],
+['GFR（剛開始用藥）',D,'初期小降，長期保護腎功能。'],
+['心臟負擔',D,'利尿、降壓 → 前、後負荷↓。']]},
+{t:'Bartter syndrome（NKCC2 等失功能）',tag:'B10',h:'像吃了 furosemide。',r:[
+['血壓',[D,N],'失鹽 → 低或正常。'],
+['Renin',U,'低血容＋macula densa 的 COX-2／PGE₂ 路徑。'],
+['Aldosterone',U,'續發性高醛固酮。'],
+['血鉀',D,'更多 Na⁺ 到 CD＋aldosterone↑。'],
+['血液 pH',U,'代謝性鹼中毒。'],
+['尿鈣',[U,N],'TAL 的 paracellular 回收也壞了 → 上升或正常（不會低尿鈣）。']]},
+{t:'Gitelman syndrome（NCC 失功能）',tag:'B07、B00–B02',h:'像吃了 thiazide；兒童低血鎂、低血鉀。',r:[
+['Renin',U,'失鹽。'],
+['Aldosterone',U,'續發性。'],
+['血鉀',D,'同 thiazide。'],
+['血液 pH',U,'代謝性鹼中毒。'],
+['尿鈣',D,'低尿鈣（和 Bartter 的鑑別點）。'],
+['血鎂',D,'TRPM6 下調。']]},
+{t:'Gordon syndrome（PHA-II，NCC 過度活化）',tag:'B00–B02',h:'WNK1↑ 或 WNK4 失功能 → NCC 煞車壞了。',r:[
+['血壓',U,'DCT 回收太多 Na⁺。'],
+['Renin',D,'體液多。'],
+['Aldosterone',D,'Renin 低（所以叫 pseudohypoaldosteronism）。'],
+['血鉀',U,'送到 CD 的 Na⁺ 太少，ENaC 換不出 K⁺。'],
+['血液 pH',D,'H⁺ 也排不出去 → 高氯性代謝性酸中毒。'],
+['尿鈣',U,'高尿鈣。']]},
+{t:'PHA-I（ENaC 三個 subunit 失功能）',tag:'',h:'Aldosterone 再高也沒有東西可以作用。',r:[
+['血壓',D,'新生兒嚴重失鹽。'],
+['Aldosterone',U,'代償性大量上升，但沒用。'],
+['血鉀',U,'沒有 ENaC 就沒有排鉀的電位驅動力。'],
+['血液 pH',D,'代謝性酸中毒。']]},
+{t:'單側腎動脈狹窄（2K1C）',tag:'B08、B07',h:'被夾的腎以為血壓很低，另一顆腎看到的是高血壓。',r:[
+['Renin',U,'被夾的腎灌流↓ → JG cell 分泌。'],
+['Aldosterone',U,'Ang II↑。'],
+['血壓',U,'Renin-dependent hypertension。'],
+['ANP',N,'對側腎以 pressure natriuresis 把多的鹽水排掉，體液不太增加。'],
+['血鉀',D,'Aldosterone↑。']]},
+{t:'唯一的腎動脈狹窄（1K1C），4 週後',tag:'',h:'沒有另一顆腎幫忙排鹽水。',r:[
+['體液量',U,'鈉水滯留（volume-dependent）。'],
+['ANP',U,'大幅上升。'],
+['Renin',N,'先升，之後因體液增加、下游壓力恢復而回到接近正常。'],
+['血壓',U,'仍然高。']]},
+{t:'腎質量減少（單腎或切除 70%）後吃高鹽',tag:'B10',h:'Pressure natriuresis 還正常嗎？',r:[
+['Pressure natriuresis 能力',D,'剩下的腎用 RAAS 撐 GFR，排鈉曲線變平。'],
+['血壓（吃鹽後）',U,'鹽敏感型高血壓；改喝白開水會回來。']]},
+{t:'慢性高血壓（腎功能正常）',tag:'B07',h:'JGA 長期看到的是高灌流壓。',r:[
+['Renin 活性',D,'高灌流壓抑制 JG cell。'],
+['Afferent arteriole 阻力',U,'Myogenic 收縮、長期增厚，保護腎小球。']]},
+{t:'高鉀飲食（腎功能正常的高血壓病人）',tag:'B07',h:'血鉀稍升時，DCT 怎麼反應？',r:[
+['NCC 活性',D,'血鉀↑ 使 NCC 去磷酸化。'],
+['尿鈉',U,'更多 Na⁺ 往下送、排出。'],
+['尿鉀',U,'Na⁺ 到 CD 方便換 K⁺。'],
+['血壓',D,'效果在高血壓者明顯。']]},
+{t:'肝硬化病人用 furosemide',tag:'B10',h:'利尿劑對有效循環血量和血鉀的影響，再想到肝。',r:[
+['Renin',U,'有效循環血量更少。'],
+['BUN',U,'Prerenal：GFR↓、urea 回收↑。'],
+['血鉀',D,'利尿＋aldosterone↑。'],
+['腎臟 NH₄⁺ 合成',U,'低血鉀促進 PCT 的 glutamine → NH₄⁺。'],
+['血氨',U,'鹼中毒使 NH₃ 比例↑，肝又代謝不了 → 肝性腦病變。']]},
+{t:'COPD 慢性呼吸性酸中毒（腎的代償）',tag:'B10',h:'問題在肺，代償靠腎。',r:[
+['血漿 HCO₃⁻',U,'腎保留、新生 HCO₃⁻。'],
+['腎臟 NH₄⁺ 排泄',U,'排酸增加。'],
+['尿 HCO₃⁻',D,'幾乎為 0。'],
+['尿 pH',D,'尿液變酸。']]},
+{t:'剛到高山（過度換氣）',tag:'',h:'低 PO₂ → 周邊化學受器 → 呼吸變快。',r:[
+['PaCO₂',D,'過度換氣。'],
+['血液 pH',U,'呼吸性鹼中毒。'],
+['腎臟 HCO₃⁻ 排出',U,'腎代償，尿變鹼。'],
+['游離 Ca²⁺',D,'鹼血症使 Ca²⁺ 和蛋白結合增加（手腳發麻）。']]},
+{t:'CKD 中後期的礦物質代謝',tag:'B08、B05、B00–B02',h:'哪個最早掉、哪個最早升？',r:[
+['Klotho',D,'最早下降（腎製造）。'],
+['FGF23',U,'最早上升，抑制 PCT 磷回收。'],
+['PTH',U,'跟著上升（次發性副甲狀腺亢進）。'],
+['1α-hydroxylase 活性',D,'腎質量↓＋FGF23 抑制。'],
+['1,25-(OH)₂D',D,'同上。'],
+['血磷（中後期）',U,'代償不夠、GFR 又下降。']]},
+{t:'抑制 FGF23 後 24 小時內',tag:'B00–B02',h:'FGF23 原本在做什麼？',r:[
+['PCT 的 NaPi-2a',U,'不再被降解。'],
+['尿磷',D,'磷回收增加。'],
+['血磷',U,'回收增加。'],
+['1,25-(OH)₂D',U,'1α-hydroxylase 的抑制被解除。']]},
+{t:'高蛋白飲食（腎功能正常）',tag:'',h:'胺基酸的回收也是 Na⁺-dependent。',r:[
+['流到 macula densa 的 NaCl',D,'Na⁺ 跟著胺基酸在近端被回收。'],
+['GFR',U,'TGF 使 afferent 擴張；長期 hyperfiltration。'],
+['尿 urea 排出',U,'Urea 生成↑，腎提高 clearance（血漿 UN 維持）。']]}
+];
+const LS='renalArrow.v1';let st={wrong:{},seen:0,correct:0};
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)st=j}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sym={u:'↑',d:'↓',n:'—'};
+const slip=document.getElementById('slip'),mode=document.getElementById('mode'),stat=document.getElementById('stat');
+let cur=-1,seqI=-1,picks=[],done=false;
+function pickNext(){
+ const m=mode.value;let pool=S.map((_,i)=>i);
+ if(m==='wrong'){pool=pool.filter(i=>st.wrong[i]);if(!pool.length){mode.value='all';pool=S.map((_,i)=>i)}}
+ if(m==='seq'){seqI=(seqI+1)%S.length;return seqI}
+ if(pool.length>1)pool=pool.filter(i=>i!==cur);
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function showStat(){const w=Object.keys(st.wrong).length;stat.textContent=`作答 ${st.seen} 題・全對 ${st.correct}・待複習 ${w} 個情境`}
+function render(){
+ const s=S[cur];picks=s.r.map(()=>null);done=false;slip.classList.remove('done');
+ slip.innerHTML=`<div class="head"><div class="meta"><span>情境 ${cur+1} / ${S.length}</span><span>${s.tag?'考古 '+esc(s.tag):'延伸練習'}</span></div>
+ <div class="case">${esc(s.t)}</div><p class="hint">${esc(s.h)}</p></div>
+ <div id="rows">${s.r.map((r,i)=>{const a=Array.isArray(r[1])?r[1]:[r[1]];return `<div class="row" id="r${i}">
+ <div class="lab" data-ans="${esc('答案 '+a.map(x=>sym[x]).join(' 或 '))}">${esc(r[0])}</div><div class="tg" role="group" aria-label="${esc(r[0])}">${['u','d','n'].map(v=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="false" aria-label="${{u:'上升',d:'下降',n:'不太變'}[v]}">${sym[v]}</button>`).join('')}</div>
+ <div class="why">${esc(r[2])}</div></div>`}).join('')}</div>
+ <div class="foot"><button class="go" id="go" type="button" disabled>揭曉</button><button class="ghost" id="skip" type="button">換一題</button><span class="verdict" id="verdict"></span></div>`;
+ showStat();
+}
+slip.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='skip'){cur=pickNext();render();return}
+ if(b.id==='go'){if(done){cur=pickNext();render();window.scrollTo({top:0,behavior:'smooth'});return}reveal();return}
+ if(b.dataset.v&&!done){const i=+b.dataset.i;picks[i]=b.dataset.v;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  document.getElementById('go').disabled=picks.some(p=>p===null)}
+});
+function reveal(){
+ const s=S[cur];let ok=0;
+ s.r.forEach((r,i)=>{const a=Array.isArray(r[1])?r[1]:[r[1]];const good=a.includes(picks[i]);if(good)ok++;
+  const el=document.getElementById('r'+i);el.classList.add(good?'ok':'bad')});
+ slip.classList.add('done');done=true;
+ const all=ok===s.r.length;st.seen++;if(all){st.correct++;delete st.wrong[cur]}else st.wrong[cur]=1;save();
+ const v=document.getElementById('verdict');v.textContent=all?'全對！':`${ok} / ${s.r.length} 對`;v.className='verdict '+(all?'ok':'bad');
+ const g=document.getElementById('go');g.textContent='下一題';g.disabled=false;
+ slip.querySelectorAll('.tg button').forEach(x=>x.disabled=true);
+ showStat();
+}
+mode.addEventListener('change',()=>{seqI=-1;cur=pickNext();render()});
+document.getElementById('reset').addEventListener('click',()=>{st={wrong:{},seen:0,correct:0};save();showStat()});
+cur=pickNext();render();
+}
+</script>
+</body></html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>腸胃陷阱卡</title>
+<link rel="stylesheet" href="portal-nav.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk drill, one sentence at a time
+   IDEA: a stack of index cards from a study box — each card is one exam option, some with a swapped word
+   PICTURE: the current card, large, with a red-pen correction written under it after you answer
+   COLOUR and TYPE: paper white card on a warm desk tone, ink #14171f, red pen #c1121f, blue pen #0b4f8a; Noto Sans TC
+   LAYOUT: chapter chips, the card, two big answer buttons, progress line; one column */
+:root{color-scheme:light dark;--bg:#ece6da;--card:#fffdf8;--ink:#14171f;--mut:#5f6672;--line:#d9d1c2;--red:#c1121f;--blue:#0b4f8a;--rule:#d6e4f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--card:#1b1f25;--ink:#e9ebef;--mut:#9aa2ae;--line:#2e343e;--red:#ff6b75;--blue:#6fb1ff;--rule:#22303f}}
+:root[data-theme=dark]{--bg:#121417;--card:#1b1f25;--ink:#e9ebef;--mut:#9aa2ae;--line:#2e343e;--red:#ff6b75;--blue:#6fb1ff;--rule:#22303f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:4px 0}
+.sub{color:var(--mut);margin:0 0 12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin:4px 0 10px}
+.meter{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.meter i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+</style>
+<div class="wrap">
+<a class="portal-back" href="./">← 複習入口</a>
+<h1>腸胃陷阱卡</h1>
+<p class="sub">每張卡是一句選擇題選項，有些句子被偷換了一個字。判斷對或錯，答錯的卡會比較常再出現。「考古」來自余佳慧老師 B00–B10；「模擬題」是照老師的出題方式，從簡報與共筆改寫的新題。</p>
+<div class="chips" id="src" role="group" aria-label="來源"><button type="button" data-s="all" aria-pressed="true">考古＋模擬</button><button type="button" data-s="exam" aria-pressed="false">只看考古</button><button type="button" data-s="mock" aria-pressed="false">只看模擬題</button></div>
+<div class="chips" id="chips" role="group" aria-label="章節"></div>
+<div class="prog"><span id="pt"></span><span id="pb"></span></div>
+<div class="meter"><i id="mi"></i></div>
+
+<style>
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 20px 18px;min-height:230px;box-shadow:0 14px 28px -20px rgba(0,0,0,.45),0 2px 0 var(--line);background-image:linear-gradient(var(--card) 46px,transparent 46px),repeating-linear-gradient(var(--card) 0 31px,var(--rule) 31px 32px)}
+.cm{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);min-height:24px;flex-wrap:wrap}
+.st{font-size:clamp(19px,4.2vw,23px);font-weight:500;line-height:1.6;margin:10px 0 6px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ans button{min-height:56px;border-radius:12px;font-size:19px;font-weight:700;border:2px solid var(--ink);background:transparent}
+.ans button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.res{display:none;margin-top:12px;border-top:2px dashed var(--line);padding-top:12px}
+.done .res{display:block}.done .ans{display:none}
+.vd{font-weight:700;font-size:18px}.vd.ok{color:var(--blue)}.vd.bad{color:var(--red)}
+.fix{color:var(--red);font-size:17px;margin:6px 0}
+.fix b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.why{color:var(--mut);font-size:15px;margin:4px 0 10px}
+.next{min-height:50px;width:100%;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tools button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.empty{padding:30px 6px;text-align:center;color:var(--mut)}
+</style>
+<div class="card" id="card" aria-live="polite"></div>
+<div class="tools"><button id="restart" type="button">清除熟練度</button><span class="note" id="hint">鍵盤：O ＝ 對、X ＝ 錯、Enter ＝ 下一張</span></div>
+<p class="note">熟練度只存在這台裝置的瀏覽器裡。每張卡答對一次升一級，答錯回到第 0 級；升到第 3 級就算「熟了」。</p>
+</div>
+
+<script>
+{
+const CH={1:'腸道神經與慢波',2:'運動',3:'分泌',4:'激素',5:'消化吸收',6:'菌與屏障'};
+// [章, 對1/錯0, 題目句, 正確說法(錯的才有，**粗體**標出改正處), 說明, 考古]
+const C=[
+[1,1,'腸神經系統（ENS）約有 2 × 10⁸ 個神經元。','','CNS 約 10¹¹。','B00–B02'],
+[1,0,'Submucosal plexus 主要控制腸道平滑肌的運動。','Submucosal plexus 主要控制**分泌與吸收**；控制運動的是 **myenteric plexus**。','神經有地緣關係：靠近上皮的管上皮，夾在兩層肌肉間的管肌肉。',''],
+[1,0,'ICC 的去極化由 Na⁺ 流入、再極化由 K⁺ 流出造成。','ICC 的膜電位變化都是 **Ca²⁺** 進出造成。','共筆 vol.12 p.6–7。','B08'],
+[1,0,'單靠 slow wave 就足以讓腸道平滑肌收縮。','Slow wave 低於閾值，**要疊上 spike** 才會收縮。','Slow wave 只決定「可以收縮的節拍」。',''],
+[1,1,'Spike 的再極化是 Ca²⁺-activated K⁺ channel 讓 K⁺ 流出。','','去極化則是 Ca²⁺ 流入。','B06'],
+[1,0,'腸道平滑肌的張力由 BER 的頻率決定。','張力由**每個波峰內 spike 的數目與頻率**決定。','BER 頻率只和部位有關。',''],
+[1,1,'BER 最快的部位是十二指腸，約 12 次/分。','','十二指腸 12 > 迴腸 9 > 結腸 6 > 胃 3–4 > 盲腸 2。','B00–B02'],
+[1,0,'BER 最慢的部位是胃。','BER 最慢的是**盲腸**（約 2 次/分）；胃是 3–4。','','B00–B02'],
+[1,1,'切除迷走神經後，BER 仍然存在。','','BER 由 ICC 產生；迷走神經只負責產生 spike。',''],
+[1,1,'CCK 等激素可以引起腸道平滑肌產生 spike。','','除了神經，激素也能產生 spike。','B10、B04'],
+[1,0,'VIP 和 NO 是 ENS 中的興奮性神經傳導物。','VIP 和 NO 是**抑制性**；興奮性是 **ACh、substance P**。','','' ],
+[1,1,'會刺激腸道平滑肌收縮的腸神經傳導物是 substance P。','','Motilin 是激素；NO、VIP 是抑制性。','B00–B02'],
+[1,0,'ICC 位於腸道的黏膜下層。','ICC 位於 **muscularis externa（平滑肌層）**。','黏膜下層的是 submucosal plexus。','B05'],
+[1,1,'結腸撐張或脹氣引起的痛覺，和外源性傳入神經（EPAN）活化有關。','','要把訊息帶到 CNS 才「感覺得到」。','B00–B02'],
+[2,0,'吞嚥反射可以由意識控制。','吞嚥反射**不隨意**；只有把食物送到咽部是隨意的。','','B08、B07'],
+[2,1,'吞嚥時，延腦的吞嚥中樞會抑制呼吸中樞。','','所以吞的瞬間停止呼吸。','B08、B07'],
+[2,0,'吞嚥時軟顎向下蓋住氣管。','軟顎**往上擋鼻腔**；蓋住氣管的是**會厭**。','','B08、B07、B03'],
+[2,0,'吞嚥反射的壓力感受器在喉部。','受器在**咽部**。','','B08、B07'],
+[2,1,'LES 舒張是迷走神經抑制性纖維釋放 VIP 和 NO 造成的。','','興奮性纖維釋放 ACh 使 LES 收縮。','B03'],
+[2,0,'食道蠕動由延腦的唾液中樞調控。','食道蠕動由**吞嚥中樞**經迷走神經調控。','','B07'],
+[2,0,'分節運動需要內環肌和外縱肌協調。','分節運動**只用內環肌**。','蠕動才需要兩層協調。','B08、B00–B02'],
+[2,0,'MMC 只在進食後出現。','MMC 只在**空腹**時出現，進食後消失。','空腹肚子咕嚕叫。',''],
+[2,1,'MMC 由 Mo cell 分泌的 motilin 啟動。','','產生靠激素，傳播靠 ENS。','B09'],
+[2,0,'MMC 指的是結腸的大蠕動。','MMC 是**胃到迴腸末端**的週期性蠕動。','','B00–B02'],
+[2,0,'腸腸反射屬於長反射。','腸腸反射是**短反射**，只動用 ENS。','','B06、B05'],
+[2,1,'腸腸反射和蠕動反射都不經過中樞神經。','','其他（胃腸、胃迴腸、胃結腸）都是長反射。','B10、B04'],
+[2,1,'嬰兒一喝奶就排便，是因為胃結腸反射。','','胃撐張促進結腸運動與大蠕動。','B05'],
+[2,1,'切除迷走神經不會影響蠕動反射。','','蠕動反射是短反射，只靠 ENS。','B00–B02'],
+[2,0,'外肛括約肌是平滑肌，由迷走神經支配。','外肛括約肌是**橫紋肌**，由**薦神經（軀體神經）**支配。','所以成人可以忍住。','B09'],
+[2,0,'迷走神經參與唾液分泌。','唾液分泌由 **CN VII、IX** 控制，迷走神經不參與。','迷走神經也不管外肛括約肌。','B05、B03'],
+[2,0,'吃到被病原菌污染的生菜而下痢，和 motilin 分泌增加有關。','Motilin 管**空腹的 MMC**，和感染性下痢無關。','下痢和上皮 Cl⁻ 分泌、ENS 釋放 ACh／VIP／serotonin 有關。','B04'],
+[2,1,'Hirschsprung disease 是結腸末端先天缺乏 ENS。','','出生後解不出胎便。',''],
+[3,0,'唾液分泌受神經和激素共同調控。','唾液分泌**只受神經控制**，沒有激素。','三屆考過一模一樣的題目。','B10、B06、B00–B02'],
+[3,0,'分泌唾液量最多的是腮腺。','分泌最多的是**頷下腺**（約 70%）。','腮腺 20%、舌下腺 5%。',''],
+[3,0,'唾液澱粉酶可以把澱粉分解成葡萄糖。','唾液澱粉酶**不會產生單醣**，產物是 maltose 等。','吃饅頭覺得甜不是因為葡萄糖。',''],
+[3,1,'Lingual lipase 可以在胃中分解三酸甘油酯。','','和 gastric lipase 一樣是酸性 lipase。','B10、B06、B03'],
+[3,0,'具有 chief cell 和 parietal cell 的胃腺主要在胃的 antrum。','主要在**胃體（body）**；antrum 以 G cell 為主。','','B08'],
+[3,1,'胃酸分泌是一個耗能的過程。','','H⁺-K⁺ ATPase 是 primary active transport。','B10、B06'],
+[3,0,'PPI 抑制的是主細胞的 H⁺-ATPase。','PPI 抑制**壁細胞的 H⁺-K⁺ ATPase**。','','B05、B04、B03'],
+[3,1,'壁細胞經 basolateral 的 Cl⁻-HCO₃⁻ exchanger 把 HCO₃⁻ 送入血液。','','飯後血液變鹼（alkaline tide）。',''],
+[3,0,'胃潰瘍最主要的原因是壓力。','主因是 **H. pylori**（和 NSAID）；壓力只會惡化。','',''],
+[3,0,'Amylase 以酶原形式分泌。','Amylase **沒有**酶原形式。','Colipase、trypsin、carboxypeptidase、pepsin 都有。','B10、B04'],
+[3,1,'Colipase 以 procolipase 分泌，需要 trypsin 活化。','','所以 trypsin 也和脂肪消化有關。','B09'],
+[3,1,'肝功能低下容易水腫，是因為肝無法製造 albumin。','','血漿膠體滲透壓下降。','B07、B06'],
+[3,1,'膽囊膽汁的 Cl⁻ 濃度比肝膽汁低。','','膽囊吸收水和離子；膽鹽、膽紅素、膽固醇被濃縮。','B07'],
+[3,0,'四種膽酸中，lithocholic acid 最親水。','**Cholic acid** 最親水（-OH 最多）；lithocholic acid 最疏水。','','B07'],
+[3,0,'次級膽酸無法和 glycine 或 taurine 結合。','初級、次級膽酸**都可以**和 glycine、taurine 結合。','','B05'],
+[3,0,'膽紅素經腸肝循環，大部分回到肝臟。','腸肝循環回收的是**膽鹽（膽酸）**，不是膽紅素。','','B00–B02'],
+[3,0,'膽酸在結腸經細菌轉化後吸收，稱為腸肝循環。','膽酸在**迴腸**經 Na⁺-bile acid cotransporter 回收。','> 90% 回到肝。','B06'],
+[3,1,'膽結石最主要的成因是膽固醇過度飽和。','','油膩飲食攝取過多膽固醇。','B08'],
+[3,0,'糞便的褐色來自膽酸被細菌代謝。','褐色來自**膽紅素**被細菌轉成 stercobilin。','','B05'],
+[3,1,'Free bilirubin 經 OATP 進入肝細胞，結合後由 MRP-2 送入膽小管。','','結合靠 glucuronyl transferase。',''],
+[3,0,'小腸上皮細胞的更新速度比皮膚慢。','小腸上皮**更新很快**，3–5 天就換一輪。','化療、放療所以會造成腹瀉。','B09'],
+[3,0,'腺窩中的幹細胞可以分化成神經元。','幹細胞只分化成**上皮細胞**（enterocyte、goblet、enteroendocrine、Paneth）。','','B09'],
+[3,1,'Paneth cell 從幹細胞往下移動，分泌 antimicrobial peptides。','','其他細胞都往絨毛頂端移動。',''],
+[3,0,'EC（enterochromaffin）cell 分泌 somatostatin。','EC cell 分泌 **serotonin**；somatostatin 是 **D cell**。','','B05'],
+[3,0,'腸道共生菌定居在 inner firm mucus layer。','共生菌在 **outer loose layer**；inner firm layer 是無菌的。','','B07、B03'],
+[3,1,'Mucin 分為分泌型和穿膜型。','','分泌型形成 mucus 層，穿膜型黏在頂膜。','B07、B03'],
+[3,1,'胃黏液含較多 HCO₃⁻，可以中和胃酸。','','胃上皮用 apical 的 Cl⁻-HCO₃⁻ exchanger 分泌。','B03'],
+[3,0,'腸上皮分泌 Cl⁻ 時，Ca²⁺-dependent Cl⁻ channel 位在 basolateral 側。','Ca²⁺-dependent Cl⁻ channel 和 CFTR 一樣在 **apical** 側。','Basolateral 是 NKCC、Na⁺-K⁺ pump、K⁺ channel。','B00–B02'],
+[3,1,'腸上皮分泌 Cl⁻ 時，Cl⁻ 經 basolateral 的 NKCC 進入細胞。','','再經 apical 的 CFTR 出去。',''],
+[4,1,'Secretin 由十二指腸的 S cell 分泌。','','','B09、B07'],
+[4,0,'Secretin 是由澳洲的 Barry Marshall 發現的。','Secretin 是**英國的 Bayliss 與 Starling**（1902）發現的。','Marshall 是 H. pylori。','B09、B07'],
+[4,0,'Secretin 主要刺激胰臟分泌消化酶。','Secretin 刺激胰臟分泌 **HCO₃⁻**；消化酶是 **CCK**。','','B08、B05'],
+[4,1,'Secretin 會抑制 G cell 分泌 gastrin。','','','B05'],
+[4,0,'Gastrin 由胃體（body）的 G cell 分泌。','G cell 在 **antrum**。','',''],
+[4,0,'Gastrin 以旁分泌方式直接刺激 parietal cell。','Gastrin 經**血液循環（內分泌）**作用。','老師的郵局比喻。',''],
+[4,0,'ECL cell 分泌 histamine 刺激 chief cell。','Histamine 刺激 **parietal cell**。','','B00–B02'],
+[4,1,'CCK 使膽囊收縮，並放鬆 sphincter of Oddi。','','',''],
+[4,0,'CCK 讓肝細胞分泌膽汁進入膽囊。','CCK 讓**膽囊收縮**。','肝分泌膽汁主要靠迷走神經、腸肝循環。','B07'],
+[4,1,'會讓腦部產生飽足感的激素有 CCK 和 GLP-1。','','經迷走傳入神經。','B10、B04'],
+[4,1,'GIP 主要的生理作用是促進 insulin 分泌。','','改名為 glucose-dependent insulinotropic peptide。',''],
+[4,0,'Epinephrine 會促進腸上皮分泌離子。','Epinephrine（交感）**抑制**離子分泌。','ACh、histamine、serotonin、細菌毒素才會促進。','B09'],
+[4,1,'Serotonin 會促進腸上皮分泌 Cl⁻。','','神經、內分泌、免疫三條路都有 serotonin。','B07'],
+[5,0,'α-amylase 可以切斷 α-1,6 鍵。','α-amylase **只切長鏈中間的 α-1,4**。','',''],
+[5,1,'唯一能切 α-1,6 鍵的是 isomaltase。','','所以把 α-dextrin 完全分解成 glucose 要靠它。','B00–B02'],
+[5,0,'Glucoamylase 能水解 α-1,6 鍵。','Glucoamylase 切的是**緊鄰 α-1,6 的 α-1,4**；α-1,6 只有 isomaltase。','','B10、B04'],
+[5,0,'Maltase 是唯一能水解 maltose 的酵素。','Maltose 可以被**很多酵素**切（sucrase、glucoamylase、isomaltase）。','','B10、B04'],
+[5,1,'Trehalase 是唯一能分解 trehalose 的酵素。','','Lactase 也是唯一能分解 lactose 的。','B10、B04'],
+[5,1,'Sucrase 和 isomaltase 由同一個基因做成。','','SI、MGA、LPH。','B07、B00–B02'],
+[5,0,'Lactase 和 trehalase 由同一個基因做成。','Lactase 和 **phlorizin hydrolase**（LPH）同一基因；trehalase 單獨。','','B07、B00–B02'],
+[5,1,'Maltotriose 可以被 maltase、glucoamylase、isomaltase、sucrase 水解。','','只要能切直鏈 α-1,4 的都可以。','B03'],
+[5,0,'Sucrase 可以把 α-dextrin 完全分解成單醣。','α-dextrin 有 α-1,6，要 **isomaltase**。','Sucrase 也分解不了 amylopectin。','B05'],
+[5,0,'乳糖不耐是因為缺乏半乳糖運輸蛋白。','乳糖不耐是 **lactase** 表現不足。','乳糖留在腸腔造成滲透性下痢。','B00–B02、B09'],
+[5,0,'蜂蜜比乳糖好吸收，是因為人體消化蜂蜜的酵素種類多。','蜂蜜大多是**單醣**，不需要消化。','','B03'],
+[5,0,'Glucose 經 apical 的 GLUT5 進入小腸上皮。','Glucose 經 **SGLT1**；GLUT5 運的是 fructose。','',''],
+[5,1,'小腸吸收葡萄糖和胺基酸，依賴 Na⁺ 的濃度梯度。','','Na⁺-dependent cotransporter。','B07、B03'],
+[5,0,'小腸上皮細胞會把 dipeptidase 分泌到腸腔。','Dipeptidase **嵌在刷狀緣**（膜消化），不分泌到腔內。','所以「腸上皮分泌到腸腔的蛋白酶」答案是以上皆非。','B10'],
+[5,1,'Trypsinogen 由 enterokinase 活化，enterokinase 來自十二指腸上皮的刷狀緣。','','','B08'],
+[5,0,'口腔可以消化胜肽。','口腔**沒有蛋白酶**。','胃腔、腸腔、刷狀緣、上皮細胞內都可以。','B05'],
+[5,1,'在 lingual lipase、trypsin、pepsin、enterokinase、dipeptidase 中，只有 pepsin 的活化受 H⁺ 影響。','','Pepsinogen 在酸中自我活化。','B00–B02'],
+[5,1,'胰脂肪酶負責 90% 以上的脂肪消化。','','酸性 lipase < 10%。',''],
+[5,0,'Gastric lipase 需要膽鹽和 colipase 才能作用。','Gastric、lingual lipase **不需要**膽鹽和 colipase。','需要的是 pancreatic lipase。',''],
+[5,0,'膽鹽的 micelle 作用可以增加脂肪的表面積，讓脂肪酶作用。','增加表面積的是**乳化**；micelle 是**搬運消化產物**到上皮。','','B00–B02'],
+[5,1,'Micelle 中，膽鹽結合的是長鏈脂肪酸和 monoglyceride。','','Micelle 裡沒有完整的 triglyceride。','B08'],
+[5,0,'Intrinsic factor 幫助脂肪酸懸浮。','Intrinsic factor 和 **vitamin B12** 吸收有關。','','B08'],
+[5,0,'中短鏈脂肪酸以胞吐的方式進入乳糜管。','中短鏈脂肪酸**直接擴散**進微血管（門靜脈）；長鏈才包成 chylomicron 胞吐進乳糜管。','','B10、B06'],
+[5,0,'消化道吸收的水大部分在大腸。','大部分在**小腸**（約 8500 mL），大腸約 400 mL。','',''],
+[5,1,'腸道再吸收的水，約 20% 來自食物。','','喝進 2000 ÷ 總量 9000。','B08'],
+[5,1,'口服水合療法（ORT）主要作用在 SGLT1。','','四屆考過一模一樣的題目。','B10、B08、B06、B00–B02'],
+[5,0,'嚴重下痢只要多補充水分就有效。','要補 **NaCl＋glucose**，經 SGLT1 讓水跟著吸收。','只補水是來多少出去多少。',''],
+[5,0,'鐵以二價形式結合 transferrin 在血中運送。','血中運送的是 **Fe³⁺**。','吸收時才是 Fe²⁺（DMT-1）。','B03、B00–B02'],
+[5,0,'Transferrin 參與小腸上皮對鐵的吸收。','Transferrin 是**血中運送**；吸收靠 DMT-1、heme transporter、ferroportin、hephaestin、ferritin。','','B08'],
+[5,0,'吃素的人容易貧血，是因為缺乏 intrinsic factor。','是因為**植物性鐵（Fe³⁺）吸收較差**。','Heme 鐵吸收率約為三倍。','B04'],
+[5,0,'Vitamin B12 在胃部吸收，需要 intrinsic factor。','B12 和 intrinsic factor 結合後在**迴腸**吸收。','','B00–B02'],
+[5,1,'共生菌分泌的 vitamin K 由結腸上皮吸收。','','大腸也能吸收短鏈脂肪酸。','B10'],
+[5,1,'膽鹽分泌太少，會造成 vitamin D 吸收減少。','','脂溶性維生素需要膽鹽與 micelle。','B00–B02'],
+[5,0,'小腸上皮刷狀緣有分解核酸的酵素。','脂肪和核酸目前**沒有**發現膜上的消化酶。','','B08、B07'],
+[6,0,'人體腸道共生菌的種類超過 10¹² 種。','種類約 **1000 種**；10¹¹–10¹² 是大腸每 mL 的**數量**。','','B09、B08'],
+[6,0,'腸道共生菌以小腸的數量最多。','**大腸**最多。','','B09、B08、B06'],
+[6,1,'腸道菌叢的種類會隨飲食改變。','','','B09、B08'],
+[6,0,'共生菌會附著在上皮細胞上。','共生菌住在 **outer loose mucus layer**，不直接附著上皮。','','B09、B08'],
+[6,1,'腸道共生菌可以合成 vitamin B12。','','還有 K、folic acid、biotin、niacin。','B09'],
+[6,0,'腸道共生菌可以合成 vitamin C。','共生菌合成的是 **K、B12、folic acid、biotin、niacin**，不包括 C。','','B06'],
+[6,1,'腸道共生菌可以產生短鏈脂肪酸（SCFA）。','','給大腸上皮當能量。','B06'],
+[6,0,'益生菌被人體吸收進血液，對健康有益。','腸道菌出現在血液會**造成疾病**（細菌移位）。','','B06'],
+[6,1,'使用抗生素可能使共生菌減少，停藥後更容易感染害菌。','','例如 C. difficile。','B00–B02'],
+[6,0,'上皮細胞頂膜最外側的細胞間連接是 desmosome。','是 **tight junction**。','','B07'],
+[6,1,'Tight junction 只讓小於約 500 Da 的物質通過。','','兩細胞間最窄約 9 nm。',''],
+[6,0,'Paneth cell 分泌 cathelicidins。','Paneth cell 分泌 **defensins**；cathelicidins 是**上皮細胞**分泌的。','',''],
+[6,0,'腸道是人體最大的淋巴器官。','腸道不是最大，但是**淋巴球活化最多**的器官。','','']
+];
+// 模擬題：依余老師出題模式（換位置、換細胞、換神經、換數字、換方向）由一本通與共筆改寫
+const M=[
+[1,0,'交感神經的節後神經元屬於 ENS。','交感神經節前、節後都**不屬於** ENS；**副交感**的節後神經元在腸壁上，才屬於 ENS。','',''],
+[1,1,'支配降結腸與直腸的副交感神經來自薦神經 S2–S4。','','迷走神經只管到 splenic flexure。',''],
+[1,1,'ICC 的膜電位約在 −70 到 −20 mV 間變動，頻率約 3–25 次/分。','','由 Ca²⁺ 進出造成。',''],
+[1,0,'ICC 與平滑肌之間以 desmosome 傳遞電訊號。','ICC 以 **gap junction** 連到平滑肌（single-unit smooth muscle）。','',''],
+[1,0,'ACh 經 nicotinic receptor 打開平滑肌的 Ca²⁺ 通道，使 spike 增加。','ACh 經 **muscarinic receptor** 作用在平滑肌。','',''],
+[1,1,'Epinephrine 會使慢波上的 spike 數目減少。','','所以交感抑制腸道收縮。',''],
+[1,0,'IPAN 的細胞本體位於 nodose ganglion。','IPAN 的本體在**腸壁**；nodose ganglion 是迷走神經的 **EPAN**。','',''],
+[1,1,'ENS 中 efferent neuron 約佔 70%，afferent 約 20%，interneuron 約 10%。','','',''],
+[1,0,'Interneuron 位在脊髓的反射屬於短反射。','Interneuron 在脊髓或腦幹是**長反射**；在腸壁才是短反射。','',''],
+[1,1,'ENS 的 efferent neuron 除了平滑肌，也支配內分泌細胞與上皮細胞。','','',''],
+[1,1,'腸道需要同時有興奮與抑制的傳導物，蠕動才有方向性。','','近端收縮、遠端放鬆。',''],
+[1,0,'胃的 pacemaker 位在 fundus。','胃的 pacemaker 在 **body**；fundus 幾乎不蠕動。','',''],
+[1,1,'ATP 是 ENS 的抑制性神經傳導物之一。','','和 VIP、NO 一樣。',''],
+[1,1,'胃的 BER 約 3–4 次/分，比小腸慢。','','十二指腸約 12。',''],
+[2,1,'吞嚥反射的傳出神經包括 CN V、IX、X、XII。','','傳入是 CN V、IX。',''],
+[2,0,'吞嚥中樞位於中腦。','吞嚥中樞在**延腦與橋腦下部**。','',''],
+[2,0,'食道上 1/3 是橫紋肌，所以可以由意識控制。','雖是橫紋肌但**不隨意**，主要由迷走神經直接支配。','',''],
+[2,1,'切斷迷走神經後，食團撐張仍能經腸神經引起食道下段蠕動。','','兩個腦比一個腦好。',''],
+[2,0,'NERD 是有胃酸逆流，而且食道有糜爛。','NERD 是有逆流但**沒有**食道糜爛。','',''],
+[2,1,'Secretin、CCK、GIP 會使幽門收縮、延緩胃排空。','','Serotonin 也會。',''],
+[2,0,'液體的胃排空速度比固體慢。','**液體快**、固體慢，脂肪最慢。','',''],
+[2,1,'蠕動時，食團近端的環肌收縮、縱肌舒張。','','遠端相反，管徑變大。',''],
+[2,1,'Gastrin、CCK、serotonin、motilin 都可以增加小腸運動。','','',''],
+[2,1,'MMC 的週期約 75–90 分鐘。','','移行約 5 cm/min。',''],
+[2,0,'MMC 的產生主要靠神經，傳播主要靠激素。','MMC 的**產生靠激素（motilin）**，**傳播靠神經（ENS）**。','',''],
+[2,0,'袋狀收縮（haustration）每天只發生 1–3 次。','每天 1–3 次的是**大蠕動**；袋狀收縮約每小時 2 次。','',''],
+[2,1,'Taenia coli（外縱肌增厚處）的 ICC 最密集。','','',''],
+[2,0,'胃迴腸反射會使迴盲括約肌收縮。','胃迴腸反射使迴腸分節運動增加、迴盲括約肌**放鬆**。','',''],
+[2,0,'腸腸反射是一段腸過度撐張時，促進其他腸段運動。','腸腸反射是**抑制**其他腸段（吃太飽消化不良）。','',''],
+[2,0,'嬰兒的外肛括約肌已經可以由意識控制。','嬰兒外括約肌**還不能**意識控制，有便就拉。','',''],
+[2,1,'直腸沒有糞便時，交感神經使內肛括約肌維持收縮。','','有糞便時副交感使它放鬆。',''],
+[2,0,'小孩的排便訓練，訓練的是排便反射本身。','訓練的是**外肛括約肌**的意識控制。','',''],
+[2,1,'CCK 和 serotonin 會使大腸運動加快。','','',''],
+[3,0,'舌下腺分泌的唾液以漿液性為主。','舌下腺是**黏液性**；漿液性的是腮腺。','',''],
+[3,0,'交感神經刺激會分泌大量稀薄的唾液。','交感是**少量黏稠**；副交感才是大量稀薄。','緊張時口乾舌燥。',''],
+[3,1,'唾液中樞位於延腦和橋腦。','','',''],
+[3,0,'吃辣刺激唾液分泌，是味覺的作用。','辣是**痛覺**，不是味覺。','',''],
+[3,0,'Lingual lipase 在唾液中的量比 salivary amylase 多。','Salivary amylase **較多**；lingual lipase 較少。','',''],
+[3,1,'Pepsin 在 pH 2 時活性最大，pH ≥ 6.5 會失去活性。','','所以到小腸就失活。',''],
+[3,0,'Chief cell 位在胃腺頂部、靠近胃腔的地方。','Chief cell 在胃腺**底部**。','',''],
+[3,1,'3–5 個胃腺共用一個 gastric pit 開口。','','',''],
+[3,0,'胃上皮細胞用 basolateral 的 Cl⁻-HCO₃⁻ exchanger 把 HCO₃⁻ 分泌到胃腔。','胃上皮用 **apical** 的 exchanger 分泌到胃腔；basolateral 的是壁細胞把 HCO₃⁻ 送到血液。','',''],
+[3,1,'Marshall 和 Warren 因發現 H. pylori 得到諾貝爾獎，Warren 是 Marshall 的老師。','','',''],
+[3,1,'膽汁和胰液共用 sphincter of Oddi 開口。','','所以 CCK 同時作用膽囊和胰臟。',''],
+[3,1,'肝每天分泌 500–1200 mL 膽汁，膽囊可濃縮成 30–60 mL。','','',''],
+[3,0,'肝小葉中的血液由中央靜脈流向 portal triad。','血液是**向心**流：portal triad → sinusoid → **中央靜脈**；膽汁才是離心流。','',''],
+[3,0,'Kupffer cell 位於 bile canaliculi 內。','Kupffer cell 襯在 **sinusoid**；bile canaliculi 沒有內皮。','',''],
+[3,1,'凝血因子 I、II、VII、IX、X 由肝細胞製造。','','還有 albumin、transferrin、抗凝血因子。',''],
+[3,0,'Conjugated bilirubin 又叫 indirect bilirubin。','Conjugated 是 **direct**；free（unconjugated）才是 indirect。','',''],
+[3,1,'Free bilirubin 在血中和 albumin 結合後運到肝臟。','','因為它不溶於水。',''],
+[3,0,'Glucuronyl transferase 位在肝細胞的 rER。','在 **sER**。','',''],
+[3,0,'人類膽汁的黃綠色主要來自 biliverdin。','主要來自 **bilirubin**。','Biliverdin 是 heme 分解的中間產物。',''],
+[3,1,'膽道閉鎖的嬰兒大便呈灰白色。','','可以用嬰兒大便卡早期發現。',''],
+[3,0,'Deoxycholic acid 是肝臟製造的初級膽酸。','Deoxycholic acid 是腸道細菌轉化的**次級膽酸**；初級是 cholic、chenodeoxycholic。','',''],
+[3,1,'Goblet cell 內充滿 mucin，形狀像高腳杯。','','',''],
+[3,1,'十二指腸的 Brunner\'s gland 分泌鹼性黏液對抗胃酸。','','',''],
+[3,0,'Paneth cell 會從 crypt 往絨毛頂端移動。','Paneth cell **往下**移動到 crypt 底部，守在幹細胞旁。','',''],
+[3,1,'化療病人常有血便、拉肚子，是因為藥物誤傷了更新很快的腸上皮。','','',''],
+[3,0,'CFTR 是 Ca²⁺-dependent 的 Cl⁻ 通道。','CFTR 是 **cAMP-dependent**；另一種才是 Ca²⁺-dependent（CLC）。','',''],
+[3,0,'腸道的離子分泌主要發生在絨毛（villus）。','主要在 **crypt**；villus 以吸收為主。','',''],
+[4,1,'CCK 和 PZ 原本被認為是兩種激素，定序後才發現是同一個。','','',''],
+[4,1,'Secretin 是人體第一個被發現的激素。','','Starling 因此發明 hormone 這個字。',''],
+[4,1,'Gastrin 有促進胃腸黏膜生長的 trophic action。','','',''],
+[4,0,'GIP 在生理濃度下是抑制胃酸最主要的 enterogastrone。','GIP 在生理濃度下抑胃作用**不大**，主要功能是**促進 insulin**。','',''],
+[4,1,'胃中酸太多時，D cell 分泌 somatostatin 抑制 gastrin。','','',''],
+[4,0,'胃液分泌的頭相主要由交感神經促進。','頭相由**迷走神經（副交感）**促進。','',''],
+[4,0,'腸相時，食糜進入十二指腸會促進胃液分泌。','腸相以**抑制**為主（secretin、CCK、GIP、serotonin）。','',''],
+[4,1,'胃 antrum 有 G cell、ECL cell、D cell。','','',''],
+[4,0,'ACh 只能經由 gastrin 間接刺激 parietal cell。','ACh **可以直接**刺激 chief 和 parietal cell，也刺激 G cell 和 ECL。','',''],
+[4,1,'人體 90% 以上的 serotonin 在腸道。','','腦只有 1–2%。',''],
+[4,0,'Serotonin 會加速胃排空。','Serotonin **延遲**胃排空，但增加腸蠕動。','',''],
+[4,0,'肝臟分泌膽汁主要由 CCK 控制。','肝分泌膽汁主要靠**迷走神經**（加上 secretin、腸肝循環）；CCK 管**膽囊收縮**。','',''],
+[4,1,'腸肝循環回收的膽鹽越多，肝分泌的膽汁越多。','','',''],
+[4,1,'VIP 對腸道平滑肌是抑制，對上皮離子分泌卻是促進。','','',''],
+[4,1,'Mast cell 釋放的 histamine 可以促進腸上皮 Cl⁻ 分泌。','','免疫調控的一環。',''],
+[4,1,'NPY 和 somatostatin 會抑制腸上皮離子分泌。','','',''],
+[4,0,'Motilin 由 S cell 分泌。','Motilin 由 **Mo cell**（和 EC cell）分泌；S cell 是 secretin。','',''],
+[5,1,'Amylopectin 約佔澱粉的 75%，含有 α-1,6 分支。','','Amylose 是直鏈，約 25%。',''],
+[5,1,'α-dextrin 平均約 8 個 glucose，含有 α-1,6 鍵。','','',''],
+[5,0,'α-amylase 的分解產物包括 glucose。','α-amylase **不會產生 glucose**；產物是 maltose、maltotriose、oligomers、α-dextrin。','',''],
+[5,1,'Sucrase-isomaltase 先合成為一條，再被胰蛋白酶切成兩個 subunit。','','',''],
+[5,1,'Fructose 經 GLUT5 進入上皮、經 GLUT2 離開，兩者都是擴散。','','',''],
+[5,0,'SGLT1 一次運送 1 個 Na⁺ 和 1 個 glucose。','SGLT1 是 **2 個 Na⁺** : 1 個 glucose。','',''],
+[5,1,'即使腸腔 glucose 濃度不高，只要有 Na⁺ 梯度，仍能吸收 glucose。','','',''],
+[5,0,'Pepsinogen 由 enterokinase 活化。','Pepsinogen 在**酸**中自我活化；enterokinase 活化的是 trypsinogen。','',''],
+[5,1,'Enterokinase 辨識的胺基酸序列是 DDDDK。','','',''],
+[5,0,'Enterokinase 切掉 trypsinogen C 端的胜肽。','切掉的是 **N 端 6 個胺基酸**。','',''],
+[5,1,'Trypsin 可以活化 chymotrypsinogen、proelastase、procarboxypeptidase。','','也活化 trypsinogen 和 procolipase。',''],
+[5,1,'胰臟有 pancreatic trypsin inhibitor，防止 trypsin 在胰臟內提早活化。','','',''],
+[5,0,'PEPT1 可以運送 4 個以上胺基酸的胜肽。','PEPT1 只運 **2–3 個**胺基酸的小胜肽。','',''],
+[5,0,'PEPT1 是 Na⁺/peptide symporter。','PEPT1 是 **H⁺**/peptide symporter。','',''],
+[5,0,'Carboxypeptidase 是 endopeptidase。','Carboxypeptidase 是 **exopeptidase**（切 C 端）。','',''],
+[5,0,'Lipase 把 triglyceride 切成 3 個脂肪酸和 1 個 glycerol。','Lipase 切第 1、3 位 → **2 個脂肪酸 + 1 個 2-monoglyceride**。','',''],
+[5,1,'Colipase 會打開蓋住 lipase 活性位的 helix 蓋子。','','',''],
+[5,0,'Micelle 的直徑比乳化油滴大。','Micelle 只有 4–7 nm，**遠小於**乳化油滴。','',''],
+[5,0,'脂肪酸和 monoglyceride 要靠專一的 transporter 才能進入上皮。','它們**直接擴散**進入上皮。','',''],
+[5,1,'上皮細胞在 sER 重新合成 triglyceride，在 rER 製造 apolipoprotein。','','組成 chylomicron。',''],
+[5,1,'Orlistat 會減少脂溶性維生素的吸收。','','也會油便、放油屁。',''],
+[5,1,'從腸道吸收的養分經腸繫膜靜脈、肝門靜脈，第一站是肝臟。','','所以肝有 Kupffer cell。',''],
+[5,1,'每天進入腸道的水（飲食加消化液）約 9000 mL。','','',''],
+[5,0,'每天糞便中的水約 1000 mL。','糞便的水只有約 **100 mL**。','',''],
+[5,0,'腸道吸收水分是靠 aquaporin 的主動運輸。','水**跟著 NaCl 被動**吸收，沒有主動運輸。','',''],
+[5,1,'腸上皮 basolateral 的 Na⁺-K⁺ ATPase 每次送出 3 個 Na⁺、送入 2 個 K⁺。','','',''],
+[5,0,'Ferritin 越飽和，腸道吸收鐵越快。','Ferritin 越飽和，吸收**越慢**。','',''],
+[5,0,'Hephaestin 把 Fe³⁺ 還原成 Fe²⁺。','Hephaestin 把 Fe²⁺ **氧化**成 Fe³⁺，再交給 transferrin。','',''],
+[5,1,'留在上皮細胞內的 ferritin 會隨上皮脫落排掉。','','上皮 3–5 天就脫落。',''],
+[5,1,'1,25-(OH)₂D 增加 calbindin 與 TRPV6 的表現，促進腸道鈣吸收。','','',''],
+[5,0,'水溶性維生素的吸收需要膽鹽幫忙。','**脂溶性**維生素才需要膽鹽；水溶性靠主動運輸。','',''],
+[5,0,'縮胃手術的病人，口服 B12 補充即可。','缺 intrinsic factor，口服沒用，要**注射**。','',''],
+[5,1,'新生兒出生後要打一針 vitamin K，因為腸道還沒有細菌。','','母乳的 vitamin K 也少。',''],
+[5,0,'腸道氣體的臭味主要來自 CH₄。','臭味來自 **H₂S**（不到 1%）。','',''],
+[5,1,'吃很多豆類容易脹氣，是因為大腸細菌發酵多醣。','','',''],
+[5,1,'Trehalose 的大量使用和 Clostridium difficile 感染有關。','','這隻菌能代謝 trehalose。',''],
+[5,0,'纖維素的 β-1,4 鍵可以被 glucoamylase 分解。','人體**沒有**分解 β-1,4 的酵素。','',''],
+[5,1,'小腸的吸收面積大於 200 m²。','','約一個雙打網球場。',''],
+[6,0,'胎兒在子宮內，腸道就已經有共生菌。','胎兒腸道是**無菌**的，出生後才建立菌叢。','',''],
+[6,1,'每克糞便約有 10¹¹ 個細菌。','','',''],
+[6,1,'每個人的腸道約有 160 種細菌。','','全部人類加起來超過 1000 種。',''],
+[6,1,'WHO 對益生菌的定義是「足量時對宿主有益的活微生物」。','','',''],
+[6,0,'抗菌肽帶負電，可以吸附帶正電的細菌膜。','抗菌肽**帶正電**，細菌膜**帶負電**。','',''],
+[6,1,'抗菌肽具有兩親性，可以在細菌膜上打洞。','','',''],
+[6,1,'M cell 位在 Peyer\'s patch 上方，負責抗原取樣。','','',''],
+[6,1,'腸道活化的淋巴球約佔全身的 60%。','','',''],
+[6,0,'ZO-1 是 tight junction 的穿膜蛋白。','ZO-1 是**胞內**蛋白；穿膜的是 claudin、occludin、JAM。','',''],
+[6,1,'腸道細菌移位可能造成敗血症與多重器官衰竭。','','',''],
+[6,0,'Crohn\'s disease 只侵犯結腸。','Crohn\'s 可侵犯**任何一段**、呈 skip lesion；只在結腸的是 **UC**。','',''],
+[6,0,'IBS 的病人有大範圍的黏膜潰瘍。','IBS **沒有**大範圍傷口；有大範圍病變的是 IBD。','',''],
+[6,1,'共生菌會把初級膽酸轉化成次級膽酸。','','',''],
+[6,0,'無菌動物比較不容易發生食物過敏。','無菌動物**比較容易**食物過敏（可能和 oral tolerance 有關）。','','']
+];
+C.push(...M);
+const LS='giTrap.v1';let lv={};try{lv=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(lv))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const card=document.getElementById('card'),chips=document.getElementById('chips');
+let ch=0,src='all',cur=-1,done=false,last=[];
+const isExam=i=>!!C[i][5];
+chips.innerHTML=[[0,'全部'],...Object.entries(CH).map(([k,v])=>[+k,v])].map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${k===0}">${esc(v)}</button>`).join('');
+document.getElementById('src').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;src=b.dataset.s;document.querySelectorAll('#src button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));last=[];next()});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ch=+b.dataset.c;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));next()});
+function pool(){return C.map((_,i)=>i).filter(i=>(!ch||C[i][0]===ch)&&(src==='all'||(src==='exam')===isExam(i)))}
+function stats(){const p=pool();const m=p.filter(i=>(lv[i]||0)>=3).length;
+ document.getElementById('pt').textContent=`${ch?CH[ch]:'全部'}${src==='exam'?'・考古':src==='mock'?'・模擬':''}：熟了 ${m} / ${p.length} 張`;
+ document.getElementById('pb').textContent=`答錯待複習 ${p.filter(i=>lv[i]===0).length} 張`;
+ document.getElementById('mi').style.width=(p.length?m/p.length*100:0)+'%'}
+function pick(){
+ const p=pool();const w=p.map(i=>{const l=lv[i];return l===undefined?3:l===0?6:Math.max(.4,3-l)});
+ let cand=p.map((i,k)=>[i,w[k]]).filter(([i])=>!last.includes(i));if(!cand.length)cand=p.map((i,k)=>[i,w[k]]);
+ let t=cand.reduce((a,b)=>a+b[1],0)*Math.random();for(const [i,x] of cand){t-=x;if(t<=0)return i}return cand[0][0]}
+function next(){
+ if(!pool().length){cur=-1;done=false;card.classList.remove('done');card.innerHTML='<div class="empty">這個組合沒有卡片，換個章節或來源。</div>';stats();return}
+ cur=pick();last=[cur,...last].slice(0,Math.min(8,pool().length-1));done=false;const c=C[cur];
+ card.classList.remove('done');
+ card.innerHTML=`<div class="cm"><span>${esc(CH[c[0]])}　第 ${cur+1} 張</span><span>${c[5]?'考古 '+esc(c[5]):'模擬題'}</span></div>
+ <div class="st">${esc(c[2])}</div>
+ <div class="ans"><button type="button" data-a="1">對</button><button type="button" data-a="0">錯</button></div>
+ <div class="res"><div class="vd" id="vd"></div>${c[1]?'':`<div class="fix">${md(c[3])}</div>`}${c[4]?`<div class="why">${md(c[4])}</div>`:''}
+ <button class="next" id="nx" type="button">下一張</button></div>`;
+ stats()}
+function answer(a){if(done||cur<0)return;done=true;const c=C[cur];const right=(+a===c[1]);
+ lv[cur]=right?Math.min((lv[cur]||0)+1,5):0;save();
+ const v=document.getElementById('vd');v.textContent=right?(c[1]?'答對：這句是對的':'答對：這句有陷阱'):(c[1]?'答錯：這句其實是對的':'答錯：這句是錯的');
+ v.className='vd '+(right?'ok':'bad');card.classList.add('done');stats();document.getElementById('nx').focus({preventScroll:true})}
+card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a!==undefined)answer(b.dataset.a);else if(b.id==='nx')next()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&e.key==='Enter'&&!done)return;
+ const k=e.key.toLowerCase();if(!done&&(k==='o'||k==='1'))answer(1);else if(!done&&(k==='x'||k==='0'))answer(0);else if(done&&(k==='enter'||k===' ')){e.preventDefault();next()}});
+document.getElementById('restart').addEventListener('click',()=>{lv={};save();next()});
+next();
+}
+</script>
+</body></html>
