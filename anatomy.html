@@ -1,65 +1,250 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>大體解剖跑臺</title>
-  <meta name="description" content="從大體解剖照片辨識肌肉、神經與動脈，按單元練習或進行限時跑臺。">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大體跑台練習（含 VH Dissector）</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fff;--ink:#1d1b19;--mute:#6b665f;--line:#e2ddd5;--accent:#b4232c;--ok:#1f7a4a;--bad:#b4232c;--chip:#efebe5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161514;--panel:#201f1d;--ink:#eeeae4;--mute:#a39d94;--line:#34312d;--accent:#ff5a5f;--ok:#4cc38a;--bad:#ff6b6b;--chip:#2a2826}}
+:root[data-theme="dark"]{--bg:#161514;--panel:#201f1d;--ink:#eeeae4;--mute:#a39d94;--line:#34312d;--accent:#ff5a5f;--ok:#4cc38a;--bad:#ff6b6b;--chip:#2a2826}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 8px 0 0;letter-spacing:.02em}
+select,button,input{font:inherit;color:inherit}
+select,.btn{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.btn{cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+label.tog{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px}
+.stats{margin-left:auto;color:var(--mute);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.stage{background:#000;display:flex;justify-content:center;align-items:flex-start;align-self:start;border-radius:10px;overflow:hidden;position:relative;touch-action:manipulation}
+canvas{display:block;max-width:100%;max-height:calc(100vh - 110px);width:auto;height:auto;margin:0 auto}
+@media (max-width:860px){canvas{max-height:70vh}}
+@media (max-width:540px){header{position:static}header select{max-width:100%}}
+.timer{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:20px;padding:4px 12px;font-variant-numeric:tabular-nums;font-weight:600}
+.timer.low{background:var(--accent)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+.q{font-size:14px;color:var(--mute)}
+#ans{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.fqb{display:inline-block;background:#c0392b;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600;margin-left:4px}
+.fqb.lo{background:#7f8c8d}
+.verdict{font-weight:700;font-size:18px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.correct{font-size:17px}
+.box{background:var(--chip);border-radius:8px;padding:10px 12px;font-size:14px}
+.box b{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px;letter-spacing:.04em}
+.src{font-size:12px;color:var(--mute)}
+.hidden{display:none!important}
+.diff{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.diff .x{background:var(--bad);color:#fff;border-radius:2px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+#rep label{display:block;font-size:14px;margin:2px 0}
+#rep textarea{width:100%;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px;font:inherit;font-size:14px}
+.note{font-size:12px;color:var(--mute)}
+.picking canvas{cursor:crosshair}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal .card{background:var(--panel);border-radius:12px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:16px}
+.modal .it{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.modal .it .m{color:var(--mute);font-size:12px}
+</style>
 </head>
 <body>
+<header>
+  <h1>大體跑台練習</h1>
+  <select id="region" aria-label="範圍"></select>
+  <select id="pool" aria-label="題目"><option value="all">全部題目</option><option value="wrong">只練錯題</option><option value="new">沒做過的</option><option value="hot">只練常考（歷屆考過≥3次）</option><option value="hot2">常考（考過≥2次）</option><option value="exam">歷屆考題原圖</option><option value="star">★ 你 docx 挑過的圖</option><option value="vh">VH 解剖步驟圖（箭頭）</option><option value="quiz">VH 小考圖（定位點）</option></select>
+  <select id="secs" aria-label="計時"><option value="30">30 秒</option><option value="25">25 秒</option><option value="0">不計時</option></select>
+  <label class="tog"><input type="checkbox" id="mask"> 遮罩模式（只露出局部）</label>
+  <button class="btn" id="replist">回報清單（0）</button>
+  <span class="stats" id="stats"></span>
+</header>
 <main>
-  <header>
-    <h1>大體解剖跑臺</h1>
-    <nav aria-label="導覽"><button id="units" type="button" hidden>選題</button><a href="./">首頁</a></nav>
-  </header>
-  <p id="loading" role="status">載入題庫中…</p>
-  <section id="setup" hidden aria-label="選題">
-    <div class="controls">
-      <label>單元<select id="unit"></select></label>
-      <label>構造<select id="type"><option value="all">全部構造</option><option value="muscle">肌肉</option><option value="nerve">神經</option><option value="artery">動脈</option><option value="vein">靜脈</option><option value="organ">器官與器官構造</option><option value="other">其他構造</option></select></label>
-      <label>模式<select id="mode"><option value="practice">單元練習</option><option value="timed">限時跑臺</option><option value="wrong">錯題複習</option></select></label>
-      <label id="timeOption" hidden>每站時間<select id="seconds"><option value="30">30 秒</option><option value="60">60 秒</option></select></label>
-    </div>
-    <p id="setupInfo" class="muted" role="status" hidden></p>
-    <div class="buttons"><button id="start" class="primary" type="button">開始練習</button><button id="resume" type="button" hidden>接續上次</button></div>
-  </section>
-  <section id="practice" aria-label="跑臺作答" hidden>
-    <div class="station-bar"><h2 id="station" tabindex="-1"></h2><span id="timer" role="timer" hidden></span><button id="zoom" type="button">放大照片</button></div>
-    <figure>
-      <div id="viewport">
-        <div id="photo"><img id="specimen" alt="作答用大體解剖照片"><div id="overlays" aria-hidden="true"></div></div>
-        <p id="imageError" hidden>照片載入失敗。可跳過這一站。</p>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="timer hidden" id="timer"></div></div>
+  <aside class="side">
+    <div class="q" id="qinfo">紅色箭頭指的是什麼構造？（英文作答，拼字要正確）</div>
+    <input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入答案後按 Enter">
+    <div class="row"><button class="btn primary" id="submit">送出</button><button class="btn" id="skip">不知道</button></div>
+    <div id="result" class="hidden">
+      <div class="verdict" id="verdict"></div>
+      <div class="correct">正解：<strong id="correct"></strong> <span class="fqb hidden" id="fqb"></span></div>
+      <div class="diff hidden" id="diff"></div>
+      <div class="box"><b>辨別方式</b><span id="hint"></span></div>
+      <div class="box"><b>容易搞混</b><span id="confuse"></span></div>
+      <div class="src" id="src"></div>
+      <div class="row"><button class="btn primary" id="next">下一題（Enter）</button><button class="btn" id="flag">回報這題有問題</button></div>
+      <div class="note" id="ovnote"></div>
+      <div id="rep" class="box hidden"><b>回報這題的問題（題目會留在題庫，修正後更新）</b>
+        <label><input type="radio" name="rt" value="arrow" checked> 箭頭位置不準／指錯構造</label>
+        <label><input type="radio" name="rt" value="answer"> 答案（名稱）不對</label>
+        <label><input type="radio" name="rt" value="image"> 圖片問題（答案字沒遮好、看不清楚）</label>
+        <label><input type="radio" name="rt" value="other"> 其他</label>
+        <textarea id="repdesc" rows="3" placeholder="描述錯誤，例如：箭頭應該指在旁邊那條較粗的神經；正確答案應該是…"></textarea>
+        <div class="row" style="margin-top:6px"><button class="btn" id="pickbtn">在圖上點出正確位置（選填）</button><span class="note" id="pickinfo"></span></div>
+        <div class="row" style="margin-top:6px"><button class="btn primary" id="repsave">送出回報</button><button class="btn" id="repcancel">取消</button></div>
       </div>
-      <figcaption id="orientation"></figcaption>
-    </figure>
-    <form id="answerForm">
-      <label for="answer" id="prompt">辨識「？」所指的構造。</label>
-      <div class="answerrow">
-        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" required>
-        <button class="primary" id="check" type="submit">檢查答案</button>
-      </div>
-    </form>
-    <div id="feedback" role="status"></div>
-    <div class="buttons station-actions">
-      <button id="reveal" type="button">顯示答案</button>
-      <button id="next" type="button">跳過</button>
     </div>
-    <details id="source" hidden><summary>照片來源與授權</summary><div id="credit"></div></details>
-  </section>
-  <section id="results" hidden aria-labelledby="result-title">
-    <h2 id="result-title" tabindex="-1">本輪結果</h2>
-    <p id="score"></p>
-    <div class="buttons"><button id="retry" class="primary" type="button">複習本輪錯題</button></div>
-    <ol id="resultList"></ol>
-  </section>
-  <footer id="settings"><details>
-    <summary>參考與設定</summary>
-    <p>B13 期末 Lab 詳解、B12 Lab 解答與解剖共筆、Rohen 解剖圖譜第 7 版</p>
-    <p><a href="https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/" target="_blank" rel="noopener">FIPAT 解剖名詞</a> · <a href="https://quiz.ntumedsa.org/" target="_blank" rel="noopener">臺大醫跑臺機</a></p>
-    <button id="clear" type="button">清除練習紀錄</button>
-  </details></footer>
+  </aside>
 </main>
+<div class="modal hidden" id="modal"><div class="card">
+  <div class="row" style="justify-content:space-between;align-items:center"><b>回報清單</b><button class="btn" id="mclose">關閉</button></div>
+  <p class="note">把這些回報傳給 Claude（按「複製全部」後貼到對話，或下載檔案再上傳），題庫修正後會給你新版。箭頭有點出正確位置的題目，在你這台裝置上已經先暫時改好。</p>
+  <div class="row"><button class="btn primary" id="mcopy">複製全部</button><button class="btn" id="mdl">下載 JSON 檔</button><span class="note" id="mmsg"></span></div>
+  <div id="mlist"></div>
+</div></div>
+<script src="anatomy-deck.js"></script>
+<script>
+const S={get(k,d){try{const v=localStorage.getItem('cadaver_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cadaver_'+k,JSON.stringify(v))}catch(e){}}};
+let hist=S.get('hist',{}), reports=S.get('reports',[]), overrides=S.get('overrides',{});
+let picking=false, pickPt=null, view={sx:0,sy:0,sw:1,sh:1};
+let imageRequest=null, drawVersion=0, ready=false, imageFailed=false;
+const $=id=>document.getElementById(id);
+const regions=[...new Set(DECK.cards.map(c=>c.region))];
+$('region').innerHTML='<option value="*">全部範圍</option>'+regions.map(r=>`<option>${r}</option>`).join('');
+['region','pool','secs'].forEach(k=>{const v=S.get('opt_'+k,null);if(v!==null&&[...$(k).options].some(o=>o.value==v))$(k).value=v;$(k).onchange=()=>{S.set('opt_'+k,$(k).value);nextCard()}});
+$('mask').checked=S.get('opt_mask',false);$('mask').onchange=()=>{S.set('opt_mask',$('mask').checked);draw()};
+
+const ABBR=[[/\bmm\.?$/,'muscles'],[/\bm\.?$/,'muscle'],[/\bmm\.(?=\s)/g,'muscles'],[/\bm\.(?=\s)/g,'muscle'],[/\bn\./g,'nerve'],[/\bnn\./g,'nerves'],[/\ba\./g,'artery'],[/\baa\./g,'arteries'],[/\bv\./g,'vein'],[/\bvv\./g,'veins'],[/\blig\./g,'ligament'],[/\bbr\./g,'branch'],[/\bbrs\./g,'branches'],[/\bm\b$/,'muscle'],[/\bn\b$/,'nerve'],[/\ba\b$/,'artery'],[/\bv\b$/,'vein']];
+function norm(s){s=s.toLowerCase().trim().replace(/[’']/g,"'").replace(/\s+/g,' ');for(const[r,t]of ABBR)s=s.replace(r,t);s=s.replace(/\bof the\b/g,'of').replace(/[.,;]+$/,'').trim();s=s.replace(/ (muscles?)$/,'');return s}
+function accepted(c){
+  const k=DECK.canon[c.name]||{};
+  const terms=[c.name,...(k.alt||[]),...(c.alternates||[])];
+  if(c.acceptRaw!==false)terms.push(c.raw.replace(/\([^)]*\)/g,'').trim());
+  return terms.map(norm).filter(Boolean);
+}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]}
+
+let cur=null, answered=false, tmr=null, left=0;
+function poolCards(){const r=$('region').value,p=$('pool').value;return DECK.cards.filter(c=>(r=='*'||c.region==r)&&(p=='all'||(p=='hot'?(c.fq||0)>=3:p=='hot2'?(c.fq||0)>=2:p=='exam'?!!c.exam:p=='star'?!!c.star:p=='quiz'?!!c.quiz:p=='vh'?c.fig.startsWith('VH'):p=='wrong'?(hist[c.name]&&hist[c.name].w>0&&hist[c.name].last===0):!hist[c.name])))}
+function pick(list){
+  // weight: structures answered wrong more often, unseen first-ish
+  const w=list.map(c=>{const h=hist[c.name];return (h?1+3*(h.w/(h.n||1))+(h.last===0?2:0):2)*(1+0.5*(c.fq||0))*(c.exam?1.5:1)});
+  let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<list.length;i++){t-=w[i];if(t<=0)return list[i]}return list[list.length-1]}
+function stats(){let n=0,ok=0;for(const k in hist){n+=hist[k].n;ok+=hist[k].n-hist[k].w}const wrong=Object.values(hist).filter(h=>h.last===0).length;$('stats').textContent=`已作答 ${n} 題・答對率 ${n?Math.round(ok/n*100):0}%・待複習構造 ${wrong}`}
+function nextCard(){
+  const list=poolCards();clearInterval(tmr);
+  ready=false;imageFailed=false;answered=false;
+  $('timer').classList.add('hidden');
+  $('result').classList.add('hidden');$('ans').value='';$('ans').disabled=true;$('submit').disabled=true;$('skip').disabled=true;
+  $('skip').textContent='不知道';
+  $('cv').getContext('2d').clearRect(0,0,$('cv').width,$('cv').height);
+  if(!list.length){cur=null;$('cv').width=10;$('cv').height=10;$('qinfo').textContent=$('pool').value=='wrong'?'沒有待複習的錯題了。':'這個範圍沒有題目。';return}
+  let c;do{c=pick(list)}while(list.length>1&&cur&&c.id==cur.id);cur=c;
+  $('rep').classList.add('hidden');picking=false;pickPt=null;$('stage').classList.remove('picking');
+  $('ovnote').textContent=overrides[c.id]?'這題的箭頭已依你的回報暫時修正（綠圈）。':'';
+  if(c.type==='photo'){$('qinfo').textContent=c.q?`${c.q}（${c.region}）`:c.mark?`紅圈處是什麼構造？（${c.region}）`:`黃色箭頭（或編號標記）指的是什麼構造？（${c.region}）`}else
+  $('qinfo').textContent=c.conf===false&&!overrides[c.id]?`紅線只標出是哪一條引線：請沿著原圖的那條線走到底，看它指的構造。（${c.region}）`:`紅色箭頭尖端指的是什麼構造？（${c.region}）`;
+  draw();
+}
+function startRound(){
+  ready=true;
+  $('ans').disabled=false;$('submit').disabled=false;$('skip').disabled=false;
+  if(!matchMedia('(pointer: coarse)').matches)$('ans').focus({preventScroll:true});
+  const secs=+$('secs').value;const T=$('timer');
+  if(secs){left=secs;T.classList.remove('hidden','low');T.textContent=left+'s';tmr=setInterval(()=>{left--;T.textContent=Math.max(left,0)+'s';if(left<=5)T.classList.add('low');if(left<=0){clearInterval(tmr);submit(true)}},1000)}else T.classList.add('hidden');
+}
+function getImg(fid){
+  if(imageRequest?.fid===fid)return imageRequest.promise;
+  const promise=new Promise((resolve,reject)=>{
+    const im=new Image();
+    im.onload=()=>resolve(im);
+    im.onerror=reject;
+    im.src=DECK.figs[fid].data;
+  });
+  imageRequest={fid,promise};
+  return promise;
+}
+function draw(){
+  if(!cur)return;const c=cur,f=DECK.figs[c.fig],ov=overrides[c.id];
+  const version=++drawVersion;
+  getImg(c.fig).then(im=>{
+    if(cur!==c||version!==drawVersion)return;
+    const cv=$('cv'),x=cv.getContext('2d');const photo=c.type==='photo';
+    let line=photo?null:(ov&&ov.end?[c.line[0],ov.end]:c.line);
+    const conf=photo||!!(ov&&ov.end)||c.conf!==false;
+    const end=photo?(ov&&ov.end?ov.end:null):line[line.length-1];
+    let sx=0,sy=0,sw=f.w,sh=f.h;
+    if($('mask').checked&&!photo&&conf){const s=Math.max(Math.min(360,f.w,f.h),Math.round(Math.min(f.w,f.h)*0.58));sw=sh=s;sx=Math.max(0,Math.min(f.w-s,end[0]-s/2));sy=Math.max(0,Math.min(f.h-s,end[1]-s/2))}
+    view={sx,sy,sw,sh};
+    cv.width=sw;cv.height=sh;x.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);x.save();x.translate(-sx,-sy);
+    const lw=Math.max(1.6,f.w/560);
+    if(!photo){
+      if(!f.clean)for(const o of DECK.cards){if(o.fig!==c.fig||!o.box)continue;const[b0,b1,b2,b3]=o.box;x.fillStyle='#fff';x.fillRect(b0-2,b1-2,b2-b0+4,b3-b1+4)}
+      const path=conf?line:line.slice(0,Math.max(2,Math.round(line.length*0.45)));
+      x.lineJoin='round';x.lineCap='round';
+      x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=lw+2;x.beginPath();path.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+      x.strokeStyle='#ff1e1e';x.lineWidth=lw;x.beginPath();path.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+      const e=end;
+      if(conf){const n=line.length,a=line[Math.max(0,n-8)];let ang=Math.atan2(e[1]-a[1],e[0]-a[0]);const L=Math.max(9,lw*5.5);
+        x.fillStyle='#ff1e1e';x.strokeStyle='#fff';x.lineWidth=1.2;x.beginPath();x.moveTo(e[0],e[1]);x.lineTo(e[0]-L*Math.cos(ang-0.42),e[1]-L*Math.sin(ang-0.42));x.lineTo(e[0]-L*Math.cos(ang+0.42),e[1]-L*Math.sin(ang+0.42));x.closePath();x.fill();x.stroke();}
+      const[b0,b1,b2,b3]=c.box;x.fillStyle='#ff2a2a';x.fillRect(b0-3,b1-3,b2-b0+6,b3-b1+6);x.fillStyle='#fff';x.font=`bold ${Math.round((b3-b1)*1.05)}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('?',(b0+b2)/2,(b1+b3)/2+1);
+    }
+    if(photo&&c.mark){x.strokeStyle='#ff1e1e';x.lineWidth=4;x.beginPath();x.arc(c.mark[0],c.mark[1],Math.max(12,f.w/55),0,7);x.stroke();}
+    if(ov&&ov.end){x.strokeStyle='#22d36b';x.lineWidth=3;x.beginPath();x.arc(ov.end[0],ov.end[1],Math.max(10,f.w/70),0,7);x.stroke();}
+    if(picking&&pickPt){x.strokeStyle='#22d36b';x.lineWidth=3;const r=Math.max(12,f.w/60);x.beginPath();x.arc(pickPt[0],pickPt[1],r,0,7);x.moveTo(pickPt[0]-r*1.6,pickPt[1]);x.lineTo(pickPt[0]+r*1.6,pickPt[1]);x.moveTo(pickPt[0],pickPt[1]-r*1.6);x.lineTo(pickPt[0],pickPt[1]+r*1.6);x.stroke();}
+    if(answered){x.font=`bold ${Math.max(16,Math.round(f.w/40))}px sans-serif`;x.lineWidth=4;x.strokeStyle='#000';x.fillStyle='#ffe14d';x.textBaseline='bottom';
+      if(end){x.textAlign=end[0]>f.w/2?'right':'left';const tx=end[0]+(end[0]>f.w/2?-8:8),ty=end[1]-8;x.strokeText(c.name,tx,ty);x.fillText(c.name,tx,ty)}
+      else{x.textAlign='left';x.textBaseline='top';x.strokeText(c.name,sx+12,sy+12);x.fillText(c.name,sx+12,sy+12)}}
+    x.restore();
+    if(!ready)startRound();
+  },()=>{
+    if(cur!==c||version!==drawVersion)return;
+    imageRequest=null;
+    imageFailed=true;
+    $('skip').textContent='重新載入圖片';
+    $('skip').disabled=false;
+  });
+}
+function submit(timeout){
+  if(!cur||!ready||answered)return;clearInterval(tmr);answered=true;
+  const g=$('ans').value,ok=g.trim()&&accepted(cur).includes(norm(g));
+  const h=hist[cur.name]||{n:0,w:0};h.n++;if(!ok)h.w++;h.last=ok?1:0;hist[cur.name]=h;S.set('hist',hist);
+  $('verdict').textContent=ok?'答對':(timeout&&!g.trim()?'時間到':'答錯');$('verdict').className='verdict '+(ok?'ok':'bad');
+  $('correct').textContent=cur.name;{const b=$('fqb');if(cur.fq){b.textContent=`歷屆考過 ${cur.fq} 次（${cur.fy}）`;b.className='fqb'+(cur.fq<3?' lo':'')}else b.className='fqb hidden'}
+  const d=$('diff');d.classList.add('hidden');
+  if(!ok&&g.trim()){const best=accepted(cur).map(t=>[lev(norm(g),t),t]).sort((a,b)=>a[0]-b[0])[0];if(best[0]<=3){d.innerHTML='拼字差一點：你寫 '+esc(g.trim())+'；應為 '+esc(cur.name);d.classList.remove('hidden')}}
+  const k=DECK.canon[cur.name]||{};$('hint').textContent=(k.hint||'—')+(cur.kmuhint&&cur.kmuhint!==k.hint?'　影片說明：'+cur.kmuhint:'')+(cur.examhint?'　題庫詳解：'+cur.examhint:'');$('confuse').textContent=k.confuse||'—';
+  $('src').textContent=`圖片來源：${DECK.figs[cur.fig].src}${cur.exam?'（'+cur.exam+'）':''}（原圖標示：${cur.raw}）・題目編號 ${cur.id}`;
+  $('result').classList.remove('hidden');$('ans').disabled=true;$('submit').disabled=true;$('skip').disabled=true;draw();stats();$('next').focus({preventScroll:true});
+}
+function esc(s){return s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+$('submit').onclick=()=>submit(false);
+$('skip').onclick=()=>{
+  if(imageFailed){
+    imageFailed=false;
+    $('skip').textContent='不知道';
+    $('skip').disabled=true;
+    draw();
+    return;
+  }
+  $('ans').value='';submit(false);
+};
+$('next').onclick=nextCard;
+$('flag').onclick=()=>{$('rep').classList.toggle('hidden');$('repdesc').value='';pickPt=null;$('pickinfo').textContent=''};
+$('repcancel').onclick=()=>{$('rep').classList.add('hidden');picking=false;pickPt=null;$('stage').classList.remove('picking');draw()};
+$('pickbtn').onclick=()=>{picking=!picking;$('stage').classList.toggle('picking',picking);$('pickinfo').textContent=picking?'點一下圖片上正確的位置（可重點）':'';if(!picking){pickPt=null;draw()}};
+$('cv').addEventListener('click',e=>{if(!picking)return;const r=$('cv').getBoundingClientRect();const X=(e.clientX-r.left)/r.width*$('cv').width+view.sx,Y=(e.clientY-r.top)/r.height*$('cv').height+view.sy;pickPt=[Math.round(X),Math.round(Y)];$('pickinfo').textContent='已標記位置（綠色十字）';draw()});
+$('repsave').onclick=()=>{
+  const type=[...document.querySelectorAll('input[name=rt]')].find(i=>i.checked).value;const desc=$('repdesc').value.trim();
+  if(!desc&&!pickPt){$('pickinfo').textContent='請描述錯誤，或在圖上點出正確位置';return}
+  const c=cur;reports.push({id:c.id,fig:c.fig,name:c.name,raw:c.raw,src:DECK.figs[c.fig].src,type,desc,point:pickPt,ts:new Date().toISOString()});
+  if(pickPt&&type==='arrow'){overrides[c.id]={end:pickPt};S.set('overrides',overrides)}
+  S.set('reports',reports);picking=false;pickPt=null;$('stage').classList.remove('picking');$('rep').classList.add('hidden');
+  $('ovnote').textContent='已記錄回報'+(overrides[c.id]?'；這題箭頭已在你的裝置上暫時改到你點的位置。':'。');updRep();draw()};
+function updRep(){$('replist').textContent=`回報清單（${reports.length}）`}
+function repText(){return JSON.stringify({kind:'cadaver-quiz-reports',version:1,reports},null,1)}
+function renderModal(){$('mlist').innerHTML=reports.length?reports.map((r,i)=>`<div class="it"><b>${esc(r.name)}</b> <span class="m">${esc(r.id)}・${({arrow:'箭頭位置',answer:'答案',image:'圖片',other:'其他'})[r.type]}${r.point?'・有標位置':''}</span><div>${esc(r.desc||'（無描述）')}</div><button class="btn" data-i="${i}">刪除</button></div>`).join(''):'<p class="note">目前沒有回報。</p>';
+  $('mlist').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const r=reports.splice(+b.dataset.i,1)[0];if(r&&overrides[r.id]&&!reports.some(q=>q.id===r.id&&q.point)){delete overrides[r.id];S.set('overrides',overrides)}S.set('reports',reports);updRep();renderModal()})}
+$('replist').onclick=()=>{renderModal();$('mmsg').textContent='';$('modal').classList.remove('hidden')};
+$('mclose').onclick=()=>$('modal').classList.add('hidden');
+$('mcopy').onclick=async()=>{const t=repText();try{await navigator.clipboard.writeText(t);$('mmsg').textContent='已複製，貼到對話給 Claude 即可'}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('mmsg').textContent='已複製'}catch(_){$('mmsg').textContent='無法自動複製，請改用下載'}ta.remove()}};
+$('mdl').onclick=()=>{const b=new Blob([repText()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='flashcard_回報.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+updRep();
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&answered&&!['flag','repdesc','repsave','pickbtn','repcancel'].includes(document.activeElement.id)&&$('modal').classList.contains('hidden')){e.preventDefault();nextCard()}});
+stats();nextCard();
+</script>
 </body>
 </html>
