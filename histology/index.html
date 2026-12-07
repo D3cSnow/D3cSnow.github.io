@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><!-- /frame-runtime -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>組織學跑台機</title>
+<link rel="stylesheet" href="../portal-nav.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and quick, like the real lab practical
+   IDEA a 跑台 station: numbered placard, the slide under the scope, a bell timer, an answer sheet
+   PICTURE the exam micrograph itself, large, framed like the microscope stage, with station number and timer bar
+   COLOUR H&E: white ground, hematoxylin purple ink and header, eosin pink accent for wrong/alerts
+   TYPE Noto Sans TC 900 for numbers and titles, 400/500 for text
+   LAYOUT laptop: slide 3fr left, answer sheet 2fr right; phone: header, slide, answer sheet stacked */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#231a3a;--sub:#5d5374;--hema:#3b2c7a;--hemaBg:#2c2160;--eos:#d1356a;--pale:#f6f2fb;--line:#e2daf0;--card:#ffffff;--ora:#c25e00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140f1d;--ink:#f1ecf8;--sub:#bdb3d1;--hema:#9d8cf0;--eos:#ff7aa5;--pale:#1e1730;--line:#352b4c;--card:#1a1426;--ora:#ffa451}}
+:root[data-theme=dark]{--bg:#140f1d;--ink:#f1ecf8;--sub:#bdb3d1;--hema:#9d8cf0;--eos:#ff7aa5;--pale:#1e1730;--line:#352b4c;--card:#1a1426;--ora:#ffa451}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.top{background:var(--hemaBg);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(24px,3.4vw,34px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.top h1 small{display:block;font-size:13px;font-weight:500;opacity:.8;letter-spacing:0;margin-top:4px}
+.kpis{display:flex;gap:16px;flex-wrap:wrap}
+.kpi{text-align:right}.kpi b{display:block;font-size:24px;font-weight:900;line-height:1.1;white-space:nowrap}.kpi span{font-size:13px;opacity:.85}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(3vw,16px) 40px}
+details.set{border:1px solid var(--line);border-radius:12px;background:var(--pale);margin-bottom:14px}
+details.set summary{cursor:pointer;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;list-style:none;min-height:44px}
+details.set summary::-webkit-details-marker{display:none}
+.sumt{font-weight:700}.sumc{font-size:14px;color:var(--sub)}
+.setb{padding:4px 14px 14px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.row>b{width:5.5em;font-size:14px;color:var(--sub);font-weight:500}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--hema);border-color:var(--hema);color:var(--bg);font-weight:700}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--eos);outline-offset:2px}
+.go{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:700;background:var(--hema);color:var(--bg)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:500}
+.btn.eos{background:var(--eos);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:16px;background:#0f0b18;padding:46px 12px 12px;min-height:300px;display:flex;align-items:center;justify-content:center}
+.stage img{max-width:100%;max-height:min(68vh,640px);display:block;border-radius:6px;cursor:zoom-in;background:#fff}
+.plac{position:absolute;left:12px;top:10px;display:flex;gap:8px;align-items:center;color:#fff}
+.plac b{background:var(--eos);border-radius:8px;padding:2px 12px;font-size:20px;font-weight:900;white-space:nowrap}
+.plac span{font-size:13px;opacity:.85;white-space:nowrap}
+.em{position:absolute;right:12px;top:12px;background:#fff;color:#111;border-radius:6px;font-size:12px;font-weight:900;padding:2px 8px}
+.timer{position:absolute;left:0;right:0;top:0;height:6px;border-radius:16px 16px 0 0;overflow:hidden;background:#2a2238}
+.timer i{display:block;height:100%;background:var(--eos);width:100%;transition:width 1s linear}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0}
+.dots i{width:12px;height:12px;border-radius:3px;background:var(--line)}
+.dots i.ok{background:var(--hema)}.dots i.ng{background:var(--eos)}.dots i.cur{outline:2px solid var(--ink)}
+.sheet{border:1.5px solid var(--line);border-radius:16px;padding:16px;background:var(--card);display:grid;gap:12px}
+.q{font-size:18px;font-weight:700;line-height:1.4}
+.hint{font-size:14px;color:var(--sub)}
+label.lab{font-size:14px;color:var(--sub)}
+#ans{width:100%;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+.rev{border-top:1.5px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.std{font-size:20px;font-weight:900;color:var(--hema);line-height:1.3}
+.verdict{font-size:14px;font-weight:700}.verdict.ok{color:var(--hema)}.verdict.ng{color:var(--eos)}
+.st{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.tag{border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.red{background:var(--eos);color:#fff}.tag.ora{background:var(--ora);color:#fff}.tag.src{background:var(--pale);color:var(--ink);font-weight:500;border:1px solid var(--line)}
+.ex{font-size:14px;color:var(--sub);line-height:1.6}
+.ex b{color:var(--ink)}
+.judge{display:flex;gap:8px;flex-wrap:wrap}
+.end{display:grid;gap:16px}
+.score{display:flex;flex-wrap:wrap;gap:20px;align-items:center;background:var(--pale);border-radius:16px;padding:18px}
+.score .big{font-size:clamp(44px,7vw,72px);font-weight:900;line-height:1;color:var(--hema);white-space:nowrap}
+.bars{display:grid;gap:6px;flex:1;min-width:240px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
+.bar span:nth-child(2){height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar span:nth-child(2) i{display:block;height:100%;background:var(--hema)}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.wi{border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--card);font-size:14px}
+.wi img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:6px;cursor:zoom-in}
+.wi b{display:block;color:var(--eos)}
+.zoom{position:fixed;inset:0;background:rgba(10,6,18,.92);display:none;align-items:center;justify-content:center;z-index:9;padding:16px;cursor:zoom-out}
+.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:6px}
+.empty{padding:30px;text-align:center;color:var(--sub);border:1.5px dashed var(--line);border-radius:16px}
+.foot{font-size:13px;color:var(--sub);margin-top:18px}
+@media(prefers-reduced-motion:reduce){.timer i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="portal-back" href="../">← 複習入口</a>
+    <h1>組織學跑台機<small>B03–B12 期末 Lab＋Quiz2＋皮膚期中＋分類舊題・考古原圖隨機出站</small></h1>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="kDone">0</b><span>這輪已跑</span></div>
+    <div class="kpi"><b id="kAcc">–</b><span>這輪正確率</span></div>
+    <div class="kpi"><b id="kWrong">0</b><span>錯題本</span></div>
+  </div>
+</header>
+<div class="wrap">
+  <details class="set" id="setBox">
+    <summary><span class="sumt">出題範圍</span><span class="sumc" id="sumc"></span><span class="sumc">（點開調整）</span></summary>
+    <div class="setb">
+      <div class="row"><b>系統</b><span id="fSys" class="row"></span></div>
+      <div class="row"><b>來源</b><span id="fSrc" class="row"></span></div>
+      <div class="row"><b>模式</b><span id="fMode" class="row"></span></div>
+      <div class="row"><b>站數</b><span id="fN" class="row"></span></div>
+      <div class="row"><b>每站限時</b><span id="fT" class="row"></span></div>
+      <div class="go"><button class="btn" id="startBtn" type="button">重新抽站開始</button><span class="hint" id="poolInfo"></span></div>
+    </div>
+  </details>
+  <div id="view"></div>
+  <p class="foot">答案判斷是自動比對關鍵字給的建議，最後以你按的「算對／算錯」為準；錯題會記在這台裝置的瀏覽器裡。考古圖來自考古冊（同一張代表圖常被多屆共用），跑台時看的是真玻片，重點是認法。</p>
+</div>
+<div class="zoom" id="zoom"><img id="zimg" alt=""></div>
+<script>
+{
+const SYS=[['SKIN','皮膚'],['RESP','呼吸'],['LN','淋巴結・胸腺'],['SPL','脾・扁桃・骨髓'],['ORAL','口腔・牙齒'],['SAL','唾液腺・食道・胃'],['INT','腸・胰'],['LIV','肝・膽'],['KID','腎・泌尿']];
+const SRC=[['L','期末 Lab'],['Q','Quiz2'],['M','期中（皮膚）'],['C','分類舊題']];
+const MODES=[['all','全部隨機'],['top','只出 ★★★（8 屆以上）'],['red','只出紅色（3 屆以上）'],['em','只出電顯'],['wrong','錯題重練']];
+const NS=[[20,'20 站'],[35,'35 站（一卷）'],[60,'60 站'],[0,'全部']];
+const TS=[[0,'不限時'],[30,'30 秒'],[60,'60 秒']];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let ALL=[],BY={};
+let cfg=Object.assign({sys:SYS.map(s=>s[0]),src:['L','Q','M','C'],mode:'all',n:35,t:0},store.get('hr-cfg',{}));
+let wrong=new Set(store.get('hr-wrong',[]));
+let run=null,timerId=null;
+const srcFor=id=>'images/'+BY[id].im;
+function fillThumbnails(root){
+  root.querySelectorAll('img[data-id]').forEach(img=>{
+    img.loading='lazy';
+    img.decoding='async';
+    img.src=srcFor(img.dataset.id);
+  });
+}
+const srcOf=s=>s.s==='m'?'M':s.s;
+function pool(){
+  let p=ALL.filter(s=>cfg.sys.includes(s.sy)&&cfg.src.includes(srcOf(s)));
+  if(cfg.mode==='top')p=p.filter(s=>s.y>=8);
+  if(cfg.mode==='red')p=p.filter(s=>s.y>=3);
+  if(cfg.mode==='em')p=p.filter(s=>s.e);
+  if(cfg.mode==='wrong')p=ALL.filter(s=>wrong.has(s.i));
+  return p;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function chips(el,items,isOn,onClick){
+  el.innerHTML=items.map(([v,t])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${isOn(v)}">${esc(t)}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{onClick(b.dataset.v);renderSet()}));
+}
+function renderSet(){
+  chips($('fSys'),SYS,v=>cfg.sys.includes(v),v=>{cfg.sys=cfg.sys.includes(v)?cfg.sys.filter(x=>x!==v):[...cfg.sys,v]});
+  chips($('fSrc'),SRC,v=>cfg.src.includes(v),v=>{cfg.src=cfg.src.includes(v)?cfg.src.filter(x=>x!==v):[...cfg.src,v]});
+  chips($('fMode'),MODES,v=>cfg.mode===v,v=>{cfg.mode=v});
+  chips($('fN'),NS,v=>cfg.n==v,v=>{cfg.n=+v});
+  chips($('fT'),TS,v=>cfg.t==v,v=>{cfg.t=+v});
+  const p=pool();
+  $('poolInfo').textContent=`符合條件的考古站：${p.length} 站`;
+  const sysTxt=cfg.sys.length===SYS.length?'全部系統':cfg.sys.map(v=>SYS.find(s=>s[0]===v)[1]).join('、');
+  $('sumc').textContent=`${sysTxt}・${MODES.find(m=>m[0]===cfg.mode)[1]}・${cfg.n?cfg.n+' 站':'全部'}・${cfg.t?cfg.t+' 秒／站':'不限時'}`;
+  $('kWrong').textContent=wrong.size;
+  store.set('hr-cfg',cfg);
+}
+function start(){
+  clearInterval(timerId);
+  const p=shuffle(pool().slice());
+  const list=cfg.n?p.slice(0,cfg.n):p;
+  run={list:list.map(s=>s.i),idx:0,res:{},revealed:false};
+  $('setBox').open=false;
+  if(!list.length){$('view').innerHTML='<div class="empty">這個範圍目前沒有站（錯題本是空的，或是系統／來源都沒勾）。點上面「出題範圍」調整。</div>';kpi();return}
+  station();
+}
+function kpi(){
+  const r=run?Object.values(run.res):[];
+  $('kDone').textContent=r.length;
+  $('kAcc').textContent=r.length?Math.round(100*r.filter(Boolean).length/r.length)+'%':'–';
+  $('kWrong').textContent=wrong.size;
+}
+const STOP=new Set(['of','the','and','or','in','with','to','a','an','cell','cells','gland','layer','region','portion','cell','is','be','b','c','lm','tem','sem','its','on','at','for','from','by']);
+const norm=s=>s.toLowerCase().replace(/[’'`´]/g,'').replace(/-/g,'').replace(/keratinized/g,'cornified').replace(/[^a-z0-9一-鿿]+/g,' ').trim();
+function judge(user,ans){
+  const u=norm(user);if(!u)return 0;
+  const ab=[...ans.matchAll(/\(([A-Z]{2,6})\)/g)].map(m=>m[1].toLowerCase());
+  if(ab.length&&u.split(' ').some(x=>ab.includes(x))&&!/\b[AB]\s*[:：.]/.test(ans))return 1;
+  const a=norm(ans.replace(/\b[ABC]\s*[:：.]/g,' ').replace(/[藍紅黃橘綠]色?(箭頭|框線)?[:：]/g,' '));
+  const at=[...new Set(a.split(' ').filter(w=>(/[a-z]/.test(w)&&w.length>=3&&!STOP.has(w))))];
+  const ut=u.split(' ');
+  if(!at.length){const ac=a.replace(/\s/g,''),uc=u.replace(/\s/g,'');return ac&&uc&&(ac.includes(uc)||uc.includes(ac))?1:0}
+  const hit=at.filter(w=>ut.some(x=>x.length>=3&&(x.slice(0,5)===w.slice(0,5)||(w.length<5&&x===w)))).length;
+  return hit/at.length;
+}
+function station(){
+  clearInterval(timerId);
+  const s=BY[run.list[run.idx]];run.revealed=false;
+  const N=run.list.length;
+  $('view').innerHTML=`<div class="main">
+   <div><div class="stage">${cfg.t?'<div class="timer"><i id="tbar"></i></div>':''}
+     <div class="plac"><b>第 ${run.idx+1} 站</b><span>共 ${N} 站</span></div>${s.e?'<span class="em">電顯</span>':''}
+     <img id="simg" data-id="${esc(s.i)}" alt="考古跑台圖"></div>
+     <div class="dots">${run.list.map((id,i)=>`<i class="${i===run.idx?'cur ':''}${id in run.res?(run.res[id]?'ok':'ng'):''}"></i>`).join('')}</div></div>
+   <form class="sheet" id="sheet" autocomplete="off">
+     <div class="q">${esc(s.q||'寫出箭頭所指構造')}</div>
+     <div><label class="lab" for="ans">你的答案（英文構造名；A／B 題用分號分開）</label><input id="ans" name="ans" placeholder="例如：subcapsular sinus" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+     <div class="judge" id="act"><button class="btn" type="submit">送出</button><button class="btn ghost" type="button" id="idk">不會，看答案</button><span class="hint" id="tleft"></span></div>
+     <div id="rev"></div>
+   </form></div>`;
+  const img=$('simg');
+  img.addEventListener('click',()=>{if(img.naturalWidth)zoom(s.i)});
+  img.addEventListener('error',()=>{
+    img.alt='圖片載入失敗';
+    if(img.isConnected)$('tleft').textContent='圖片載入失敗，請重新整理。';
+  },{once:true});
+  $('sheet').addEventListener('submit',e=>{e.preventDefault();if(!run.revealed)reveal(false)});
+  $('idk').addEventListener('click',()=>reveal(true));
+  if(!matchMedia('(pointer: coarse)').matches)$('ans').focus({preventScroll:true});
+  const seconds=cfg.t;
+  if(seconds)img.addEventListener('load',()=>{
+    if(!img.isConnected||run.revealed)return;
+    let left=seconds;
+    $('tleft').textContent=left+' 秒';
+    timerId=setInterval(()=>{
+      left--;
+      $('tbar').style.width=Math.max(0,100*left/seconds)+'%';
+      $('tleft').textContent=left+' 秒';
+      if(left<=0){clearInterval(timerId);if(!run.revealed)reveal(false,true)}
+    },1000);
+  },{once:true});
+  img.src=srcFor(s.i);
+  kpi();
+}
+function reveal(idk,timeout){
+  clearInterval(timerId);run.revealed=true;
+  const s=BY[run.list[run.idx]];const user=$('ans').value;
+  const sc=idk?0:judge(user,s.a);const ok=sc>=0.6;
+  const cls=s.y>=3?'red':'ora';
+  $('act').innerHTML='';
+  $('rev').innerHTML=`<div class="rev">
+    <div class="verdict ${ok?'ok':'ng'}">${idk?'看答案':timeout?'時間到':ok?'自動比對：看起來對':'自動比對：看起來不對'}${user&&!idk?'（你寫：'+esc(user)+'）':''}</div>
+    <div class="std">${esc(s.a)}</div>
+    <div class="st"><span class="tag ${cls}">${esc(s.y)} 屆考過</span><b>${esc(s.n)}</b><span>${esc(s.z)}</span></div>
+    <div class="st">${s.L.map(l=>`<span class="tag src">${esc(l)}</span>`).join('')}</div>
+    ${s.x?`<div class="ex"><b>詳解：</b>${esc(s.x)}</div>`:''}
+    <div class="ex"><b>怎麼認：</b>${esc(s.r)}</div>
+    <div class="judge"><button class="btn${ok&&!idk?'':' ghost'}" type="button" id="jok">算我對 ✓</button><button class="btn${ok&&!idk?' ghost':' eos'}" type="button" id="jng">算我錯 ✗</button></div>
+  </div>`;
+  const mark=v=>{run.res[s.i]=v;if(v)wrong.delete(s.i);else wrong.add(s.i);store.set('hr-wrong',[...wrong]);next()};
+  $('jok').addEventListener('click',()=>mark(true));
+  $('jng').addEventListener('click',()=>mark(false));
+  (ok&&!idk?$('jok'):$('jng')).focus({preventScroll:true});
+}
+function next(){run.idx++;if(run.idx>=run.list.length)end();else station()}
+function end(){
+  clearInterval(timerId);kpi();
+  const ids=run.list,res=run.res;const n=ids.length,ok=ids.filter(i=>res[i]).length;
+  const bySys=SYS.map(([c,t])=>{const xs=ids.filter(i=>BY[i].sy===c);return [t,xs.length,xs.filter(i=>res[i]).length]}).filter(x=>x[1]);
+  const ng=ids.filter(i=>!res[i]).map(i=>BY[i]);
+  $('view').innerHTML=`<div class="end">
+   <div class="score"><div><div class="big">${ok} / ${n}</div><div class="hint">正確率 ${n?Math.round(100*ok/n):0}%　錯 ${ng.length} 站已加進錯題本</div></div>
+     <div class="bars">${bySys.map(([t,a,b])=>`<div class="bar"><span>${esc(t)}</span><span><i style="width:${Math.round(100*b/a)}%"></i></span><span>${b}/${a}</span></div>`).join('')}</div></div>
+   <div class="go"><button class="btn eos" type="button" id="reW" ${ng.length?'':'disabled'}>只重跑這輪錯的 ${ng.length} 站</button><button class="btn" type="button" id="reA">重新抽一輪</button><button class="btn ghost" type="button" id="clr">清空錯題本</button></div>
+   ${ng.length?`<div class="wl">${ng.map(s=>`<div class="wi"><img data-id="${esc(s.i)}" data-z="${esc(s.i)}" alt="錯題圖"><b>${esc(s.a)}</b><span>${esc(s.n)}・${esc(s.L[0])}</span></div>`).join('')}</div>`:'<div class="empty">全對！可以把模式換成「只出電顯」或「全部」再跑一輪。</div>'}
+  </div>`;
+  fillThumbnails($('view'));
+  document.querySelectorAll('[data-z]').forEach(im=>im.addEventListener('click',()=>zoom(im.dataset.z)));
+  $('reW').addEventListener('click',()=>{run={list:shuffle(ng.map(s=>s.i)),idx:0,res:{},revealed:false};station()});
+  $('reA').addEventListener('click',start);
+  $('clr').addEventListener('click',()=>{wrong=new Set();store.set('hr-wrong',[]);kpi();renderSet()});
+}
+function zoom(id){$('zimg').src=srcFor(id);$('zoom').classList.add('on')}
+$('zoom').addEventListener('click',()=>$('zoom').classList.remove('on'));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('zoom').classList.remove('on');
+  if(!run||!run.revealed)return;
+  if(e.key==='1'&&$('jok'))$('jok').click();
+  if(e.key==='2'&&$('jng'))$('jng').click();
+});
+$('startBtn').addEventListener('click',start);
+fetch('stations.json').then(r=>{if(!r.ok)throw new Error('題庫載入失敗');return r.json()}).then(d=>{ALL=d;BY=Object.fromEntries(d.map(s=>[s.i,s]));renderSet();start()})
+ .catch(()=>{$('view').innerHTML='<div class="empty">題庫載入失敗，請重新整理頁面。</div>'});
+}
+</script>
+</body>
+</html>
