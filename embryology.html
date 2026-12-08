@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>胚胎學期末複習工具</title>
+<link rel="stylesheet" href="portal-nav.css">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1f2328;--mute:#69707d;--line:#e2e5ea;--pri:#2f5d8a;--ok:#2f7d4f;--okbg:#e6f4ea;--bad:#b23b33;--badbg:#fbeaea;--warn:#8a5a00;--chip:#eef2f8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+.wrap{max-width:720px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) max(90px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.top{position:sticky;top:0;z-index:5;background:rgba(245,246,248,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-height:44px;padding:6px 10px;border-radius:8px;background:var(--chip);font-size:14px}
+.pill{font-size:13px;color:var(--mute);white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:112px}
+.mod .t{font-weight:700;font-size:16px}
+.mod .d{font-size:13px;color:var(--mute)}
+.mod .bar{height:4px;border-radius:2px;margin-bottom:4px}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 12px}
+.sec{font-weight:700;margin:18px 2px 8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{padding:7px 12px;border-radius:18px;background:var(--chip);font-size:14px;border:1px solid transparent}
+.chip.on{background:var(--pri);color:#fff}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row .s{font-size:13px;color:var(--mute)}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700;text-align:center;margin-top:12px}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 12px}
+.prog i{display:block;height:100%;background:var(--pri);transition:width .2s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.q{font-size:17px;font-weight:600;margin:6px 0 14px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--chip);color:var(--pri);margin-bottom:4px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:9px;font-size:15.5px}
+.opt.sel{border-color:var(--pri);background:#eef3fa}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.tfbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfbtns .opt{text-align:center;font-size:22px;font-weight:700;padding:16px}
+.exp{margin-top:6px;padding:10px 12px;border-radius:10px;font-size:14.5px}
+.exp.ok{background:var(--okbg)}.exp.bad{background:var(--badbg)}
+.exp b{display:block;margin-bottom:2px}
+/* flashcard */
+.fc{perspective:1200px;margin:6px 0 12px}
+.fc .inner{display:grid;min-height:230px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .inner{transform:rotateY(180deg)}
+.fc .face{grid-area:1/1;min-width:0;overflow-wrap:anywhere;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.fc .back{transform:rotateY(180deg);background:#f4f8f4}
+.fc .big{font-size:20px;font-weight:700}
+.fc .sub{font-size:13px;color:var(--mute);margin-top:12px}
+.fc .note{font-size:14px;color:#3d5a3d;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .btn{margin:0}
+.btn.bad{background:var(--bad)}.btn.ok{background:var(--ok)}
+/* match */
+.item{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px 14px;text-align:center;font-size:20px;font-weight:700;margin:4px 0 14px;min-height:84px;display:flex;align-items:center;justify-content:center}
+.item.ok{border-color:var(--ok);background:var(--okbg)}.item.bad{border-color:var(--bad);background:var(--badbg)}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bk{padding:13px 8px;border-radius:12px;background:var(--chip);border:1.5px solid var(--line);font-size:14.5px;font-weight:600;min-height:52px}
+.bk.ok{background:var(--okbg);border-color:var(--ok)}.bk.bad{background:var(--badbg);border-color:var(--bad)}
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:7px}
+.ev{background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;text-align:left;font-size:15px;display:flex;gap:8px;align-items:center}
+.ev .n{min-width:24px;height:24px;border-radius:12px;background:var(--pri);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ev.ok{border-color:var(--ok);background:var(--okbg)}.ev.bad{border-color:var(--bad);background:var(--badbg)}
+.ev .tm{margin-left:auto;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.res{text-align:center;padding:10px 0}
+.res .score{font-size:40px;font-weight:800;color:var(--pri)}
+.wl .row{flex-direction:column;align-items:flex-start}
+.wl .ans{font-size:14px;color:var(--ok)}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+.small{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.fc .inner,.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><button class="back" id="backBtn" style="display:none">‹ 返回</button><h1 id="title">胚胎學期末複習工具</h1><span class="pill" id="pill"></span></div></div>
+<div class="wrap" id="app"></div>
+<script>
+const DATA = {
+  cards: [
+    {"d":"src","f":"右心房光滑部（sinus venarum）","b":"Sinus venosus 右角","n":"粗糙部（pectinate m.）← primordial atrium；交界 = crista terminalis"},
+    {"d":"src","f":"右心房粗糙部（pectinate muscles）、右心耳","b":"Primordial atrium","n":""},
+    {"d":"src","f":"左心房光滑部","b":"Primordial pulmonary vein（併入左心房壁）","n":"肺靜脈根部常有心肌 → 心房顫動來源"},
+    {"d":"src","f":"左心耳（左心房粗糙部）","b":"Primordial atrium","n":""},
+    {"d":"src","f":"Conus arteriosus（infundibulum，右心室光滑部）","b":"Bulbus cordis","n":"考古 8 屆以上；不是 truncus arteriosus"},
+    {"d":"src","f":"Aortic vestibule（左心室光滑部）","b":"Bulbus cordis","n":"「aortic vestibule 來自 truncus arteriosus」是錯的"},
+    {"d":"src","f":"左右心室的肌小梁（trabeculae carneae）分別來自哪一段原始心管？","b":"左：primordial ventricle；右：bulbus cordis 近端","n":"Bulbus cordis 的 conus 部分形成兩心室的光滑流出道。"},
+    {"d":"src","f":"Ascending aorta 與 pulmonary trunk","b":"Truncus arteriosus（＋bulbus cordis）經 spiral aorticopulmonary septum 分隔","n":"分隔需要 neural crest cells"},
+    {"d":"src","f":"Coronary sinus","b":"Sinus venosus 左角","n":"若有 persistent left SVC，常經 coronary sinus 流入右心房。"},
+    {"d":"src","f":"Crista terminalis","b":"Right sinoatrial valve（上部）","n":""},
+    {"d":"src","f":"Valve of IVC、valve of coronary sinus","b":"Right sinoatrial valve（下部）","n":""},
+    {"d":"src","f":"Oval foramen 的「瓣膜」","b":"Septum primum","n":"出生後左房壓上升，瓣膜貼向 septum secundum；日後多數融合。Septum primum 形成卵圓窩底。"},
+    {"d":"src","f":"Oval foramen 這個洞位於哪片隔膜上","b":"Septum secundum","n":"「oval foramen formed on septum primum」是錯的"},
+    {"d":"src","f":"Foramen secundum 位於哪片隔膜上","b":"Septum primum（上方細胞凋亡穿孔）","n":"「formed on the septum secundum」是錯的"},
+    {"d":"src","f":"Endocardial cushions","b":"心內膜細胞經 endothelial-to-mesenchymal transition（EndMT），移入增厚的 cardiac jelly","n":"心內膜墊參與房室瓣及膜性室間隔形成。"},
+    {"d":"src","f":"Membranous part of IV septum","b":"Right ＋ left bulbar ridges ＋ fused endocardial cushions","n":"與肌性室間隔及流出道嵴在交界處結合，封閉 interventricular foramen。"},
+    {"d":"src","f":"Muscular part of IV septum","b":"Primordial ventricle 內側壁（第 5 週）","n":""},
+    {"d":"src","f":"SA node","b":"Sinus venosus（第 5 週，右壁）","n":"AV node：sinus venosus 左壁＋AV canal 細胞"},
+    {"d":"src","f":"Primordial myocardium","b":"Splanchnic mesoderm","n":"「來自 cardiac jelly」是錯的"},
+    {"d":"src","f":"與心臟發育「最無關」的組織","b":"Somatic mesoderm","n":"心臟需 first & second heart field（splanchnic）與 neural crest"},
+    {"d":"src","f":"Ligamentum arteriosum","b":"Ductus arteriosus（左第 6 對咽弓動脈遠端）","n":"關閉最重要因子：氧氣"},
+    {"d":"src","f":"Ligamentum teres（round ligament of liver）","b":"Umbilical vein（左）","n":"位於 falciform ligament 游離緣"},
+    {"d":"src","f":"Ligamentum venosum","b":"Ductus venosus","n":""},
+    {"d":"src","f":"Medial umbilical ligaments","b":"Umbilical arteries 遠端","n":"近端 → superior vesical arteries"},
+    {"d":"src","f":"Median umbilical ligament","b":"Urachus（allantois）","n":"「umbilical artery → median umbilical ligament」是錯的配對"},
+    {"d":"src","f":"IVC：hepatic segment","b":"Right vitelline vein","n":""},
+    {"d":"src","f":"IVC：prerenal segment","b":"Right subcardinal vein","n":""},
+    {"d":"src","f":"IVC：renal segment","b":"Subcardinal–supracardinal anastomosis","n":"renal veins 同源"},
+    {"d":"src","f":"IVC：postrenal segment","b":"Right supracardinal vein","n":""},
+    {"d":"src","f":"Left brachiocephalic vein","b":"兩條 anterior cardinal veins 間的 anastomosis","n":""},
+    {"d":"src","f":"Superior vena cava","b":"Right anterior cardinal ＋ right common cardinal vein","n":""},
+    {"d":"src","f":"Oblique vein of left atrium（Marshall 靜脈）","b":"Left anterior（common）cardinal vein 殘留","n":"可視為 left SVC 的遺跡"},
+    {"d":"src","f":"Left superior intercostal vein","b":"Left anterior cardinal vein","n":""},
+    {"d":"src","f":"Common iliac veins","b":"Posterior cardinal veins","n":""},
+    {"d":"src","f":"Root（stem）of azygos vein","b":"Posterior cardinal vein","n":"azygos 主體 ← supracardinal"},
+    {"d":"src","f":"Azygos 與 hemiazygos 主體","b":"Supracardinal veins","n":"在背側發育"},
+    {"d":"src","f":"Suprarenal veins、gonadal veins","b":"Subcardinal veins","n":""},
+    {"d":"src","f":"Portal vein、hepatic sinusoids","b":"Vitelline veins","n":""},
+    {"d":"src","f":"Hepatic veins","b":"Vitelline venous system","n":"右卵黃靜脈的 hepatocardiac channel 形成 IVC 肝段。"},
+    {"d":"src","f":"Pulmonary veins","b":"獨立發育（不來自 cardinal／umbilical／vitelline）","n":""},
+    {"d":"src","f":"Maxillary artery","b":"第 1 對咽弓動脈","n":""},
+    {"d":"src","f":"Stapedial artery","b":"第 2 對咽弓動脈","n":"約第 10 週退化；殘留 → 搏動性耳鳴"},
+    {"d":"src","f":"Common carotid 與 internal carotid 近端","b":"第 3 對咽弓動脈","n":""},
+    {"d":"src","f":"Arch of aorta","b":"Aortic sac 一部分 ＋ left 4th arch artery ＋ left dorsal aorta","n":"不含 vitelline a.、第 3 對"},
+    {"d":"src","f":"Right subclavian artery","b":"Right 4th arch a. ＋ right dorsal aorta 一段 ＋ right 7th intersegmental a.","n":"不含第 6 對"},
+    {"d":"src","f":"Left subclavian artery","b":"Left 7th intersegmental artery","n":""},
+    {"d":"src","f":"Brachiocephalic artery","b":"Aortic sac","n":""},
+    {"d":"src","f":"Ductus arteriosus","b":"Left 6th arch artery 遠端","n":""},
+    {"d":"src","f":"Vertebral artery","b":"頸部 intersegmental arteries 縱向吻合","n":""},
+    {"d":"src","f":"Common iliac artery","b":"5th lumbar intersegmental artery","n":""},
+    {"d":"src","f":"Celiac trunk、SMA、IMA","b":"Vitelline arteries","n":"celiac trunk 不是 intersegmental"},
+    {"d":"src","f":"Thoracic duct","b":"右 thoracic duct 尾端 ＋ 吻合 ＋ 左 thoracic duct 頭端","n":"不是只有 left thoracic duct"},
+    {"d":"src","f":"Right lymphatic duct","b":"Right thoracic duct 頭端","n":""},
+    {"d":"src","f":"Cystic hygroma 最常源自","b":"Jugular lymph sac","n":""},
+    {"d":"src","f":"Double aortic arch 是什麼沒退化","b":"Right dorsal aorta 遠端","n":"形成 vascular ring 圍住氣管與食道"},
+    {"d":"src","f":"Right arch of aorta 是什麼異常退化","b":"Left dorsal aorta","n":""},
+    {"d":"der","f":"Bulbus cordis →","b":"近端 → 右心室小梁部；conus → 右 conus arteriosus 與左 aortic vestibule","n":"Conus arteriosus 和 aortic vestibule 分別是兩心室的光滑流出道。"},
+    {"d":"der","f":"Sinus venosus →","b":"右角 → sinus venarum（右心房光滑部）；左角 → coronary sinus 與 oblique vein of left atrium；SA node 在右側形成","n":""},
+    {"d":"der","f":"Right sinoatrial valve →","b":"Crista terminalis、valve of IVC、valve of coronary sinus","n":""},
+    {"d":"der","f":"Left sinoatrial valve →","b":"與 septum secundum 融合，成為 interatrial septum 一部分","n":""},
+    {"d":"der","f":"Septum primum →","b":"Valve of oval foramen（oval fossa 底）；上面有 foramen secundum","n":""},
+    {"d":"der","f":"Endocardial cushions →","b":"參與形成房室瓣、房室間隔及膜性室間隔","n":"在 cardiac jelly 膨大處形成，部分心內膜細胞經 EndMT 移入。"},
+    {"d":"der","f":"Truncus arteriosus →","b":"Ascending aorta 與 pulmonary trunk（spiral aorticopulmonary septum）","n":""},
+    {"d":"der","f":"Primordial atrium →","b":"兩心房的粗糙部（心耳、pectinate muscles）","n":""},
+    {"d":"der","f":"Vitelline veins →","b":"Hepatic sinusoids、portal vein、hepatic veins、IVC 肝段（右）","n":""},
+    {"d":"der","f":"Umbilical veins →","b":"右側退化；左臍靜脈在出生後閉鎖 → ligamentum teres hepatis","n":"Ductus venosus 是肝內分流，關閉後形成 ligamentum venosum。"},
+    {"d":"der","f":"Anterior cardinal veins →","b":"吻合 → left brachiocephalic v.；右 → SVC（＋右 common cardinal）；左殘留 → oblique v. of LA、left superior intercostal v.","n":""},
+    {"d":"der","f":"Posterior cardinal veins →","b":"Root of azygos、common iliac veins（其餘隨 mesonephros 退化）","n":""},
+    {"d":"der","f":"Subcardinal veins →","b":"Prerenal IVC、suprarenal veins、gonadal veins、left renal v. 主幹","n":""},
+    {"d":"der","f":"Supracardinal veins →","b":"Azygos、hemiazygos、postrenal IVC","n":""},
+    {"d":"der","f":"第 1 對咽弓動脈 →","b":"Maxillary artery","n":""},
+    {"d":"der","f":"第 2 對咽弓動脈 →","b":"Stapedial artery（第 10 週退化）","n":""},
+    {"d":"der","f":"第 3 對咽弓動脈 →","b":"Common carotid ＋ internal carotid 近端","n":"external carotid 由它長出"},
+    {"d":"der","f":"第 4 對咽弓動脈 →","b":"左：arch of aorta 一部分；右：right subclavian 近端","n":""},
+    {"d":"der","f":"第 6 對咽弓動脈 →","b":"左：左 pulmonary a. 近端＋ductus arteriosus；右：右 pulmonary a. 近端（遠端退化）","n":"右 RLN 因此上移勾住 right subclavian"},
+    {"d":"der","f":"Aortic sac →","b":"Brachiocephalic artery、arch of aorta 一部分","n":""},
+    {"d":"der","f":"Intersegmental arteries →","b":"Vertebral、intercostal、lumbar、common iliac（5th lumbar）、lateral sacral、subclavian（7th）","n":""},
+    {"d":"der","f":"Vitelline arteries →","b":"Celiac trunk、SMA、IMA","n":""},
+    {"d":"der","f":"Umbilical arteries →","b":"近端：superior vesical arteries；遠端：medial umbilical ligaments","n":""},
+    {"d":"der","f":"Allantois →","b":"Urachus → median umbilical ligament","n":""}
+  ],
+  gi: [
+    {"q":"羊水過多。新生兒第一次餵奶就嗆咳、發紺、口水很多，鼻胃管放不下去。最可能的診斷？","o":["Esophageal atresia 合併 distal TEF","Hypertrophic pyloric stenosis","Duodenal atresia","Hirschsprung disease"],"a":0,"e":"最常見的食道閉鎖與氣管食道瘻管組合是近端食道盲端加上遠端 TEF。胎兒吞下的羊水無法正常到達胃腸道，可出現羊水過多。"},
+    {"q":"Esophageal atresia（合併 TEF）的胚胎成因假說是？","o":["Tracheoesophageal septum 向後（posterior）偏移","Tracheoesophageal septum 向前偏移","Urorectal septum 發育不全","Neural crest 遷移失敗"],"a":0,"e":"傳統教學以氣管與食道分隔異常解釋，後移是其中一種模型。前腸背腹分化及 SHH 等訊號也參與這段發育。"},
+    {"q":"3 週大男嬰，喝奶後噴射狀嘔吐、嘔吐物無膽汁，上腹摸到橄欖狀腫塊。病變是？","o":["幽門環走肌（circular muscle）增厚","幽門縱走肌增厚","遠端結腸缺乏 ganglion cells","十二指腸 recanalization 失敗"],"a":0,"e":"Hypertrophic pyloric stenosis 的病灶是幽門環走肌增厚，常見噴射狀無膽汁嘔吐。超音波可見幽門肌增厚與幽門管延長。"},
+    {"q":"唐氏症新生兒，出生數小時後大量含膽汁嘔吐；X 光見胃與十二指腸近端兩個氣泡、遠端腸道無氣。最可能的胚胎機轉？","o":["十二指腸未能正常再通（recanalization）","食道 TE septum 偏移","中腸逆時針旋轉 270°","Vitelline duct 未退化"],"a":0,"e":"Duodenal atresia 可合併 trisomy 21。阻塞若在十二指腸大乳頭遠端，通常出現含膽汁嘔吐，影像可見 double bubble。"},
+    {"q":"新生兒 double bubble＋含膽汁嘔吐，手術發現胰臟組織環繞十二指腸第二段。哪個構造發育異常？","o":["Ventral pancreatic bud（分葉或旋轉異常）","Dorsal pancreatic bud","Hepatic diverticulum","Dorsal mesogastrium"],"a":0,"e":"Annular pancreas：ventral bud 分成兩葉環繞十二指腸。新生兒不一定有黃疸；胰臟組織長在胃或 Meckel 叫 ectopic pancreas，不叫 annular。"},
+    {"q":"下列何者「最不會」造成 double bubble？","o":["Biliary atresia","Annular pancreas","Ladd's band","Duodenal atresia"],"a":0,"e":"Biliary atresia 表現為持續黃疸、灰白便，不阻塞十二指腸。Megacolon、pyloric stenosis（single bubble）也不會。"},
+    {"q":"2 個月嬰兒突發含膽汁嘔吐、腹脹、血便；超音波見 whirlpool sign，SMV 位於 SMA 左前方。最可能？","o":["Malrotation 合併 midgut volvulus","Hirschsprung disease","Meckel diverticulitis","Pyloric stenosis"],"a":0,"e":"Whirlpool sign 提示腸繫膜與血管繞 SMA 扭轉。SMV 的異常位置可支持 malrotation，單靠血管相對位置無法判定中腸旋轉的角度。"},
+    {"q":"手術發現闌尾與盲腸位於肝下。單憑這項所見，能對中腸發育作什麼判斷？","o":["盲腸位於異常高位，單憑位置無法推算旋轉角度","可判定固定轉了 180°","可判定固定轉了 90°","可判定右側結腸固定正常"],"a":0,"e":"盲腸回腹腔後本來先位於肝下，再下降並固定於右下腹。肝下盲腸可見於下降或固定異常，也可能合併腸旋轉異常。傳統教學以逆時針 270° 描述正常中腸旋轉。"},
+    {"q":"新生兒出生後持續黃疸超過 2 週、大便灰白色、尿色深。最可能？","o":["Biliary atresia","Duodenal atresia","Annular pancreas","Omphalocele"],"a":0,"e":"肝內或肝外膽管發育不良，膽汁排不出；不等於 bile duct variation（後者很常見、通常無症狀）。"},
+    {"q":"新生兒肚臍斷斷續續流出半透明、略帶臭味的分泌物。最可能是哪個構造殘留？","o":["Omphaloenteric（vitelline）duct","Urachus","Umbilical vein","Allantois 的近端"],"a":0,"e":"Omphaloenteric fistula／Meckel 相關；長大後該處可能潰瘍或穿孔。若是「滲尿」才想 urachus。"},
+    {"q":"2 歲童無痛性大量血便，核醫 Tc-99m 掃描右下腹有熱區。病灶位置最可能在？","o":["遠端 ileum 的反腸繫膜側","Jejunum，距 Treitz ligament 10–15 cm","Cecum","近端 jejunum 的腸繫膜側"],"a":0,"e":"Meckel diverticulum 是卵黃管殘跡，典型位於遠端迴腸反腸繫膜側。距迴盲瓣的距離會隨個體與年齡而變。異位胃黏膜可引起潰瘍與出血。"},
+    {"q":"5 歲童臍下中線有腫塊，一端連肚臍、一端連膀胱頂，偶有肚臍滲出液體。來自哪個胚胎構造？","o":["Allantois（urachus）","Yolk stalk","Umbilical artery","Cloaca"],"a":0,"e":"Urachal cyst／sinus／fistula；urachus 正常會變成 median umbilical ligament。"},
+    {"q":"懷孕 20 週超音波：腹壁中線腫塊，內含小腸，表面有膜包覆，臍帶接在腫塊上。最可能？","o":["Omphalocele","Gastroschisis","正常的生理性臍疝","Umbilical hernia"],"a":0,"e":"生理性中腸臍疝在受精後約第 10–11 週內回腹腔。題目為妊娠 20 週，位於中線、被膜覆蓋且臍帶附著於囊上，符合 omphalocele。Gastroschisis 多位於臍旁，通常無包膜。"},
+    {"q":"男嬰出生 2 天未排胎便、腹脹、含膽汁嘔吐；鋇劑攝影見直腸狹窄、上方大腸擴張。切片最可能看到？","o":["肌層神經叢缺乏 ganglion cells","Ganglion cells 擴張肥大","幽門環走肌增厚","異位胃黏膜"],"a":0,"e":"Hirschsprung disease（congenital megacolon）：neural crest 遷移失敗，男:女約 4:1。「ganglion cells 擴張、肥大、增生」都是錯的。"},
+    {"q":"女嬰肛門處只有一個小凹陷，陰道內可見胎便。最可能？","o":["Imperforate anus 合併 rectovaginal fistula","Hirschsprung disease","Persistent cloaca 無關，屬正常變異","Meckel diverticulum"],"a":0,"e":"胎便從陰道排出提示直腸與陰道相通。若只有一個共同的會陰開口，則要考慮 persistent cloaca。"},
+    {"q":"男嬰沒有肛門開口，尿液中混有胎便。成因？","o":["Urorectal septum 分隔 cloaca 異常（rectourethral fistula）","Anal membrane 沒有破裂","Ganglion cells 缺乏","Vitelline duct 未退化"],"a":0,"e":"Anorectal agenesis with fistula：urorectal septum 分隔異常，直腸與尿道相通。"},
+    {"q":"新生兒肛門位置正常，但被一層薄膜封住，可透見藍色胎便。是哪個構造沒有正常破裂？","o":["Anal membrane（第 8 週末應破裂）","Cloacal membrane","Urogenital membrane","Oropharyngeal membrane"],"a":0,"e":"Persistent anal membrane（membranous atresia）。"},
+    {"q":"早產兒含膽汁嘔吐、腹脹、可見腸蠕動、一直沒解胎便。下列何者「不是」可能原因？","o":["Hypertrophic pyloric stenosis","Meconium ileus（cystic fibrosis）","Intestinal atresia","Malrotation／Ladd's band"],"a":0,"e":"題幹是遠端腸阻塞（含膽汁、無胎便）。幽門狹窄嘔吐物無膽汁，而且出生數週後才發病。"},
+    {"q":"孩童吞嚥時常咳嗽、反覆肺炎，但沒有食道閉鎖。最可能？","o":["H-type TEF（無閉鎖的瘻管）","Laryngeal atresia","Esophageal atresia without TEF","Duodenal stenosis"],"a":0,"e":"TEF 不只一種型態；最常見仍是食道閉鎖＋遠端瘻管。"}
+  ],
+  chen: [
+    {"q":"依陳涵英老師簡報，胚胎第 3–8 週的主要特徵是？","o":["Morphogenesis：三胚層形成主要器官，對致畸原最敏感","Growth：細胞分裂為主，全有全無","Differentiation：器官功能成熟","只有體型變大"],"a":0,"e":"1–2 週 growth、3–8 週 morphogenesis（器官形成期）、9 週以後 differentiation／生長成熟。"},
+    {"q":"胚胎為什麼會摺疊（folding）？","o":["神經管與體節長得比胚盤邊緣和卵黃囊快","卵黃囊長得比胚盤快","羊水壓力把胚盤壓彎","脊索收縮"],"a":0,"e":"胚盤背側快速隆起，邊緣被迫向腹側捲 → 扁平胚盤變成 C 形圓柱。"},
+    {"q":"Cranial fold 中，septum transversum 分隔哪兩者？將來形成什麼？","o":["心臟與 foregut；橫膈（central tendon）","Stomodeum 與 foregut；咽","Hindgut 與 allantois；膀胱","Foregut 與 midgut；胃"],"a":0,"e":"Oropharyngeal membrane 才是分隔 stomodeum 與 foregut（未來 pharynx）。"},
+    {"q":"下列何者「不是」caudal folding 帶到腹側的構造？","o":["Septum transversum","Hindgut","Cloacal membrane","Allantois"],"a":0,"e":"Caudal fold 將 hindgut、cloacal membrane、allantois 與 connecting stalk 帶到腹側。泄殖膜之後分為肛膜與泌尿生殖膜。"},
+    {"q":"Lateral folding 主要形成？","o":["Midgut 與腹側體壁","Foregut","Hindgut","Stomodeum"],"a":0,"e":"側向摺疊使部分卵黃囊併入中腸、形成腹側體壁，並使中腸與剩餘卵黃囊間的連接縮窄為 vitelline duct。"},
+    {"q":"簡報「Fate of the yolk sac」不包含下列哪一項？","o":["形成永久腎臟","一部分併入成為原始消化管","製造最早的紅血球","原始生殖細胞由卵黃囊壁移到性腺"],"a":0,"e":"第四項：逐漸萎縮消失。"},
+    {"q":"關於 notochord 與 neural tube 的比較，何者錯誤？","o":["Notochord 來自外胚層","Notochord 位於神經管腹面","Notochord 誘導神經管形成與分化","Notochord 成人留下椎間盤 nucleus pulposus"],"a":0,"e":"脊索是中胚層；神經管是外胚層。"},
+    {"q":"神經管的分化中，alar plate 的特徵是？","o":["背側、受 BMP 影響、感覺","腹側、受 SHH 影響、運動","背側、受 SHH 影響、運動","腹側、受 BMP 影響、感覺"],"a":0,"e":"Basal plate：腹側、SHH、運動。"},
+    {"q":"腦室系統中，第三腦室經由何者通到第四腦室？","o":["Midbrain（cerebral）aqueduct","Foramina of Monro","脊髓中央管","Foramen of Magendie"],"a":0,"e":"側腦室經 Monro 孔通第三腦室，再經中腦導水管通第四腦室。第四腦室經 Magendie 與 Luschka 孔通蛛網膜下腔，尾端接脊髓中央管。"},
+    {"q":"神經管前 2/3 與後 1/3 分別發育成？","o":["腦；脊髓","脊髓；腦","腦幹；大腦","腦脊髓膜；神經節"],"a":0,"e":""},
+    {"q":"依 Carnegie 人體胚胎標本，stage 12 的典型變化為何？","o":["尾端神經孔逐步閉合，可見早期上肢芽","已可見明顯下肢芽與手板","出現外耳廓與生理性臍疝","手指、腳趾已分開"],"a":0,"e":"Carnegie 分期依形態，日齡是估計。頭端神經孔通常在 stage 11 閉合，尾端在 stage 12 的較晚標本可見已閉合。課堂投影片以約 26／28 天概括兩端閉合。"},
+    {"q":"Carnegie stage 13 比 stage 12 更具辨識力的外觀特徵是什麼？","o":["可見下肢芽（leg buds）","手指已分開","外耳廓已成形","尾巴已消失"],"a":0,"e":"UNSW 的 Carnegie 標本以較明顯的下肢芽與 lens placode 等區分 stage 13。分期以外觀為準，天數只能提供估計。"},
+    {"q":"Carnegie stage 17（約第 6 週）的形態特徵，何者最符合？","o":["可見外耳雛形及生理性臍疝","剛出現第一對體節","尾端神經孔剛開始閉合","頭臀長已超過 10 公分"],"a":0,"e":"課堂與 Carnegie 資料可見外耳雛形與暫時性中腸疝。神經孔閉合發生於更早的胚胎階段。"},
+    {"q":"關於 Carnegie staging，何者正確？","o":["把胚胎期前 8 週依外觀分成 23 期，stage 1 是受精","可用於估計 20 週胎兒的週數","共 40 期，涵蓋整個懷孕","依胎兒體重分期"],"a":0,"e":"胎兒期（≥9 週）要用 CRL、BPD、HC、AC、FL 等。"},
+    {"q":"LNMP 為 2026/3/10，依 Nägele's rule 預產期是？","o":["2026/12/17","2026/12/3","2026/12/10","2027/1/17"],"a":0,"e":"往回 3 個月（12/10）＋7 天（12/17）＋1 年 → 2026/12/17。"},
+    {"q":"受精週數（conceptional age）為 10 週，換算成 LMP 週數為？","o":["12 週","8 週","10 週","14 週"],"a":0,"e":"Conceptional age +2 週 = LMP。"},
+    {"q":"估計第 3–4 週、尚未彎曲的胚胎長度，最適合用？","o":["Greatest length（GL）","Crown-rump length（CRL）","Crown-heel length","Biparietal diameter"],"a":0,"e":"早期胚胎尚未明顯彎曲時，可用 greatest length 描述標本。CRL 是從頭頂至臀端的長度；產科估計孕週使用對應的測量及換算表。"},
+    {"q":"依簡報的 erythropoiesis 時序，第 28 週起主要的造血器官是？","o":["Bone marrow","Liver","Spleen","Yolk sac"],"a":0,"e":"9 週 liver、12 週 spleen、28 週 bone marrow。"},
+    {"q":"關於 9–12 週胎兒，何者錯誤？","o":["外生殖器第 9 週已完全成熟可分辨","第 9 週眼距寬、耳低位、眼瞼閉合","約第 12 週，頭骨與長骨已可見初級骨化中心","腸子約第 11 週回到腹腔"],"a":0,"e":"外生殖器通常至約第 12 週才較易由外觀辨別，成熟仍會持續；部分骨的初級骨化在此之前已開始。"},
+    {"q":"下列胎兒期里程碑的配對，何者錯誤？","o":["14 週：胎動（quickening）","17–20 週：vernix caseosa 覆蓋皮膚","26–29 週：眼睛張開、可控制體溫","35–38 週：腹圍可能大於頭圍"],"a":0,"e":"Quickening 指孕婦察覺胎動，常見於妊娠約 16–20 週。胎兒本身在母體察覺之前已有活動。"},
+    {"q":"哪個時期的胎兒「已能」有節律呼吸並控制體溫、眼瞼張開？","o":["26–29 週","13–16 週","17–20 週","9–12 週"],"a":0,"e":"白色脂肪約佔體重 3.5%。"},
+    {"q":"35–38 週胎兒，何者正確？","o":["37 週足長通常略大於股骨長","頭圍一定大於腹圍","睪丸仍位於後腹壁","每天增加約 100 g 脂肪"],"a":0,"e":"每天約增加 14 g 脂肪；足月男嬰睪丸通常已在陰囊。"},
+    {"q":"依 RCOG 指引，絨毛膜絨毛採樣（CVS）通常安排在何時？","o":["妊娠 11+0–13+6 週，至少需滿 10+0 週","僅能在滿 15 週後進行","第 5–8 週為例行採樣時段","出生後才採樣"],"a":0,"e":"CVS 採取胎盤絨毛，可遇到侷限性胎盤嵌合。RCOG 估計熟練操作者所致的額外流產風險低於 0.5%；課堂所列胎兒流失率使用的量並不相同。"},
+    {"q":"關於羊膜穿刺（amniocentesis），何者錯誤？","o":["滿 34 歲的孕婦一律須接受羊膜穿刺","通常在妊娠至少 15 週後進行","以羊水中的胎兒細胞做部分遺傳檢查","屬侵入性產前診斷"],"a":0,"e":"是否接受檢查由孕婦依諮詢與自身情況決定。課堂列高齡為常見考量，並非強制條件。"},
+    {"q":"關於 NIPT（cell-free DNA），何者錯誤？","o":["不受母體腫瘤或子宮肌瘤影響","多數平台須達到一定比例的 fetal fraction，門檻依平台而異","屬非侵入性產前篩檢","可能有無法報告的情形"],"a":0,"e":"cfDNA 用於篩檢。低 fetal fraction 可使檢驗無法出報告；母體腫瘤與子宮肌瘤等因素可能干擾部分結果。"},
+    {"q":"Percutaneous umbilical blood sampling（PUBS）何者正確？","o":["可於妊娠約 18 週後進行；可用於安排子宮內輸血","5–11 週進行","是非侵入性檢查","只能用於診斷，不能治療"],"a":0,"e":"經皮臍血採樣可取得胎兒血液，用於診斷或合併子宮內輸血等處置。風險依胎兒情況與操作而異。"},
+    {"q":"關於胎兒鏡（fetoscopy）的用途，下列何者正確？","o":["妊娠中期可用胎兒鏡雷射凝固胎盤血管吻合，治療特定分期的 TTTS","胎兒鏡只能在 5–11 週進行","胎兒鏡是從母血萃取 cfDNA 的技術","胎兒鏡無法進行胎兒治療"],"a":0,"e":"投影片的 5–11 週出自早期 embryofetoscopy 文獻。SMFM 對妊娠 16–26 週的第 II–IV 期 TTTS 建議胎兒鏡雷射手術。器械、適應症及時機隨術式而異。"},
+    {"q":"孕婦吸菸對胎兒的影響，依簡報何者正確？","o":["孕後期 6–8 週生長減緩，出生體重平均少約 200 g","出生體重平均多 200 g","只影響第一孕期","不增加早產與 SIDS 風險"],"a":0,"e":"也增加唇顎裂、早產、SIDS 風險。"},
+    {"q":"胎兒酒精症候群（FAS）的特徵「不包括」？","o":["巨頭症（macrocephaly）","IUGR","短眼裂","認知功能缺損"],"a":0,"e":"是小頭畸形（microcephaly）；考古：薄上唇。"},
+    {"q":"以小腸為例，消化道管壁中的哪個構造來自內胚層？","o":["黏膜上皮","黏膜上皮與平滑肌","全部管壁","漿膜"],"a":0,"e":"小腸黏膜上皮及上皮腺體源自內胚層；平滑肌和漿膜主要源自臟壁中胚層，腸神經系統源自神經嵴。"},
+    {"q":"永久腎臟的集尿系統（ureter、calyces、collecting tubules）來自？","o":["Ureteric bud","Metanephric mesoderm（blastema）","Pronephros","Allantois"],"a":0,"e":"Metanephric mesoderm → nephron（excretory）；pronephros 退化無功能。"}
+  ],
+  extra: [
+    {"c":"第1–3週","q":"下列何者發生在第 2 週？①羊膜腔出現 ②著床完成 ③第一對體節 ④primordial uteroplacental circulation ⑤透明帶消失","o":["①②④","①②③④","②④⑤","①③⑤"],"a":0,"e":"體節 day 20（第 3 週）；透明帶第 1 週消失。"},
+    {"c":"第1–3週","q":"關於 primitive streak，何者正確？①gastrulation 的第一個徵象 ②位於胚盤尾端背側中線 ③第 3 週消失 ④只與中胚層形成有關 ⑤殘留可形成薦尾畸胎瘤","o":["①②⑤","①②③","②④⑤","①③⑤"],"a":0,"e":"第 4 週末才消失；內胚層也經原條形成。"},
+    {"c":"第1–3週","q":"三個胚層（ectoderm、mesoderm、endoderm）全部來自？","o":["Epiblast","Hypoblast","Trophoblast","Epiblast 與 hypoblast 各半"],"a":0,"e":"Hypoblast 被取代，只形成胚外構造。"},
+    {"c":"第1–3週","q":"關於 notochord，何者錯誤？","o":["最後發育成脊椎骨","Notochordal process 自 primitive node 向頭側延伸","Neurenteric canal 暫時連通羊膜腔與卵黃囊","誘導 neural plate 形成"],"a":0,"e":"只留下 nucleus pulposus。"},
+    {"c":"第1–3週","q":"hCG 由哪種細胞分泌？","o":["Syncytiotrophoblast","Cytotrophoblast","Amnion","Epiblast"],"a":0,"e":"第 2 週開始、第 8 週達高峰，維持黃體。"},
+    {"c":"第1–3週","q":"Intraembryonic coelom 在哪裡形成？","o":["Lateral mesoderm","Intermediate mesoderm","Paraxial mesoderm","Extraembryonic mesoderm"],"a":0,"e":"把 lateral mesoderm 分成 somatic 與 splanchnic 兩層；頭端 → pericardial cavity。"},
+    {"c":"呼吸","q":"Respiratory primordium：①位於第 4 對咽囊尾側 ②位於 foregut 尾端腹側 ③其 endoderm 形成軟骨 ④第 8 週開始出現","o":["①②","①③","②④","①②④"],"a":0,"e":"第 4 週；軟骨來自 splanchnic mesoderm。"},
+    {"c":"呼吸","q":"肺發育：①terminal sac stage 可辨識 type I、II 肺泡細胞 ②pseudoglandular stage 就有成熟的氣血屏障 ③canalicular stage 形成 respiratory bronchioles ④pseudoglandular stage 出現 respiratory bronchioles","o":["①③","①②","②④","③④"],"a":0,"e":"小管期形成 respiratory bronchioles 並增加血管化；末端囊期可見薄的 type I 細胞及產生 surfactant 的 type II 細胞。各肺區的發育期會重疊。"},
+    {"c":"呼吸","q":"哪一期出生的胎兒一定無法存活？","o":["Pseudoglandular","Canalicular 末期","Terminal sac","Alveolar"],"a":0,"e":"只有到 terminal bronchiole，無法換氣。"},
+    {"c":"呼吸","q":"Respiratory（alveolocapillary）membrane 的組成是？","o":["Type I alveolar cell＋basal lamina＋capillary endothelium","Type I＋type II alveolar cells","Type II cell＋macrophage","Endothelium＋macrophage"],"a":0,"e":""},
+    {"c":"呼吸","q":"關於新生兒的肺，哪些敘述正確？①氣血屏障由第 I 型與第 II 型肺泡細胞共同形成 ②肺沉水可單獨證明未曾呼吸 ③早產兒 RDS 可由 surfactant 不足引起 ④肺浮沉主要反映肺內是否有氣體","o":["③④","①②","②③","①④"],"a":0,"e":"第 I 型肺泡上皮、基底膜和微血管內皮是氣血屏障的基本組成。肺浮沉可受換氣程度、復甦或死後變化影響，不能單靠它判斷生產時是否活產。"},
+    {"c":"呼吸","q":"有早產風險且符合產前用藥條件時，可用哪類藥物促進胎肺成熟、降低新生兒 RDS 風險？","o":["產前皮質類固醇，如 betamethasone 或 dexamethasone","Parathyroid hormone","Insulin","Oxytocin"],"a":0,"e":"WHO 指引用於促進胎肺成熟的是產前皮質類固醇。原題所列 thyroxine 是發育相關激素，並非這項臨床處置的常規合併用藥。"},
+    {"c":"胎盤","q":"哪些狀況有典型的產科出血機轉？①胎盤植入譜系在分離時出血 ②前置胎盤產前出血 ③帆狀臍帶附著合併前置血管破裂 ④單純邊緣附著必然造成出血","o":["①②③","①②③④","①②","②③④"],"a":0,"e":"前置血管破裂會造成胎兒失血。單純邊緣附著不等於前置血管破裂，也不能推論一定出血。"},
+    {"c":"胎盤","q":"下列何者無法通過胎盤？","o":["IgM","IgG","Toxoplasma gondii","Treponema pallidum"],"a":0,"e":"Heparin、大多數細菌、IgM 也過不了。"},
+    {"c":"胎盤","q":"在典型的同卵雙胎分裂時序模型中，單絨毛膜雙羊膜雙胎最常對應什麼時期？","o":["4–8 天（囊胚期）","1–3 天（morula）","13–15 天","異卵才會發生"],"a":0,"e":"傳統模型將單絨毛膜雙羊膜型與受精後約第 4–8 天分裂連結。TTTS 是胎盤血管吻合所致，不能單從 TTTS 反推確切分裂日。"},
+    {"c":"胎盤","q":"Yolk sac 提供造血功能的時間是？","o":["第 3–6 週","第 4–8 週","第 6–8 週","第 7–9 週"],"a":0,"e":"後兩者都是考古錯誤選項。"},
+    {"c":"胎盤","q":"Chorionic sac 的組成「不包括」？","o":["Decidual cells","Cytotrophoblast","Syncytiotrophoblast","Extraembryonic somatic mesoderm"],"a":0,"e":"Decidua 屬於母體。"},
+    {"c":"皮膚","q":"下列何者來自軀幹中胚層？①epidermal root sheath ②melanocyte ③sweat gland 的上皮 ④軀幹真皮","o":["只有④","③④","①④","②④"],"a":0,"e":"背側軀幹真皮來自體節 dermatome，腹外側軀幹真皮來自體壁側板中胚層。頭臉部分真皮可由神經嵴衍生。"},
+    {"c":"皮膚","q":"就軀幹皮膚而言，下列何者由中胚層發育？","o":["豎毛肌（arrector pili）","毛幹","皮脂腺","乳腺管"],"a":0,"e":"軀幹毛囊的 dermal papilla、dermal root sheath 與豎毛肌都源於間葉。毛幹及皮脂腺上皮來自表面外胚層。"},
+    {"c":"皮膚","q":"Vernix caseosa 是由什麼與皮脂共同形成？","o":["Periderm 脫落細胞","Stratum germinativum","Stratum corneum","Lanugo"],"a":0,"e":"「生發層脫落」是 B11 是非題的錯誤敘述。"},
+    {"c":"皮膚","q":"哪些不是軀幹真皮的典型來源？①splanchnic mesoderm ②intermediate mesoderm ③sclerotome ④somatic lateral plate mesoderm","o":["①②③","①②","③④","只有④"],"a":0,"e":"背側真皮來自體節 dermatome；腹外側真皮可由體壁側板中胚層形成。"},
+    {"c":"肌肉骨骼","q":"The hypaxial division of myotomes：下列何者錯誤？","o":["包含頸部與脊柱的伸肌","形成腹壁肌肉","由 ventral primary ramus 支配","形成 infrahyoid、scalene"],"a":0,"e":"伸肌是 epaxial。"},
+    {"c":"肌肉骨骼","q":"第 7 週四肢旋轉，何者正確？","o":["上肢向外、下肢向內，方向相反","上下肢同方向向內","上下肢同方向向外","只有上肢旋轉"],"a":0,"e":"手肘朝尾側、膝蓋朝頭側。"},
+    {"c":"肌肉骨骼","q":"椎骨的 primary ossification centers？","o":["3 個，第 7–8 週出現","5 個，青春期出現","1 個，出生時出現","2 個，第 5 週出現"],"a":0,"e":"青春期出現的是 5 個 secondary centers。"},
+    {"c":"肌肉骨骼","q":"Ventromedial 部分的 somite 細胞會？","o":["經 EMT 形成 sclerotome → 椎骨與肋骨","維持上皮形成 dermomyotome","形成背部真皮","形成 limb muscles"],"a":0,"e":"Dorsolateral 才維持上皮 → dermomyotome。"},
+    {"c":"肌肉骨骼","q":"Nucleus pulposus 來自？","o":["Notochord","Sclerotome 間葉","Annulus fibrosus","Neural crest"],"a":0,"e":"Annulus fibrosus 是外圍纖維環，來自 sclerotome。"},
+    {"c":"心血管","q":"Double aortic arch 形成 vascular ring，是哪個構造未退化？","o":["Right dorsal aorta 遠端","Left dorsal aorta","Right 4th arch artery","Left 6th arch artery"],"a":0,"e":"Right arch of aorta 則是 left dorsal aorta 異常退化。"},
+    {"c":"心血管","q":"依課堂的傳統分類示意，哪型 coarctation 在胎兒期就可能形成較明顯的側枝循環？","o":["Postductal","Preductal","Juxtaductal","都會"],"a":0,"e":"心血管簡報第 33 頁以 postductal coarctation 示意。真實病例需看狹窄部位、通暢度及導管依賴程度。"},
+    {"c":"心血管","q":"淋巴系統何時開始發育？","o":["第 6 週末，比心血管晚約 2 週","第 4 週末，與心血管同時","比心血管早","第 10 週"],"a":0,"e":"6 個 primary lymph sacs。"},
+    {"c":"心血管","q":"胎兒循環何者錯誤？","o":["臍靜脈的血全部繞過肝臟","部分臍靜脈血經 ductus venosus 繞過肝臟","大部分 pulmonary trunk 血經 DA 進入 aorta","SVC 是含氧最低的血之一"],"a":0,"e":"剩餘臍靜脈血會進入肝循環。導管分流比例和肺血流會隨胎齡及生理狀況改變。"}
+  ],
+  tf: [
+    {"c":"胎盤","s":"Smooth chorion 是胎盤血流不足導致 decidua capsularis 的絨毛退化，屬於不正常發育。","a":false,"e":"是胚胎長大擠壓造成，屬正常現象。"},
+    {"c":"胎盤","s":"Smooth chorion 位於 decidua capsularis 那一側。","a":true,"e":"Villous chorion 對著 decidua basalis。"},
+    {"c":"胎盤","s":"20 週後胎盤膜變厚，cytotrophoblast 增生到最多。","a":false,"e":"隨妊娠進展交換屏障變薄，部分區域的細胞滋養層變得稀疏。足月胎盤仍可找到 cytotrophoblast。"},
+    {"c":"胎盤","s":"20 週後胎盤膜仍有 4 層，以阻止細菌入侵。","a":false,"e":"胎盤膜隨發育變薄，部分區域的母胎血液之間距離縮短。部分病原體仍能經胎盤傳播。"},
+    {"c":"胎盤","s":"Decidual cells 是受 progesterone 影響而變大的 uterine gland 細胞。","a":false,"e":"是子宮內膜結締組織（stromal）細胞。"},
+    {"c":"胎盤","s":"Extravillous trophoblast 負責重塑 spiral arteries。","a":true,"e":"侵入不足 → preeclampsia、IUGR。"},
+    {"c":"胎盤","s":"Extraembryonic mesoderm 是 chorionic sac 的一部分。","a":true,"e":"Chorion = 胚外體壁中胚層＋cyto-＋syncytiotrophoblast。"},
+    {"c":"胎盤","s":"母血中的 IgM 無法通過胎盤。","a":true,"e":"只有 IgG 可以。"},
+    {"c":"胎盤","s":"Heparin 可以通過胎盤。","a":false,"e":"帶強負電，無法通過。"},
+    {"c":"胎盤","s":"前置胎盤可出血；若帆狀臍帶附著的前置血管破裂，也可造成出血。","a":true,"e":"前者出血來自母體；前置血管破裂出血來自胎兒。"},
+    {"c":"胎盤","s":"單純臍帶邊緣附著（battledore placenta）一定會造成分娩出血。","a":false,"e":"邊緣附著本身不能推論一定出血。"},
+    {"c":"胎盤","s":"臍帶中臍動脈比臍帶本身短。","a":false,"e":"血管比臍帶長，所以會盤繞打結。"},
+    {"c":"胎盤","s":"臍帶通常含 1 條 umbilical artery 與 2 條 umbilical veins。","a":false,"e":"2 動脈 1 靜脈。"},
+    {"c":"胎盤","s":"Amnion 擴張包覆 connecting stalk，形成臍帶的上皮外層。","a":true,"e":""},
+    {"c":"胎盤","s":"有 2 個羊膜腔與 2 個絨毛腔的雙胞胎一定是異卵。","a":false,"e":"Morula 期分開的同卵也是 DiDi。"},
+    {"c":"胎盤","s":"連體嬰共用一個絨毛膜囊。","a":true,"e":""},
+    {"c":"胎盤","s":"Yolk sac 的遺跡是 urachal cyst。","a":false,"e":"Urachus 來自 allantois；yolk stalk 殘留 → Meckel。"},
+    {"c":"胎盤","s":"Yolk sac 提供第 3–6 週的造血。","a":true,"e":""},
+    {"c":"第1–3週","s":"透明帶在受精後馬上消失。","a":false,"e":"約 day 5。"},
+    {"c":"第1–3週","s":"Implantation 開始於第 2 週末。","a":false,"e":"Day 6 開始、day 10 完成。"},
+    {"c":"第1–3週","s":"Gastrulation 發生在第 2 週。","a":false,"e":"第 3 週。"},
+    {"c":"第1–3週","s":"Epiblast 由小立方細胞組成。","a":false,"e":"Epiblast 高柱狀；hypoblast 立方狀。"},
+    {"c":"第1–3週","s":"Neurenteric canal 連通 amniotic cavity 與 chorionic cavity。","a":false,"e":"連通羊膜腔與 yolk sac。"},
+    {"c":"第1–3週","s":"Cloacal membrane 位於 primitive streak 的頭側。","a":false,"e":"在尾側。"},
+    {"c":"第1–3週","s":"Rostral neuropore 要到第 8 週末才閉合。","a":false,"e":"Day 25–26。"},
+    {"c":"第1–3週","s":"神經管閉合由近第 4–6 對體節的區域開始，往頭尾方向進展。","a":true,"e":"這是人體早期神經胚形成的典型教學模型。頭、尾端神經孔最後關閉。"},
+    {"c":"第1–3週","s":"Secondary chorionic villi 含有血管。","a":false,"e":"Tertiary villi（第 3 週末）才有。"},
+    {"c":"第4–8週","s":"受精週數比月經（LNMP）週數多 2 週。","a":false,"e":"少 2 週。"},
+    {"c":"第4–8週","s":"下肢芽比上肢芽早出現。","a":false,"e":"上肢 day 26–27、下肢 day 28–30。"},
+    {"c":"第4–8週","s":"受精後第 3–8 週是主要器官形成期，對造成重大構造異常的致畸影響特別敏感。","a":true,"e":"不同器官各有敏感時段。神經系統等仍可能在更後期受到影響。"},
+    {"c":"第4–8週","s":"15 週胎兒腹壁中線被膜包裹的小腸仍屬生理性疝氣。","a":false,"e":"11 週前就該回縮 → omphalocele。"},
+    {"c":"第4–8週","s":"Carnegie staging 依外表型態判斷胚胎發育。","a":true,"e":""},
+    {"c":"第4–8週","s":"Type II pneumocytes 在第 13 週開始分泌 surfactant。","a":false,"e":"小管期晚期至末端囊期可開始辨認 surfactant 的生成／分泌。不同資料的週數會因發育指標而異。"},
+    {"c":"皮膚","s":"表皮黑色素細胞由外胚層（neural crest）而來。","a":true,"e":""},
+    {"c":"皮膚","s":"皮脂腺由外胚層衍生。","a":true,"e":""},
+    {"c":"皮膚","s":"胎脂是由生發層脫落與皮脂共同形成。","a":false,"e":"是 periderm。"},
+    {"c":"皮膚","s":"Apocrine sweat gland 開口在毛囊根部附近。","a":false,"e":"開口在毛囊上部、皮脂腺開口的上方。"},
+    {"c":"皮膚","s":"乳腺管由中胚層發育。","a":false,"e":"外胚層。"},
+    {"c":"皮膚","s":"Epidermis 來自 mesoderm，dermis 來自 ectoderm。","a":false,"e":"表皮上皮源自表面外胚層，軀幹真皮主要源自中胚層。頭臉部分真皮可由神經嵴衍生。"},
+    {"c":"皮膚","s":"Lanugo 是出生後才長的毛髮。","a":false,"e":"12 週末出現，出生前後被取代。"},
+    {"c":"皮膚","s":"Flat or inverted nipples 很少見（約 0.2%）。","a":false,"e":"約 10–20%。"},
+    {"c":"皮膚","s":"人類頂漿汗腺（apocrine sweat glands）通常從青春期開始活躍。","a":true,"e":"腋窩分泌物經皮膚細菌分解會產生氣味。青春期開始活躍是這題的考點。"},
+    {"c":"肌肉骨骼","s":"體節源自中胚層，可發育成肌肉和骨骼。","a":true,"e":""},
+    {"c":"肌肉骨骼","s":"Somite 的發育與 intermediate mesoderm 有關。","a":false,"e":"Paraxial mesoderm。"},
+    {"c":"肌肉骨骼","s":"Epaxial division 形成頸部與脊柱的屈肌。","a":false,"e":"伸肌。"},
+    {"c":"肌肉骨骼","s":"Limb muscles 由 dorsal rami 的分支支配。","a":false,"e":"Ventral rami。"},
+    {"c":"肌肉骨骼","s":"Notochord 在椎體間膨大形成 annulus fibrosus（膠狀中心）。","a":false,"e":"是 nucleus pulposus。"},
+    {"c":"肌肉骨骼","s":"典型長骨的初級骨化中心位於骨骺（epiphysis）。","a":false,"e":"典型長骨的初級骨化中心在骨幹（diaphysis），次級骨化中心在骨骺。"},
+    {"c":"肌肉骨骼","s":"Vertebrae 經 intramembranous ossification 形成。","a":false,"e":"Endochondral。"},
+    {"c":"肌肉骨骼","s":"顱骨扁平骨經 intramembranous ossification 形成。","a":true,"e":""},
+    {"c":"呼吸","s":"Respiratory primordium 是 midgut 的袋狀構造。","a":false,"e":"Foregut 尾端腹側。"},
+    {"c":"呼吸","s":"Laryngotracheal tube 的 endoderm 形成氣管的上皮與腺體。","a":true,"e":""},
+    {"c":"呼吸","s":"新生兒的肺浮沉試驗可以單獨確定是否曾活產。","a":false,"e":"肺內氣體受呼吸、復甦與死後變化影響。已有活產但肺仍沉水的案例，判定須結合其他資料。"},
+    {"c":"呼吸","s":"Canalicular stage 出現 respiratory bronchioles。","a":true,"e":""},
+    {"c":"呼吸","s":"Fetal breathing movements 只在出生後出現。","a":false,"e":"出生前就有，鍛鍊呼吸肌。"},
+    {"c":"呼吸","s":"RDS 主要因 type I 細胞缺乏。","a":false,"e":"Type II 細胞的 surfactant 不足。"},
+    {"c":"呼吸","s":"TEF 不常見，而且只有一種型態。","a":false,"e":""},
+    {"c":"心血管","s":"Aortic vestibule 由 truncus arteriosus 形成。","a":false,"e":"Bulbus cordis。"},
+    {"c":"心血管","s":"Oval foramen 位於 septum primum 上。","a":false,"e":"Septum secundum。"},
+    {"c":"心血管","s":"Aorticopulmonary septum 的形成不需要 neural crest cells。","a":false,"e":""},
+    {"c":"心血管","s":"Membranous IV septum 比 muscular 部分早形成。","a":false,"e":""},
+    {"c":"心血管","s":"淋巴系統比心血管系統更早開始發育。","a":false,"e":"第 6 週末，晚約 2 週。"},
+    {"c":"心血管","s":"Double aortic arch 是因為 left dorsal aorta 未正常退化。","a":false,"e":"Right dorsal aorta。"},
+    {"c":"心血管","s":"Persistent stapedial artery 不會造成任何症狀。","a":false,"e":"可造成搏動性耳鳴。"},
+    {"c":"心血管","s":"Ductus arteriosus 關閉最重要的因子是氧氣。","a":true,"e":""},
+    {"c":"心血管","s":"Right recurrent laryngeal nerve 勾在 right 5th arch artery 下方。","a":false,"e":"勾住 right subclavian（4th）。"},
+    {"c":"消化","s":"Omental bursa 由 ventral mesogastrium 形成。","a":false,"e":"Dorsal mesogastrium。"},
+    {"c":"消化","s":"Falciform ligament 是 dorsal mesogastrium 的衍生物。","a":false,"e":"Ventral mesogastrium。"},
+    {"c":"消化","s":"Hepatic diverticulum 是 midgut 內皮的突出物。","a":false,"e":"Foregut endoderm。"},
+    {"c":"消化","s":"Megacolon 是 ganglion cells 擴張肥大造成。","a":false,"e":"是缺乏 ganglion cells。"},
+    {"c":"消化","s":"女嬰肛門閉鎖時，若確認胎便從陰道排出，應考慮 rectovaginal fistula。","a":true,"e":"要確認胎便實際流出的位置，尤其要與前庭瘻管和 persistent cloaca 區分。"},
+    {"c":"消化","s":"Ileal（Meckel）diverticulum 是 allantois 的遺跡。","a":false,"e":"Omphaloenteric duct。"},
+    {"c":"消化","s":"Esophageal atresia 與 tracheoesophageal fistula 的胚胎機制已確定都由 TE septum 向前偏移造成。","a":false,"e":"兩者與前腸氣管及食道分隔異常相關。傳統後移模型只是解釋之一。"},
+    {"c":"消化","s":"Extrahepatic bile duct 的變異很常見。","a":true,"e":""},
+    {"c":"消化","s":"Pectinate line 以下的肛管上皮源自 proctodeum 的外胚層。","a":true,"e":"齒狀線以上的上皮源自 hindgut 的內胚層。"},
+    {"c":"消化","s":"胃旋轉後，right vagus 支配胃前壁。","a":false,"e":"左前右後。"},
+    {"c":"消化","s":"Ladd's band 可造成十二指腸阻塞。","a":true,"e":""}
+  ],
+  match: [
+    {"id":"skull","t":"顱骨四分類","b":["軟骨性腦顱","膜性腦顱","軟骨性顏面顱","膜性顏面顱"],"i":[["Ethmoid",0],["Sphenoid",0],["Occipital（base）",0],["Petrous temporal",0],["Frontal",1],["Parietal",1],["Occipital squama 上部",1],["Hyoid",2],["Thyroid cartilage",2],["Malleus",2],["Incus",2],["Stapes",2],["Styloid process",2],["Maxilla",3],["Mandible",3],["Zygomatic",3]]},
+    {"id":"chondro","t":"軟骨前驅構造 → 成人骨","b":["Ethmoid body","Body of sphenoid","Lesser wing","Greater wing","Petrous temporal","Base of occipital"],"i":[["Trabeculae cranii",0],["Nasal capsule",0],["Hypophyseal cartilage",1],["Ala orbitalis",2],["Ala temporalis",3],["Otic capsule",4],["Parachordal cartilage",5]]},
+    {"id":"skin","t":"軀幹皮膚構造的胚層","b":["Surface ectoderm","Mesoderm","Neural crest"],"i":[["表皮角質形成細胞",0],["軀幹真皮",1],["Hair shaft",0],["External root sheath",0],["Dermal papilla",1],["Dermal root sheath",1],["Arrector pili muscle",1],["Sebaceous gland",0],["Eccrine sweat gland",0],["Apocrine gland",0],["Mammary duct",0],["Melanocyte",2],["指甲甲板",0],["汗腺 myoepithelial cells",0],["乳頭下方結締組織",1]]},
+    {"id":"ivc","t":"IVC 四段","b":["Right vitelline v.","Right subcardinal v.","Sub-supracardinal anastomosis","Right supracardinal v."],"i":[["Hepatic segment",0],["Prerenal segment",1],["Renal segment",2],["Postrenal segment",3],["Renal veins",2]]},
+    {"id":"veins","t":"靜脈系統","b":["Vitelline","Umbilical","Anterior cardinal","Posterior cardinal","Subcardinal","Supracardinal","Ductus venosus"],"i":[["Portal vein",0],["Hepatic veins",0],["肝圓韌帶（ligamentum teres hepatis）",1],["Ligamentum venosum",6],["Left brachiocephalic v.（吻合）",2],["SVC（右）",2],["Oblique vein of LA",2],["Left superior intercostal v.",2],["Common iliac veins",3],["Root of azygos",3],["Suprarenal veins",4],["Gonadal veins",4],["Prerenal IVC",4],["Azygos 主體",5],["Hemiazygos",5],["Postrenal IVC",5]]},
+    {"id":"arch","t":"咽弓動脈","b":["1st","2nd","3rd","4th","6th"],"i":[["Maxillary a.",0],["Stapedial a.",1],["Common carotid",2],["Internal carotid 近端",2],["左：arch of aorta 一部分",3],["右：right subclavian 近端",3],["Ductus arteriosus",4],["Pulmonary arteries 近端",4]]},
+    {"id":"artery","t":"其他動脈來源","b":["Aortic sac","Intersegmental a.","Vitelline a.","Umbilical a.","Dorsal aorta"],"i":[["Brachiocephalic a.",0],["Vertebral a.",1],["Intercostal a.",1],["Common iliac a.",1],["Left subclavian a.",1],["Celiac trunk",2],["SMA",2],["IMA",2],["Superior vesical a.",3],["Medial umbilical ligament",3],["Median sacral a.",4]]},
+    {"id":"pharynx","t":"咽弓：軟骨與肌肉","b":["1st","2nd","3rd","4th／6th"],"i":[["Malleus、incus",0],["咀嚼肌",0],["Mylohyoid",0],["Digastric 前腹",0],["Tensor tympani",0],["Stapes",1],["Styloid process",1],["Hyoid lesser horn",1],["表情肌（buccinator）",1],["Stapedius",1],["Stylohyoid",1],["Digastric 後腹",1],["Hyoid greater horn",2],["Stylopharyngeus",2],["Thyroid cartilage",3],["Cricothyroid",3],["喉內肌",3]]},
+    {"id":"muscle","t":"骨骼肌的來源","b":["Epaxial","Hypaxial","Preotic myotome","Occipital myotome","Pharyngeal arch"],"i":[["Erector spinae",0],["Rectus abdominis",1],["Intercostal m.",1],["Quadratus lumborum",1],["Scalene",1],["Geniohyoid",1],["Infrahyoid m.",1],["Pelvic diaphragm",1],["Limb muscles",1],["Medial rectus",2],["Lateral rectus",2],["Superior oblique",2],["Styloglossus",3],["Genioglossus",3],["Buccinator",4],["Temporalis",4]]},
+    {"id":"lung","t":"肺成熟四期","b":["Pseudoglandular","Canalicular","Terminal sac","Alveolar"],"i":[["6–16 週",0],["Terminal bronchioles 形成",0],["外觀像外分泌腺",0],["此時出生一定無法存活",0],["16–26 週",1],["Respiratory bronchioles 出現",1],["組織高度血管化",1],["小管期晚期開始出現 surfactant",1],["26 週–出生",2],["足量 surfactant、blood-air barrier 成形",2],["晚胎兒期開始，出生後持續",3],["成熟肺泡、alveolocapillary membrane 夠薄",3],["多數肺泡在出生後形成",3]]},
+    {"id":"gut","t":"Foregut／Midgut／Hindgut","b":["Foregut","Midgut","Hindgut","Foregut＋Midgut","Midgut＋Hindgut","都不是"],"i":[["Esophagus",0],["Stomach",0],["Liver",0],["Pancreas",0],["Gallbladder",0],["Duodenum",3],["Jejunum",1],["Ileum",1],["Cecum",1],["Appendix",1],["Ascending colon",1],["Transverse colon",4],["Descending colon",2],["Sigmoid colon",2],["Rectum",2],["齒狀線以上肛管上皮",2],["Spleen",5]]},
+    {"id":"remnant","t":"胚胎構造 → 成人遺跡","b":["Umbilical vein","Ductus venosus","Ductus arteriosus","Umbilical arteries","Allantois","Oval foramen","Notochord","Vitelline duct"],"i":[["Ligamentum teres",0],["Ligamentum venosum",1],["Ligamentum arteriosum",2],["Medial umbilical ligaments",3],["Median umbilical ligament",4],["Oval fossa",5],["Nucleus pulposus",6],["Meckel diverticulum",7]]}
+  ],
+  timeline: [
+    {"id":"w12","t":"第 1–2 週","e":[["受精（輸卵管壺腹）","D1"],["Morula（12–32 細胞）","D3"],["進入子宮、blastocyst","D4"],["Zona pellucida 消失","D5"],["開始著床","D6"],["Hypoblast 出現；cyto/syncytiotrophoblast","D7"],["Epiblast、羊膜腔","D8"],["Lacunae、primary yolk sac","D9"],["著床完成","D10"],["Primordial uteroplacental circulation","D11–12"],["Primary chorionic villi、chorionic cavity","D13"],["Prechordal plate、secondary yolk sac","D14"]]},
+    {"id":"w34","t":"第 3–4 週","e":[["Primitive streak 出現","D15–16"],["Notochordal process","D16"],["Neurenteric canal","D18"],["第一對體節","D20"],["心臟開始跳、神經管開始閉合","D21–22"],["頭端神經孔閉合","D25–26"],["尾端神經孔閉合","D27–28"],["Primitive streak 消失","第 4 週末"]]},
+    {"id":"heart","t":"心臟發育","e":[["Primordial heart 可見","D18"],["兩條心管融合、開始跳動","D21–22"],["Bulboventricular loop","D23–28"],["Endocardial cushions 融合、SA node 出現","第 5 週"],["IV foramen 關閉（membranous septum）","第 7 週末"],["心臟分隔完成","第 8 週末"]]},
+    {"id":"organ","t":"器官里程碑（4–16 週）","e":[["Respiratory primordium、hepatic diverticulum","第 4 週"],["Physiological umbilical herniation","第 6 週"],["胃順時針旋轉 90°、四肢旋轉","第 7 週"],["Anal membrane 破裂、手指分開","第 8 週"],["喉再通、中腸開始回腹腔","第 10 週"],["生理性疝氣結束","第 11 週"],["頭骨及長骨可見初級骨化中心、脾臟開始參與造血","第 12 週"],["Pseudoglandular stage 結束","第 16 週"]]},
+    {"id":"fetal","t":"胎兒期（9 週以後）","e":[["肝成為主要造血器官","9 週"],["腸回到腹腔","11 週"],["Slow eye movements","14 週"],["卵巢含 primordial follicles","16 週"],["開始察覺胎動、皮膚有胎脂","17–20 週"],["眼睛張開、體溫調節逐漸發育","26–29 週","late-twenties"],["骨髓成為主要造血器官","28 週","late-twenties"],["頭圍 ≈ 腹圍","36 週"]]}
+  ]
+};
+</script>
+<script>
+(function(){
+'use strict';
+const $app=document.getElementById('app'),$title=document.getElementById('title'),$pill=document.getElementById('pill'),$back=document.getElementById('backBtn');
+let timerId=null,transitionId=null,backTo=null;
+function stopTimer(){
+  clearInterval(timerId);
+  clearTimeout(transitionId);
+  timerId=transitionId=null;
+  $pill.textContent='';
+}
+$back.onclick=()=>{stopTimer(); (backTo||home)();};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmt(s){const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0');}
+function view(title,back){stopTimer();$title.textContent=title;backTo=back||null;$back.style.display=back===undefined?'none':'inline-block';window.scrollTo(0,0);}
+
+/* ---------- storage (錯題本) ---------- */
+const KEY='embryo-review-v1';
+let mem={w:{}};
+const store={
+  load(){try{const r=localStorage.getItem(KEY);if(r)mem=JSON.parse(r)||{w:{}};if(!mem.w)mem.w={};}catch(e){}},
+  save(){try{localStorage.setItem(KEY,JSON.stringify(mem));}catch(e){}},
+  wrong(id){mem.w[id]=(mem.w[id]||0)+1;this.save();},
+  right(id){if(mem.w[id]){delete mem.w[id];this.save();}},
+  count(){return Object.keys(mem.w).length;},
+  clear(){mem.w={};this.save();}
+};
+store.load();
+
+/* ---------- normalize banks ---------- */
+const CARDS=DATA.cards.map((c,i)=>({id:'c'+i,...c}));
+function mcq(arr,prefix,tag){return arr.map((x,i)=>({id:prefix+i,kind:'mcq',tag:x.c||tag,q:x.q,o:x.o,a:x.a,e:x.e||''}));}
+const GI=mcq(DATA.gi,'g','消化病例'),CHEN=mcq(DATA.chen,'h','第4–8週（陳涵英）'),EXTRA=mcq(DATA.extra,'x','');
+const TF=DATA.tf.map((x,i)=>({id:'t'+i,kind:'tf',tag:x.c,q:x.s,a:x.a,e:x.e||''}));
+const ALLQ=[...GI,...CHEN,...EXTRA,...TF];
+const QBYID=Object.fromEntries(ALLQ.map(q=>[q.id,q]));
+const CBYID=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const MATCHITEM={};DATA.match.forEach(m=>m.i.forEach((it,k)=>{MATCHITEM['m:'+m.id+':'+k]={set:m.t,name:it[0],ans:m.b[it[1]]};}));
+
+/* ---------- home ---------- */
+const MODS=[
+ {k:'flash',t:'心血管雙向翻卡',d:'結構→來源、來源→衍生物，共 '+CARDS.length+' 張',c:'#a3403a',go:()=>flashMenu()},
+ {k:'gi',t:'消化病例速判',d:'臨床情境→診斷與成因，'+GI.length+' 題',c:'#6b5a2a',go:()=>runQuiz(GI,{title:'消化病例速判'})},
+ {k:'match',t:'配對遊戲',d:'顱骨、IVC、咽弓、胚層等 '+DATA.match.length+' 組',c:'#3f6f73',go:()=>matchMenu()},
+ {k:'tl',t:'時間軸排序',d:'把事件排回正確順序，'+DATA.timeline.length+' 組',c:'#2f5d8a',go:()=>tlMenu()},
+ {k:'tf',t:'是非快問',d:'考古陷阱敘述，'+TF.length+' 題',c:'#8a4b6e',go:()=>tfMenu()},
+ {k:'chen',t:'陳涵英簡報模擬題',d:'第 4–8 週與胎兒期，'+CHEN.length+' 題',c:'#4b6e3a',go:()=>runQuiz(CHEN,{title:'陳涵英簡報模擬題'})},
+ {k:'extra',t:'各章考古風格題',d:'組合題、找錯題，'+EXTRA.length+' 題',c:'#3d5a9a',go:()=>extraMenu()},
+ {k:'mock',t:'綜合模擬考',d:'40 題限時 40 分鐘，交卷才看答案',c:'#1b2a49',go:()=>mockStart()},
+];
+function home(){
+  view('胚胎學期末複習工具');
+  const n=store.count();
+  $app.innerHTML=`<a class="portal-back" href="./">← 複習入口</a>
+  <p class="hint">依考古與各老師的出題方式設計。答錯的題目會自動記進錯題本（存在這個瀏覽器裡）。</p>
+  <div class="grid">${MODS.map((m,i)=>`<button class="mod" data-i="${i}"><span class="bar" style="background:${m.c}"></span><span class="t">${m.t}</span><span class="d">${m.d}</span></button>`).join('')}</div>
+  <button class="row" id="wb" style="margin-top:12px;width:100%"><span><b>錯題本</b><br><span class="s">目前 ${n} 題待複習</span></span><span>›</span></button>`;
+  $app.querySelectorAll('.mod').forEach(b=>b.onclick=()=>MODS[+b.dataset.i].go());
+  document.getElementById('wb').onclick=wrongBook;
+}
+
+/* ---------- flashcards ---------- */
+function flashMenu(){
+  view('心血管雙向翻卡',home);
+  const nSrc=CARDS.filter(c=>c.d==='src').length,nDer=CARDS.length-nSrc;
+  $app.innerHTML=`<p class="hint">點卡片翻面。「不熟」的卡會在幾張之後再出現，直到你按「會了」。黃敏銓老師的題目選項都是其他胚胎構造，兩個方向都要練。</p>
+  <div class="list">
+   <button class="row" data-m="src"><span><b>結構 → 來源</b><br><span class="s">例：coronary sinus ← ？（${nSrc} 張）</span></span><span>›</span></button>
+   <button class="row" data-m="der"><span><b>來源 → 衍生物</b><br><span class="s">例：bulbus cordis → ？（${nDer} 張）</span></span><span>›</span></button>
+   <button class="row" data-m="all"><span><b>全部混合</b><br><span class="s">${CARDS.length} 張</span></span><span>›</span></button>
+  </div>`;
+  $app.querySelectorAll('.row').forEach(b=>b.onclick=()=>{const m=b.dataset.m;flashRun(shuffle(CARDS.filter(c=>m==='all'||c.d===m)),flashMenu);});
+}
+function flashRun(cards,back){
+  view('心血管雙向翻卡',back);
+  let q=cards.slice(),done=0,again=0;const total=cards.length;
+  function draw(){
+    if(!q.length){$app.innerHTML=`<div class="panel res"><div class="score">完成</div><p>${total} 張全部「會了」<br><span class="small">過程中按了 ${again} 次「不熟」</span></p><button class="btn" id="re">再刷一次</button><button class="btn ghost" id="bk">回選單</button></div>`;
+      document.getElementById('re').onclick=()=>flashRun(shuffle(cards),back);document.getElementById('bk').onclick=back;return;}
+    const c=q[0];
+    $pill.textContent=`剩 ${q.length}`;
+    $app.innerHTML=`<div class="prog"><i style="width:${100*done/total}%"></i></div>
+    <div class="fc" id="fc" role="button" tabindex="0" aria-label="翻卡" aria-pressed="false"><div class="inner">
+      <div class="face"><div class="tag">${c.d==='src'?'這個構造來自哪裡？':'這會發育成什麼？'}</div><div class="big">${esc(c.f)}</div><div class="sub">點一下翻面</div></div>
+      <div class="face back"><div class="big">${esc(c.b)}</div>${c.n?`<div class="note">${esc(c.n)}</div>`:''}</div>
+    </div></div>
+    <div class="two"><button class="btn bad" id="no">不熟</button><button class="btn ok" id="yes">會了</button></div>`;
+    const fc=document.getElementById('fc');
+    fc.onclick=()=>fc.setAttribute('aria-pressed',String(fc.classList.toggle('flip')));
+    fc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fc.click();}};
+    document.getElementById('yes').onclick=()=>{q.shift();done++;store.right(c.id);draw();};
+    document.getElementById('no').onclick=()=>{q.shift();again++;store.wrong(c.id);q.splice(Math.min(3,q.length),0,c);draw();};
+  }
+  draw();
+}
+
+/* ---------- quiz runner (MCQ + TF) ---------- */
+function runQuiz(items,opt){
+  opt=opt||{};const back=opt.back||home;
+  view(opt.title||'練習',back);
+  const list=shuffle(items).slice(0,opt.limit||items.length).map(it=>{
+    if(it.kind==='mcq'){const order=shuffle(it.o.map((_,i)=>i));return {...it,order};}
+    return {...it};
+  });
+  const answers=new Array(list.length).fill(null);let idx=0,correct=0,finished=false;
+  const t0=Date.now();
+  const exam=!!opt.exam,limit=opt.seconds||0;
+  timerId=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);if(limit){const left=limit-s;$pill.textContent='剩 '+fmt(Math.max(0,left));if(left<=0){stopTimer();finish();}}else $pill.textContent=fmt(s);},500);
+  function isRight(it,ch){return ch===it.a;}
+  function draw(){
+    const it=list[idx];let html=`<div class="meta"><span>第 ${idx+1} / ${list.length} 題</span><span>${exam?'':'答對 '+correct}</span></div><div class="prog"><i style="width:${100*idx/list.length}%"></i></div><div class="panel">`;
+    if(it.tag)html+=`<span class="tag">${esc(it.tag)}</span>`;
+    html+=`<div class="q">${esc(it.q)}</div>`;
+    if(it.kind==='mcq')html+=it.order.map((oi,k)=>`<button class="opt" data-v="${oi}">${'ABCD'[k]}. ${esc(it.o[oi])}</button>`).join('');
+    else html+=`<div class="tfbtns"><button class="opt" data-v="1">○</button><button class="opt" data-v="0">✕</button></div>`;
+    html+=`<div id="fb"></div></div>${exam?'<button class="btn ghost" id="submitExam" type="button">提前交卷</button>':''}`;
+    $app.innerHTML=html;
+    $app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(b));
+    if(exam)document.getElementById('submitExam').onclick=finish;
+  }
+  function choose(b){
+    const it=list[idx];if(answers[idx]!==null)return;
+    const ch=it.kind==='tf'?b.dataset.v==='1':+b.dataset.v;answers[idx]=ch;
+    const ok=isRight(it,ch);if(ok)correct++;
+    if(ok)store.right(it.id);else store.wrong(it.id);
+    if(exam){b.classList.add('sel');transitionId=setTimeout(next,220);return;}
+    $app.querySelectorAll('.opt').forEach(x=>{const v=it.kind==='tf'?x.dataset.v==='1':+x.dataset.v;if(v===it.a)x.classList.add('ok');else if(x===b)x.classList.add('bad');});
+    const ansTxt=it.kind==='tf'?(it.a?'○ 正確':'✕ 錯誤'):it.o[it.a];
+    document.getElementById('fb').innerHTML=`<div class="exp ${ok?'ok':'bad'}"><b>${ok?'答對了':'答錯了 — 答案：'+esc(ansTxt)}</b>${esc(it.e)}</div><button class="btn" id="nx">${idx+1<list.length?'下一題':'看結果'}</button>`;
+    document.getElementById('nx').onclick=next;
+  }
+  function next(){idx++;if(idx<list.length)draw();else finish();}
+  function finish(){
+    if(finished)return;
+    finished=true;
+    stopTimer();const secs=Math.floor((Date.now()-t0)/1000);
+    const wrongs=list.map((it,i)=>({it,ch:answers[i]})).filter(x=>x.ch===null||!isRight(x.it,x.ch));
+    wrongs.forEach(x=>{if(x.ch===null)store.wrong(x.it.id);});
+    const sc=list.length-wrongs.length;
+    $app.innerHTML=`<div class="panel res"><div class="score">${sc} / ${list.length}</div><p>${Math.round(100*sc/list.length)}%　用時 ${fmt(secs)}</p>
+      <button class="btn" id="re">再做一次</button><button class="btn ghost" id="bk">回選單</button></div>
+      ${wrongs.length?`<div class="sec">錯題檢討（${wrongs.length}）</div><div class="list wl">${wrongs.map(x=>`<div class="row"><span class="tag">${esc(x.it.tag||'')}</span><span>${esc(x.it.q)}</span><span class="ans">答案：${esc(x.it.kind==='tf'?(x.it.a?'○':'✕'):x.it.o[x.it.a])}${x.ch===null?'（未作答）':''}</span><span class="s">${esc(x.it.e)}</span></div>`).join('')}</div>`:''}`;
+    document.getElementById('re').onclick=()=>runQuiz(items,opt);document.getElementById('bk').onclick=back;
+  }
+  draw();
+}
+function tagMenu(title,items,note){
+  view(title,home);
+  const tags=[...new Set(items.map(i=>i.tag))];
+  $app.innerHTML=`<p class="hint">${note}</p><div class="list"><button class="row" data-t="__all"><span><b>全部</b><br><span class="s">${items.length} 題</span></span><span>›</span></button>${tags.map(t=>`<button class="row" data-t="${esc(t)}"><span><b>${esc(t)}</b><br><span class="s">${items.filter(i=>i.tag===t).length} 題</span></span><span>›</span></button>`).join('')}</div>`;
+  $app.querySelectorAll('.row').forEach(b=>b.onclick=()=>{const t=b.dataset.t;runQuiz(t==='__all'?items:items.filter(i=>i.tag===t),{title:title+(t==='__all'?'':'｜'+t),back:()=>tagMenu(title,items,note)});});
+}
+function tfMenu(){tagMenu('是非快問',TF,'紅框陷阱改寫成的是非題。胎盤（賴逸儒）的題目最常以是非題出現。看到題目先判斷，再看解析。');}
+function extraMenu(){tagMenu('各章考古風格題',EXTRA,'模仿考古的組合選擇題與找錯題：第 1–3 週（廖孟琳）、呼吸（陳玉玲）多用 ①②③④ 組合。');}
+function mockStart(){
+  view('綜合模擬考',home);
+  $app.innerHTML=`<div class="panel"><p><b>規則</b></p><ul style="padding-left:20px;margin:6px 0"><li>從所有題庫隨機抽 40 題（選擇＋是非）</li><li>限時 40 分鐘，時間到自動交卷</li><li>作答時不顯示對錯，交卷後統一檢討</li><li>答錯與未作答的題目會記進錯題本</li></ul><button class="btn" id="go">開始</button></div>`;
+  document.getElementById('go').onclick=()=>runQuiz(ALLQ,{title:'綜合模擬考',exam:true,limit:40,seconds:2400,back:home});
+}
+
+/* ---------- match ---------- */
+function matchMenu(){
+  view('配對遊戲',home);
+  $app.innerHTML=`<p class="hint">一次出現一個構造，點下方正確的分類。答錯的會在最後重考一次。李立仁老師的顱骨四分類與軟骨前驅幾乎每屆都考。</p><div class="list">${DATA.match.map((m,i)=>`<button class="row" data-i="${i}"><span><b>${esc(m.t)}</b><br><span class="s">${m.i.length} 個項目・${m.b.length} 類</span></span><span>›</span></button>`).join('')}</div>`;
+  $app.querySelectorAll('.row').forEach(b=>b.onclick=()=>matchRun(DATA.match[+b.dataset.i]));
+}
+function matchRun(m){
+  view(m.t,matchMenu);
+  let q=shuffle(m.i.map((it,k)=>({k,name:it[0],b:it[1]})));const total=q.length;let first=0,tries=0,done=0,busy=false;const missed=new Set();const t0=Date.now();
+  timerId=setInterval(()=>{$pill.textContent=fmt(Math.floor((Date.now()-t0)/1000));},500);
+  function draw(){
+    if(!q.length)return end();
+    const it=q[0];
+    $app.innerHTML=`<div class="meta"><span>完成 ${done} / ${total}</span><span>第一次就對 ${first}</span></div><div class="prog"><i style="width:${100*done/total}%"></i></div>
+    <div class="item" id="it">${esc(it.name)}</div><div class="buckets">${m.b.map((b,i)=>`<button class="bk" data-i="${i}">${esc(b)}</button>`).join('')}</div>`;
+    $app.querySelectorAll('.bk').forEach(b=>b.onclick=()=>pick(+b.dataset.i,b));
+  }
+  function pick(i,btn){
+    if(busy)return;busy=true;const it=q[0];tries++;const box=document.getElementById('it');const id='m:'+m.id+':'+it.k;
+    if(i===it.b){btn.classList.add('ok');box.classList.add('ok');if(!missed.has(it.k)){first++;store.right(id);}q.shift();done++;transitionId=setTimeout(()=>{busy=false;draw();},350);}
+    else{btn.classList.add('bad');box.classList.add('bad');$app.querySelectorAll('.bk')[it.b].classList.add('ok');missed.add(it.k);store.wrong(id);q.shift();q.push(it);transitionId=setTimeout(()=>{busy=false;draw();},1100);}
+  }
+  function end(){
+    stopTimer();const secs=Math.floor((Date.now()-t0)/1000);
+    const ms=[...missed].map(k=>m.i[k]);
+    $app.innerHTML=`<div class="panel res"><div class="score">${first} / ${total}</div><p>第一次就答對　用時 ${fmt(secs)}</p><button class="btn" id="re">再玩一次</button><button class="btn ghost" id="bk">其他組</button></div>
+    ${ms.length?`<div class="sec">這次答錯的</div><div class="list wl">${ms.map(x=>`<div class="row"><span>${esc(x[0])}</span><span class="ans">→ ${esc(m.b[x[1]])}</span></div>`).join('')}</div>`:''}`;
+    document.getElementById('re').onclick=()=>matchRun(m);document.getElementById('bk').onclick=matchMenu;
+  }
+  draw();
+}
+
+/* ---------- timeline ---------- */
+function tlMenu(){
+  view('時間軸排序',home);
+  $app.innerHTML=`<p class="hint">依序點選事件，由早到晚排好再按「檢查」。點已排好的事件可以拿回來。廖孟琳老師最愛考「第幾天／第幾週發生什麼」。</p><div class="list">${DATA.timeline.map((s,i)=>`<button class="row" data-i="${i}"><span><b>${esc(s.t)}</b><br><span class="s">${s.e.length} 個事件</span></span><span>›</span></button>`).join('')}</div>`;
+  $app.querySelectorAll('.row').forEach(b=>b.onclick=()=>tlRun(DATA.timeline[+b.dataset.i]));
+}
+function tlRun(s){
+  view(s.t,tlMenu);
+  const ev=s.e.map(([txt,tm,group],i)=>({i,txt,tm,group}));let pool=shuffle(ev),picked=[];const t0=Date.now();
+  timerId=setInterval(()=>{$pill.textContent=fmt(Math.floor((Date.now()-t0)/1000));},500);
+  function draw(){
+    $app.innerHTML=`<div class="sec" style="margin-top:4px">你的順序（早 → 晚）</div><div class="tl" id="pk">${picked.length?picked.map((e,k)=>`<button class="ev" data-k="${k}"><span class="n">${k+1}</span>${esc(e.txt)}</button>`).join(''):'<div class="small">從下方依序點選</div>'}</div>
+    <div class="sec">待排事件</div><div class="tl" id="pl">${pool.map((e,k)=>`<button class="ev" data-k="${k}">${esc(e.txt)}</button>`).join('')||'<div class="small">都排好了</div>'}</div>
+    ${pool.length?'':'<button class="btn" id="ck">檢查</button>'}`;
+    document.querySelectorAll('#pl .ev').forEach(b=>b.onclick=()=>{picked.push(pool.splice(+b.dataset.k,1)[0]);draw();});
+    document.querySelectorAll('#pk .ev').forEach(b=>b.onclick=()=>{pool.push(picked.splice(+b.dataset.k,1)[0]);draw();});
+    const ck=document.getElementById('ck');if(ck)ck.onclick=check;
+  }
+  function check(){
+    stopTimer();let ok=0;
+    const rows=picked.map((e,k)=>{const r=e.i===k||Boolean(e.group&&e.group===ev[k].group);if(r){ok++;store.right('tl:'+s.id+':'+e.i);}else store.wrong('tl:'+s.id+':'+e.i);return `<div class="ev ${r?'ok':'bad'}"><span class="n">${k+1}</span>${esc(e.txt)}<span class="tm">${esc(e.tm)}</span></div>`;}).join('');
+    $app.innerHTML=`<div class="panel res"><div class="score">${ok} / ${picked.length}</div><p>位置正確</p></div><div class="sec">你的排序</div><div class="tl">${rows}</div>
+    <div class="sec">參考順序</div><div class="tl">${ev.map((e,k)=>`<div class="ev"><span class="n">${k+1}</span>${esc(e.txt)}<span class="tm">${esc(e.tm)}</span></div>`).join('')}</div>
+    <button class="btn" id="re">再排一次</button><button class="btn ghost" id="bk">其他組</button>`;
+    document.getElementById('re').onclick=()=>tlRun(s);document.getElementById('bk').onclick=tlMenu;
+  }
+  draw();
+}
+
+/* ---------- wrong book ---------- */
+function wrongBook(){
+  view('錯題本',home);
+  const ids=Object.keys(mem.w);
+  if(!ids.length){$app.innerHTML='<div class="empty">目前沒有錯題。<br>去做幾組練習吧！</div>';return;}
+  const qs=ids.filter(id=>QBYID[id]).map(id=>QBYID[id]);
+  const cs=ids.filter(id=>CBYID[id]).map(id=>CBYID[id]);
+  const ms=ids.filter(id=>MATCHITEM[id]).map(id=>MATCHITEM[id]);
+  const ts=ids.filter(id=>id.startsWith('tl:')).map(id=>{const [,sid,i]=id.split(':');const s=DATA.timeline.find(x=>x.id===sid);return s?{set:s.t,txt:s.e[+i][0],tm:s.e[+i][1]}:null;}).filter(Boolean);
+  let h=`<p class="hint">做對就會自動從錯題本移除（翻卡按「會了」、配對第一次就對也會移除）。</p>`;
+  if(qs.length)h+=`<button class="btn" id="pq">練習錯題（選擇＋是非 ${qs.length} 題）</button>`;
+  if(cs.length)h+=`<button class="btn ghost" id="pc">複習不熟的翻卡（${cs.length} 張）</button>`;
+  if(qs.length)h+=`<div class="sec">選擇與是非（${qs.length}）</div><div class="list wl">${qs.map(q=>`<div class="row"><span class="tag">${esc(q.tag||'')}</span><span>${esc(q.q)}</span><span class="ans">答案：${esc(q.kind==='tf'?(q.a?'○':'✕'):q.o[q.a])}</span><span class="s">錯 ${mem.w[q.id]} 次</span></div>`).join('')}</div>`;
+  if(cs.length)h+=`<div class="sec">翻卡（${cs.length}）</div><div class="list wl">${cs.map(c=>`<div class="row"><span>${esc(c.f)}</span><span class="ans">${esc(c.b)}</span></div>`).join('')}</div>`;
+  if(ms.length)h+=`<div class="sec">配對（${ms.length}）</div><div class="list wl">${ms.map(m=>`<div class="row"><span class="tag">${esc(m.set)}</span><span>${esc(m.name)}</span><span class="ans">→ ${esc(m.ans)}</span></div>`).join('')}</div>`;
+  if(ts.length)h+=`<div class="sec">時間軸（${ts.length}）</div><div class="list wl">${ts.map(t=>`<div class="row"><span class="tag">${esc(t.set)}</span><span>${esc(t.txt)}</span><span class="ans">${esc(t.tm)}</span></div>`).join('')}</div>`;
+  h+=`<button class="btn ghost" id="clr" style="margin-top:20px">清空錯題本</button>`;
+  $app.innerHTML=h;
+  const pq=document.getElementById('pq');if(pq)pq.onclick=()=>runQuiz(qs,{title:'錯題練習',wrongMode:true,back:wrongBook});
+  const pc=document.getElementById('pc');if(pc)pc.onclick=()=>flashRun(shuffle(cs),wrongBook);
+  document.getElementById('clr').onclick=()=>{if(confirm('確定要清空錯題本？')){store.clear();wrongBook();}};
+}
+
+home();
+})();
+</script>
+</body>
+</html>
