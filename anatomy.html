@@ -96,7 +96,7 @@ canvas{display:block;max-width:100%;max-height:calc(100vh - 110px);width:auto;he
   <div class="row"><button class="btn primary" id="mcopy">複製全部</button><button class="btn" id="mdl">下載 JSON 檔</button><span class="note" id="mmsg"></span></div>
   <div id="mlist"></div>
 </div></div>
-<script src="anatomy-deck.js"></script>
+<script src="anatomy-deck.js?v=20261211"></script>
 <script>
 const S={get(k,d){try{const v=localStorage.getItem('cadaver_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cadaver_'+k,JSON.stringify(v))}catch(e){}}};
 let hist=S.get('hist',{}), reports=S.get('reports',[]), overrides=S.get('overrides',{});
@@ -119,10 +119,11 @@ function accepted(c){
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]}
 
 let cur=null, answered=false, tmr=null, left=0;
-function poolCards(){const r=$('region').value,p=$('pool').value;return DECK.cards.filter(c=>(r=='*'||c.region==r)&&(p=='all'||(p=='hot'?(c.fq||0)>=3:p=='hot2'?(c.fq||0)>=2:p=='exam'?!!c.exam:p=='star'?!!c.star:p=='quiz'?!!c.quiz:p=='vh'?c.fig.startsWith('VH'):p=='wrong'?(hist[c.name]&&hist[c.name].w>0&&hist[c.name].last===0):!hist[c.name])))}
+const historyKey=c=>c.historyName||c.name;
+function poolCards(){const r=$('region').value,p=$('pool').value;return DECK.cards.filter(c=>(r=='*'||c.region==r)&&(p=='all'||(p=='hot'?(c.fq||0)>=3:p=='hot2'?(c.fq||0)>=2:p=='exam'?!!c.exam:p=='star'?!!c.star:p=='quiz'?!!c.quiz:p=='vh'?c.fig.startsWith('VH'):p=='wrong'?hist[historyKey(c)]?.last===0:!hist[historyKey(c)])))}
 function pick(list){
   // weight: structures answered wrong more often, unseen first-ish
-  const w=list.map(c=>{const h=hist[c.name];return (h?1+3*(h.w/(h.n||1))+(h.last===0?2:0):2)*(1+0.5*(c.fq||0))*(c.exam?1.5:1)});
+  const w=list.map(c=>{const h=hist[historyKey(c)];return (h?1+3*(h.w/(h.n||1))+(h.last===0?2:0):2)*(1+0.5*(c.fq||0))*(c.exam?1.5:1)});
   let t=w.reduce((a,b)=>a+b,0)*Math.random();for(let i=0;i<list.length;i++){t-=w[i];if(t<=0)return list[i]}return list[list.length-1]}
 function stats(){let n=0,ok=0;for(const k in hist){n+=hist[k].n;ok+=hist[k].n-hist[k].w}const wrong=Object.values(hist).filter(h=>h.last===0).length;$('stats').textContent=`已作答 ${n} 題・答對率 ${n?Math.round(ok/n*100):0}%・待複習構造 ${wrong}`}
 function nextCard(){
@@ -202,7 +203,7 @@ function draw(){
 function submit(timeout){
   if(!cur||!ready||answered)return;clearInterval(tmr);answered=true;
   const g=$('ans').value,ok=g.trim()&&accepted(cur).includes(norm(g));
-  const h=hist[cur.name]||{n:0,w:0};h.n++;if(!ok)h.w++;h.last=ok?1:0;hist[cur.name]=h;S.set('hist',hist);
+  const key=historyKey(cur),h=hist[key]||{n:0,w:0};h.n++;if(!ok)h.w++;h.last=ok?1:0;hist[key]=h;S.set('hist',hist);
   $('verdict').textContent=ok?'答對':(timeout&&!g.trim()?'時間到':'答錯');$('verdict').className='verdict '+(ok?'ok':'bad');
   $('correct').textContent=cur.name;{const b=$('fqb');if(cur.fq){b.textContent=`歷屆考過 ${cur.fq} 次（${cur.fy}）`;b.className='fqb'+(cur.fq<3?' lo':'')}else b.className='fqb hidden'}
   const d=$('diff');d.classList.add('hidden');
