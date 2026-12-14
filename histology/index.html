@@ -86,13 +86,21 @@ label.lab{font-size:14px;color:var(--sub)}
 .empty{padding:30px;text-align:center;color:var(--sub);border:1.5px dashed var(--line);border-radius:16px}
 .foot{font-size:13px;color:var(--sub);margin-top:18px}
 @media(prefers-reduced-motion:reduce){.timer i{transition:none}}
+.report{margin-top:12px;border-top:1px solid var(--line);font-size:15px}
+.report summary{cursor:pointer;color:var(--hema);padding:12px 0;font-weight:700}
+.report form{display:grid;gap:10px}
+.report select,.report textarea{border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:10px;width:100%;font:inherit;font-size:16px;margin-top:5px}
+.report textarea{resize:vertical;min-height:76px}
+.hint a{color:inherit}.rev,.wi,.report{overflow-wrap:anywhere}
+.tag.src{white-space:normal}
+@media(max-width:600px){.dots:has(i:nth-child(61)){display:none}.stage{min-height:0}.stage img{max-height:48svh}.sheet{padding:13px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div>
     <a class="portal-back" href="../">← 複習入口</a>
-    <h1>組織學跑台機<small>B03–B12 期末 Lab＋Quiz2＋皮膚期中＋分類舊題・考古原圖隨機出站</small></h1>
+    <h1>組織學跑台機<small>歷屆考題與圖譜共筆</small></h1>
   </div>
   <div class="kpis">
     <div class="kpi"><b id="kDone">0</b><span>這輪已跑</span></div>
@@ -113,13 +121,13 @@ label.lab{font-size:14px;color:var(--sub)}
     </div>
   </details>
   <div id="view"></div>
-  <p class="foot">答案判斷是自動比對關鍵字給的建議，最後以你按的「算對／算錯」為準；錯題會記在這台裝置的瀏覽器裡。考古圖來自考古冊（同一張代表圖常被多屆共用），跑台時看的是真玻片，重點是認法。</p>
+  <p class="foot">錯題本只存在這台裝置。選擇「報錯」才會送出回報。</p>
 </div>
 <div class="zoom" id="zoom"><img id="zimg" alt=""></div>
 <script>
 {
 const SYS=[['SKIN','皮膚'],['RESP','呼吸'],['LN','淋巴結・胸腺'],['SPL','脾・扁桃・骨髓'],['ORAL','口腔・牙齒'],['SAL','唾液腺・食道・胃'],['INT','腸・胰'],['LIV','肝・膽'],['KID','腎・泌尿']];
-const SRC=[['L','期末 Lab'],['Q','Quiz2'],['M','期中（皮膚）'],['C','分類舊題']];
+const SRC=[['L','期末 Lab'],['Q','Quiz2'],['M','期中（皮膚）'],['C','分類舊題'],['N','圖譜與共筆']];
 const MODES=[['all','全部隨機'],['top','只出 ★★★（8 屆以上）'],['red','只出紅色（3 屆以上）'],['em','只出電顯'],['wrong','錯題重練']];
 const NS=[[20,'20 站'],[35,'35 站（一卷）'],[60,'60 站'],[0,'全部']];
 const TS=[[0,'不限時'],[30,'30 秒'],[60,'60 秒']];
@@ -127,7 +135,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let ALL=[],BY={};
-let cfg=Object.assign({sys:SYS.map(s=>s[0]),src:['L','Q','M','C'],mode:'all',n:35,t:0},store.get('hr-cfg',{}));
+let cfg=Object.assign({sys:SYS.map(s=>s[0]),src:SRC.map(s=>s[0]),mode:'all',n:35,t:0},store.get('hr-cfg',{}));
+const params=new URLSearchParams(location.search);
+if(!store.get('hr-notes-v1',false)){
+  if(['L','Q','M','C'].every(x=>cfg.src.includes(x))&&!cfg.src.includes('N'))cfg.src.push('N');
+  store.set('hr-cfg',cfg);store.set('hr-notes-v1',true);
+}
+const entry=params.get('station');
+if(params.has('notes'))cfg={...cfg,src:['N'],sys:SYS.map(([id])=>id),mode:'all'};
 let wrong=new Set(store.get('hr-wrong',[]));
 let run=null,timerId=null;
 const srcFor=id=>'images/'+BY[id].im;
@@ -159,16 +174,17 @@ function renderSet(){
   chips($('fN'),NS,v=>cfg.n==v,v=>{cfg.n=+v});
   chips($('fT'),TS,v=>cfg.t==v,v=>{cfg.t=+v});
   const p=pool();
-  $('poolInfo').textContent=`符合條件的考古站：${p.length} 站`;
+  $('poolInfo').textContent=`符合條件：${p.length} 站`;
+  const sourceTxt=cfg.src.length===1?(SRC.find(([id])=>id===cfg.src[0])?.[1]||'')+'・':'';
   const sysTxt=cfg.sys.length===SYS.length?'全部系統':cfg.sys.map(v=>SYS.find(s=>s[0]===v)[1]).join('、');
-  $('sumc').textContent=`${sysTxt}・${MODES.find(m=>m[0]===cfg.mode)[1]}・${cfg.n?cfg.n+' 站':'全部'}・${cfg.t?cfg.t+' 秒／站':'不限時'}`;
+  $('sumc').textContent=`${sourceTxt}${sysTxt}・${MODES.find(m=>m[0]===cfg.mode)[1]}・${cfg.n?cfg.n+' 站':'全部'}・${cfg.t?cfg.t+' 秒／站':'不限時'}`;
   $('kWrong').textContent=wrong.size;
-  store.set('hr-cfg',cfg);
+  if(!params.has('notes')&&!entry)store.set('hr-cfg',cfg);
 }
-function start(){
+function start(single){
   clearInterval(timerId);
   const p=shuffle(pool().slice());
-  const list=cfg.n?p.slice(0,cfg.n):p;
+  const list=typeof single==='string'?(Object.hasOwn(BY,single)?[BY[single]]:[]):cfg.n?p.slice(0,cfg.n):p;
   run={list:list.map(s=>s.i),idx:0,res:{},revealed:false};
   $('setBox').open=false;
   if(!list.length){$('view').innerHTML='<div class="empty">這個範圍目前沒有站（錯題本是空的，或是系統／來源都沒勾）。點上面「出題範圍」調整。</div>';kpi();return}
@@ -193,6 +209,20 @@ function judge(user,ans){
   const hit=at.filter(w=>ut.some(x=>x.length>=3&&(x.slice(0,5)===w.slice(0,5)||(w.length<5&&x===w)))).length;
   return hit/at.length;
 }
+function termKey(value){
+  return value.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
+    .replace(/[αβδ]/g,c=>({α:'alpha',β:'beta',δ:'delta'})[c])
+    .replace(/^(?:the|an)\s+/,'').replace(/[^a-z0-9一-鿿]/g,'');
+}
+function score(user,s){
+  const key=termKey(user);
+  if(!key)return 0;
+  if(s.aliases&&[s.a,s.z,...s.aliases].some(v=>{
+    const target=termKey(v);
+    return key===target||(/(?:cell|gland|duct|fiber|granule|layer|vessel|rod|follicle|papilla|tubule|lobule|vesicle|arteriole)$/.test(target)&&key===target+'s');
+  }))return 1;
+  return s.s==='N'?0:judge(user,s.a);
+}
 function station(){
   clearInterval(timerId);
   const s=BY[run.list[run.idx]];run.revealed=false;
@@ -200,14 +230,14 @@ function station(){
   $('view').innerHTML=`<div class="main">
    <div><div class="stage">${cfg.t?'<div class="timer"><i id="tbar"></i></div>':''}
      <div class="plac"><b>第 ${run.idx+1} 站</b><span>共 ${N} 站</span></div>${s.e?'<span class="em">電顯</span>':''}
-     <img id="simg" data-id="${esc(s.i)}" alt="考古跑台圖"></div>
+     <img id="simg" data-id="${esc(s.i)}" alt="組織學題圖"></div>
      <div class="dots">${run.list.map((id,i)=>`<i class="${i===run.idx?'cur ':''}${id in run.res?(run.res[id]?'ok':'ng'):''}"></i>`).join('')}</div></div>
-   <form class="sheet" id="sheet" autocomplete="off">
+   <div><form class="sheet" id="sheet" autocomplete="off">
      <div class="q">${esc(s.q||'寫出箭頭所指構造')}</div>
-     <div><label class="lab" for="ans">你的答案（英文構造名；A／B 題用分號分開）</label><input id="ans" name="ans" placeholder="例如：subcapsular sinus" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
+     <div><label class="lab" for="ans">${s.s==='N'?'你的答案（英文或中文）':'你的答案（英文構造名，A／B 題用分號分開）'}</label><input id="ans" name="ans" placeholder="輸入構造名稱" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>
      <div class="judge" id="act"><button class="btn" type="submit">送出</button><button class="btn ghost" type="button" id="idk">不會，看答案</button><span class="hint" id="tleft"></span></div>
      <div id="rev"></div>
-   </form></div>`;
+   </form></div></div>`;
   const img=$('simg');
   img.addEventListener('click',()=>{if(img.naturalWidth)zoom(s.i)});
   img.addEventListener('error',()=>{
@@ -232,21 +262,56 @@ function station(){
   img.src=srcFor(s.i);
   kpi();
 }
+function attachReport(s){
+  // Use a top-level form POST so Google shows its own receipt or validation error.
+  // The answer sheet is a different form and its contents are never submitted.
+  const panel=document.createElement('details');
+  panel.id='report';panel.className='report';
+  panel.innerHTML=`<summary>報錯</summary>
+    <form action="https://docs.google.com/forms/d/e/1FAIpQLSc5LkCN0hEAS9-j70sEXeMw0OlV4lFHn0I0DJCsOW8EQ6jbhg/formResponse"
+      method="post" target="_blank" rel="noopener noreferrer" accept-charset="UTF-8">
+      <div class="hint">題號 ${esc(s.i)} ・ ${esc(s.L[0])}</div>
+      <input type="hidden" name="entry.995117288" value="${esc(s.i)}">
+      <input type="hidden" name="entry.1277689380">
+      <label>問題類型<select required name="entry.758459186">
+        <option value="">請選擇</option><option>答案有誤</option><option>標記位置有誤</option>
+        <option>判分或同義詞</option><option>圖片有問題</option><option>題幹或詳解</option><option>其他</option>
+      </select></label>
+      <label>問題說明與建議修正<textarea rows="2" maxlength="500" required placeholder="例如：圈選位置偏向相鄰組織"></textarea></label>
+      <input type="hidden" name="entry.944790941">
+      <div class="hint">只送出題目資訊與回報內容。送出後請在新分頁確認 Google 表單已收到回覆。</div>
+      <div><button class="btn" type="submit">送出報錯</button></div>
+    </form>`;
+  const report=panel.querySelector('form'),note=report.querySelector('textarea'),send=report.querySelector('button');
+  report.elements.namedItem('entry.1277689380').value=[s.q||'寫出箭頭所指構造',s.a,s.L.join('、')].join(' ｜ ').replace(/\s+/g,' ');
+  note.addEventListener('input',()=>note.setCustomValidity(''));
+  report.addEventListener('submit',e=>{
+    if(!note.value.trim()){
+      e.preventDefault();note.setCustomValidity('請補充問題說明');note.reportValidity();return;
+    }
+    report.elements.namedItem('entry.944790941').value='說明｜'+note.value.trim().replace(/\s+/g,' ');
+    send.disabled=true;
+    setTimeout(()=>{send.disabled=false;send.textContent='未收到確認？重新送出'},4500);
+  });
+  $('sheet').insertAdjacentElement('afterend',panel);
+}
 function reveal(idk,timeout){
   clearInterval(timerId);run.revealed=true;
   const s=BY[run.list[run.idx]];const user=$('ans').value;
-  const sc=idk?0:judge(user,s.a);const ok=sc>=0.6;
+  const sc=idk?0:score(user,s);const ok=sc>=0.6;
   const cls=s.y>=3?'red':'ora';
   $('act').innerHTML='';
   $('rev').innerHTML=`<div class="rev">
     <div class="verdict ${ok?'ok':'ng'}">${idk?'看答案':timeout?'時間到':ok?'自動比對：看起來對':'自動比對：看起來不對'}${user&&!idk?'（你寫：'+esc(user)+'）':''}</div>
     <div class="std">${esc(s.a)}</div>
-    <div class="st"><span class="tag ${cls}">${esc(s.y)} 屆考過</span><b>${esc(s.n)}</b><span>${esc(s.z)}</span></div>
+    <div class="st">${s.s==='N'?'':`<span class="tag ${cls}">${esc(s.y)} 屆考過</span><b>${esc(s.n)}</b>`}<span>${esc(s.z)}</span></div>
     <div class="st">${s.L.map(l=>`<span class="tag src">${esc(l)}</span>`).join('')}</div>
     ${s.x?`<div class="ex"><b>詳解：</b>${esc(s.x)}</div>`:''}
     <div class="ex"><b>怎麼認：</b>${esc(s.r)}</div>
+    ${s.atlas?'<div class="hint">切片節錄自 <a href="https://histology.medicine.umich.edu/" target="_blank" rel="noopener">Michigan Histology</a>（University of Michigan，Michael Hortsch），裁切及標示依 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權。</div>':''}
     <div class="judge"><button class="btn${ok&&!idk?'':' ghost'}" type="button" id="jok">算我對 ✓</button><button class="btn${ok&&!idk?' ghost':' eos'}" type="button" id="jng">算我錯 ✗</button></div>
   </div>`;
+  attachReport(s);
   const mark=v=>{run.res[s.i]=v;if(v)wrong.delete(s.i);else wrong.add(s.i);store.set('hr-wrong',[...wrong]);next()};
   $('jok').addEventListener('click',()=>mark(true));
   $('jng').addEventListener('click',()=>mark(false));
@@ -274,12 +339,12 @@ function zoom(id){$('zimg').src=srcFor(id);$('zoom').classList.add('on')}
 $('zoom').addEventListener('click',()=>$('zoom').classList.remove('on'));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')$('zoom').classList.remove('on');
-  if(!run||!run.revealed)return;
+  if(!run||!run.revealed||$('report')?.open||e.isComposing||e.target.matches('input,textarea,select'))return;
   if(e.key==='1'&&$('jok'))$('jok').click();
   if(e.key==='2'&&$('jng'))$('jng').click();
 });
 $('startBtn').addEventListener('click',start);
-fetch('stations.json').then(r=>{if(!r.ok)throw new Error('題庫載入失敗');return r.json()}).then(d=>{ALL=d;BY=Object.fromEntries(d.map(s=>[s.i,s]));renderSet();start()})
+fetch('stations.json?v=20261214b',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('題庫載入失敗');return r.json()}).then(d=>{ALL=d;BY=Object.fromEntries(d.map(s=>[s.i,s]));renderSet();start(entry)})
  .catch(()=>{$('view').innerHTML='<div class="empty">題庫載入失敗，請重新整理頁面。</div>'});
 }
 </script>
