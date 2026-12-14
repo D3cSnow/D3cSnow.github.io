@@ -1,0 +1,3 @@
+# 組織學跑台修訂紀錄。將已複核的發布列貼在檔案最後，每行一筆，保留歷史紀錄。
+N-KID-c7fe566|新增同義詞|lesser%20renal%20calyx
+N-ORAL-9f8fcf6|新增同義詞|stratum%20intermedium%20of%20enamel%20organ

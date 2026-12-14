@@ -121,7 +121,7 @@ label.lab{font-size:14px;color:var(--sub)}
     </div>
   </details>
   <div id="view"></div>
-  <p class="foot">錯題本只存在這台裝置。選擇「報錯」才會送出回報。</p>
+  <p class="foot">錯題本只存在這台裝置。送出報錯時不會附上你的作答。</p>
 </div>
 <div class="zoom" id="zoom"><img id="zimg" alt=""></div>
 <script>
@@ -142,6 +142,7 @@ if(!store.get('hr-notes-v1',false)){
   store.set('hr-cfg',cfg);store.set('hr-notes-v1',true);
 }
 const entry=params.get('station');
+if(entry)cfg={...cfg,t:0};
 if(params.has('notes'))cfg={...cfg,src:['N'],sys:SYS.map(([id])=>id),mode:'all'};
 let wrong=new Set(store.get('hr-wrong',[]));
 let run=null,timerId=null;
@@ -185,6 +186,8 @@ function start(single){
   clearInterval(timerId);
   const p=shuffle(pool().slice());
   const list=typeof single==='string'?(Object.hasOwn(BY,single)?[BY[single]]:[]):cfg.n?p.slice(0,cfg.n):p;
+  if(typeof single==='string')$('sumc').textContent=list.length?'單題複核・不限時':'找不到題號';
+  else renderSet();
   run={list:list.map(s=>s.i),idx:0,res:{},revealed:false};
   $('setBox').open=false;
   if(!list.length){$('view').innerHTML='<div class="empty">這個範圍目前沒有站（錯題本是空的，或是系統／來源都沒勾）。點上面「出題範圍」調整。</div>';kpi();return}
@@ -208,6 +211,36 @@ function judge(user,ans){
   if(!at.length){const ac=a.replace(/\s/g,''),uc=u.replace(/\s/g,'');return ac&&uc&&(ac.includes(uc)||uc.includes(ac))?1:0}
   const hit=at.filter(w=>ut.some(x=>x.length>=3&&(x.slice(0,5)===w.slice(0,5)||(w.length<5&&x===w)))).length;
   return hit/at.length;
+}
+// Each line is one reviewed change. Only a repository editor can publish this file.
+function applyRevisions(stations,log){
+  const fields=new Map([['題幹','q'],['答案','a'],['中文','z'],['詳解','x'],['辨識提示','r'],['題圖','im']]);
+  const index=new Map(stations.map(s=>[s.i,s]));
+  for(const line of log.split(/\r?\n/)){
+    if(!line.trim()||line.startsWith('#'))continue;
+    const parts=line.trim().split('|');
+    if(parts.length!==3)continue;
+    const [id,label,encoded]=parts,s=index.get(id);
+    if(!s)continue;
+    let value;
+    try{value=decodeURIComponent(encoded).trim()}catch{continue}
+    if(!value||value.length>1500)continue;
+    if(label==='新增同義詞'){
+      s.aliases=[...new Set([...(s.aliases||[]),value])];continue;
+    }
+    if(label==='移除同義詞'){
+      s.aliases=(s.aliases||[]).filter(x=>termKey(x)!==termKey(value));continue;
+    }
+    const key=fields.get(label);
+    if(!key)continue;
+    if(key==='im'&&!/^(?:notes\/)?[a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(value))continue;
+    if(key==='a'&&termKey(value)!==termKey(s.a)){
+      s.aliases=[];
+      if(s.s==='N')s.n=value;
+    }
+    s[key]=value;
+  }
+  return stations;
 }
 function termKey(value){
   return value.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
@@ -344,7 +377,15 @@ document.addEventListener('keydown',e=>{
   if(e.key==='2'&&$('jng'))$('jng').click();
 });
 $('startBtn').addEventListener('click',start);
-fetch('stations.json?v=20261214b',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('題庫載入失敗');return r.json()}).then(d=>{ALL=d;BY=Object.fromEntries(d.map(s=>[s.i,s]));renderSet();start(entry)})
+async function loadStations(){
+  const changes=fetch('revisions.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').catch(()=>'');
+  const response=await fetch('stations.json?v=20261214c',{cache:'no-cache'});
+  if(!response.ok)throw new Error('題庫載入失敗');
+  ALL=applyRevisions(await response.json(),await changes);
+  BY=Object.fromEntries(ALL.map(s=>[s.i,s]));
+  renderSet();start(entry);
+}
+loadStations()
  .catch(()=>{$('view').innerHTML='<div class="empty">題庫載入失敗，請重新整理頁面。</div>'});
 }
 </script>
