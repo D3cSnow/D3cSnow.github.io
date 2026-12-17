@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>呼吸生理選擇題機</title>
+<link rel="stylesheet" href="../portal-nav.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f6,#0f1318);--card:light-dark(#ffffff,#181d24);--ink:light-dark(#14171f,#e9ecf1);--mut:light-dark(#5d6573,#9ba4b1);--line:light-dark(#d6dde6,#2b323c);--ok:light-dark(#0b5cad,#72b4ff);--okbg:light-dark(#e6f0fb,#13263b);--bad:light-dark(#c1121f,#ff6b75);--badbg:light-dark(#fdecee,#3a1519);--chip:light-dark(#ffffff,#1d232b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.wrap{max-width:760px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);margin:6px 0 4px}
+h1{margin:6px 0 20px;font-size:26px}
+.stats{margin:12px 0}
+.card{overflow-wrap:anywhere}
+.exp a{color:var(--ok)}
+button:disabled{opacity:1;cursor:default}
+button{touch-action:manipulation}
+@media(max-width:500px){.wrap{padding:6px 14px 40px}.chips button{padding:0 9px;min-height:44px}.wrap .card{padding:13px}.stats{gap:2px}.wrap .opt{padding:9px;gap:6px}}
+@supports not (color:light-dark(black,white)){:root{color-scheme:light;--bg:#eef2f6;--ink:#14171f;--card:white;--mut:#5d6573;--line:#d6dde6;--ok:#0b5cad;--okbg:#e6f0fb;--bad:#c1121f;--badbg:#fdecee;--chip:white}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;scroll-margin-top:10px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.src{font-weight:700}.src.exam{color:var(--bad)}.src.pred{color:var(--ok)}.src.gen{color:light-dark(#0f7a5c,#5fd3a8)}
+.stem{font-size:clamp(17px,3.8vw,19px);line-height:1.65;margin:10px 0 12px}
+.stem img,.exp img{display:block;max-width:100%;height:auto;margin:8px auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;text-align:left;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:transparent;font-size:16px}
+.opt .k{font-weight:700;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--ink)}.opt[aria-pressed=true] .k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt img{max-width:100%}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}
+.go[disabled]{opacity:.35;cursor:not-allowed}
+.ghost{min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:transparent}
+.res{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.vd{font-weight:700;font-size:18px}.vd.ok{color:var(--ok)}.vd.bad{color:var(--bad)}
+.ansline{margin:4px 0 6px;font-weight:500}
+.exp{font-size:15px;line-height:1.7;color:var(--ink)}
+.exp b{color:var(--bad)}
+.where{font-size:13px;color:var(--mut);margin-top:8px}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tools button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-size:14px}
+</style></head><body>
+
+<main class="wrap">
+<a class="portal-back" href="../">← 複習入口</a>
+<h1>呼吸生理選擇題機</h1>
+<div class="chips" id="src" role="group" aria-label="題目來源">
+<button type="button" data-v="all" aria-pressed="true">全部</button><button type="button" data-v="exam" aria-pressed="false">考古</button><button type="button" data-v="pred" aria-pressed="false">壓題</button><button type="button" data-v="gen" aria-pressed="false">計算變化題</button><button type="button" data-v="wrong" aria-pressed="false">只做錯題</button>
+</div>
+<div class="chips" id="chs" role="group" aria-label="章節"></div>
+<div class="stats"><span id="st1"></span><span id="st2"></span></div>
+
+<div class="card" id="card" aria-live="polite"></div>
+<div class="tools"><button type="button" id="clr">清除作答紀錄</button></div>
+</main>
+<script>
+{
+const CH={1:'基本構造',2:'通氣與分壓',3:'灌流與 V/Q',4:'呼吸力學',5:'擴散',6:'氣體運輸',7:'呼吸調控',8:'酸鹼',9:'運動與高山'};
+const chOf=s=>{const n=Math.min(...s);return n<=31?1:n<=70?2:n<=103?3:n<=170?4:n<=186?5:n<=212?6:n<=233?7:n<=247?8:9};
+const EXAM=[
+{"src":"exam","tag":"B10 #15","slides":[21,25],"stem":"關於conducting zone的敘述何者錯誤？","opts":[["A","分泌黏液"],["B","造成死腔"],["C","是大量分泌肺泡表面活性劑的主要部位"],["D","調控氣道阻力"],["E","支氣管壁主要由支氣管循環供血"]],"ans":"C","exp":"傳導區負責運送、調溫、加濕與清除微粒，構成解剖死腔。肺泡表面活性劑主要由第二型肺泡細胞分泌。"},
+{"src":"exam","tag":"B10 #16","slides":[38,39],"stem":"王小姐到醫院檢測，其ERV為1300ml；吐氣到不能再吐時肺總體積為1200ml；吸到不能再吸時肺總體積為6000ml。請問其FRC為何？（單位為 mL）","opts":[["A","500"],["B","2500"],["C","3500"],["D","4800"],["E","6000"]],"ans":"B","exp":"FRC = ERV + RV = 1300 + 1200 = 2500 mL。"},
+{"src":"exam","tag":"B10 #17（重建）","slides":[196,201],"stem":"血液流經代謝活躍的四肢肌肉時，Hb 對 O₂ 與 CO₂ 的親和力分別如何改變？","opts":[["A","對氧親和力上升，二氧化碳對去氧血紅素親和力上升"],["B","對氧親和力上升，二氧化碳對去氧血紅素親和力下降"],["C","對氧親和力下降，二氧化碳對去氧血紅素親和力上升"],["D","對氧親和力下降，二氧化碳對去氧血紅素親和力下降"],["E","無變化"]],"ans":"C","exp":"代謝組織的 CO₂ 增多、pH 降低，促進 Hb 釋氧（Bohr 效應）。Hb 脫氧後更易結合 CO₂ 和 H⁺（Haldane 效應）。"},
+{"src":"exam","tag":"B10 #18（重建）","slides":[219],"stem":"依圖在 B 處橫切並切斷雙側迷走神經，會出現哪種呼吸型態？<img src=\"qimg/q_image5.jpg\" alt=\"腦幹切斷位置與 A 至 E 呼吸波形\">","opts":[["A","規律快速呼吸"],["B","較深慢的規律呼吸"],["C","吸氣延長，呈平台狀"],["D","不規則呼吸"],["E","呼吸停止"]],"ans":"C","exp":"經典動物實驗中，橋腦中段橫切並切斷雙側迷走神經，吸氣終止訊號減弱，出現吸氣明顯延長的長吸式呼吸（apneusis）。"},
+{"src":"exam","tag":"B10 #19","slides":[228],"stem":"動脈血氧分壓下降時，哪類受器直接感受此變化並促進通氣？","opts":[["A","呼吸中樞（respiratory control center）"],["B","周邊及中樞化學受器（peripheral &amp; central chemoreceptors）"],["C","周邊化學受器（peripheral chemoreceptors）"],["D","中樞化學受器（central chemoreceptors）"],["E","大腦皮層（cerebral cortex）"]],"ans":"C","exp":"動脈低氧主要由頸動脈體及主動脈體感受，尤其是頸動脈體。中樞化學受器主要回應 CO₂ 造成的局部酸化。"},
+{"src":"exam","tag":"B10 #20（修訂）","slides":[150,151],"stem":"當肺部介面活性劑分泌減少時會發生什麼事？","opts":[["A","肺順應性變大"],["B","功能性肺餘容積(FRC)變大"],["C","肺泡表面張力變小"],["D","在相同肺容積下，維持肺膨脹所需的跨肺壓增加"]],"ans":"D","exp":"表面活性劑減少使表面張力升高，肺順應性下降。同一容積下肺回縮力較大，需要更高的跨肺壓。胸壁不變時，平衡容積 FRC 下降。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B10 #21","slides":[241],"stem":"持續呼吸性酸中毒、腎功能正常時，哪一項尿中排泄量會代償性增加？","opts":[["A","NaCl"],["B","銨離子（NH₄⁺）"],["C","NaHCO₃"],["D","glucose"],["E","inulin"]],"ans":"B","exp":"腎臟增加排酸及生成新的 HCO₃⁻，尿中 NH₄⁺ 排泄增加。"},
+{"src":"exam","tag":"B10 #22","slides":[123,131],"stem":"健康人下列哪種情形通常降低氣道阻力？","opts":[["A","氣道副交感膽鹼性刺激增加"],["B","有氧運動"],["C","等壓點(Equal Pressure Point）在小支氣管"],["D","用力吐氣"],["E","組織胺作用增強"]],"ans":"B","exp":"健康人運動中通常出現支氣管舒張，氣道阻力下降。用力呼氣時可出現動態氣道壓迫。"},
+{"src":"exam","tag":"B10 #25","slides":[167,169],"stem":"正常平靜自主呼吸、聲門開啟時，何者正確？","opts":[["A","肺泡壓一直都是負壓"],["B","整個吸氣期肺泡壓持續下降"],["C","整個呼氣期肺泡壓持續上升"],["D","呼氣結束時的肺泡壓與大氣壓相同"],["E","以上皆是"]],"ans":"D","exp":"吸氣時肺泡壓先降後回升，呼氣時先升後下降。兩個無氣流的轉折點，肺泡壓都等於大氣壓。<img src=\"qimg/a_image7.jpg\" alt=\"一個呼吸週期中的壓力與容積\">"},
+{"src":"exam","tag":"B10 #27","slides":[83],"stem":"關於分流(shunt),下列敘述何者正確？","opts":[["A","分流(shunt)是指無法做氣體交換的氣體體積"],["B","血液流經有灌流但無通氣的肺泡周圍微血管，可形成肺內分流"],["C","解剖型分流(anatomical shunt)等於肺內分流(intrapulmonary shunt)加上生理性分流(physiological shunt)"],["D","解剖型分流(anatomical shunt)的成因為沒有灌流量(perfusion)或灌流量降低所致"],["E","肺內分流(intrapulmonary shunt)包括支氣管循環(bronchial circulation)及冠狀循環(coronary circulation)"]],"ans":"B","exp":"真分流使部分靜脈血未經有效氧合就進入動脈端。有灌流卻沒有通氣時 V̇A/Q̇ = 0，反過來有通氣卻沒有灌流則形成肺泡死腔。"},
+{"src":"exam","tag":"B10 #28","slides":[60,61],"stem":"健康人平靜呼吸室內空氣時，與氣管內加濕吸入氣相比，混合呼出氣有何特徵？","opts":[["A","CO₂ 分壓較高"],["B","O₂ 分壓較高"],["C","CO₂ 分壓相等"],["D","O₂ 分壓相等"],["E","CO₂ 分壓較低"]],"ans":"A","exp":"混合呼出氣含有參與交換的肺泡氣，因此相較於加濕吸入氣，CO₂ 分壓較高，O₂ 分壓較低。"},
+{"src":"exam","tag":"B10 #39","slides":[56,95,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。<br>對於直立的肺而言，哪些數值是肺下部比肺上部高？","opts":[["A","V/Q"],["B","灌流量"],["C","順應性"],["D","PO₂"],["E","PCO₂"],["F","血液 O₂ 含量"],["G","肋膜間壓"],["H","肺動脈壓"],["I","無氣流時的肺泡總壓"]],"ans":"BCEGH","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。<img src=\"qimg/a_image8.jpg\" alt=\"直立肺各區通氣與灌流示例\">","ch":3},
+{"src":"exam","tag":"B09 #1","slides":[56,95,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。<br>對於一直立肺，下列哪些數值下方大於上方？","opts":[["A","V/Q"],["B","局部肺泡在 FRC 時的平均容積"],["C","FRC 時的跨肺壓"],["D","PO₂"],["E","pH值"],["F","氣體總壓"],["G","肺動脈壓"],["H","血中O2濃度"],["I","血中CO₂濃度"],["J","肋膜間腔壓"]],"ans":"GIJ","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。<img src=\"qimg/a_image8.jpg\" alt=\"直立肺各區通氣與灌流示例\">","ch":3},
+{"src":"exam","tag":"B09 #2（重建）","slides":[229],"stem":"如何理解部分 COVID-19 患者的沉默性低血氧（silent hypoxemia）？","opts":[["A","必定是病毒破壞中樞化學受器"],["B","呼吸困難受多種因素影響，不能單憑此現象定位受器損傷"],["C","代表動脈血氧分壓正常"],["D","一定沒有通氣灌流不均"]],"ans":"B","exp":"低血氧與主觀呼吸困難的程度可以不同。低 PaCO₂、呼吸作功及個體反應差異都可能影響呼吸感受。頸動脈體受損仍屬假說。 <a href=\"https://pubmed.ncbi.nlm.nih.gov/42379531/\" target=\"_blank\" rel=\"noopener noreferrer\">沉默性低血氧</a>"},
+{"src":"exam","tag":"B09 #3","slides":[37],"stem":"單用流速計（pneumotachograph），將流量對時間積分，可得到哪一項？","opts":[["A","功能肺餘量(functional residual capacity)"],["B","肺餘容積(residual volume)"],["C","全肺容量(total lung capacity)"],["D","關閉量(closing capacity)"],["E","吐氣儲備容積(expiratory reserve volume)"]],"ans":"E","exp":"將流量對時間積分，可得呼出或吸入的氣體容積，例如 ERV、VC。RV 無法呼出，含 RV 的 FRC、TLC 和 closing capacity 都無法用一般肺量計單獨測得。"},
+{"src":"exam","tag":"B09 #4（重建）","slides":[148,151],"stem":"若肺泡氣液界面的表面張力增加，其他條件不變，何者正確？","opts":[["A","順應性增加"],["B","功能性肺餘容積減少"],["C","相同肺容積時，肺回縮力下降"],["D","小肺泡更不易塌陷"],["E","胸壁順應性必然上升"]],"ans":"B","exp":"表面張力增加會加強向內回縮力，並降低順應性，使呼氣末平衡容積下降。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B09 #5","slides":[123,131],"stem":"何者可能使氣道阻力上升？","opts":[["A","吸入 β₂ 促效劑"],["B","肺容積由 FRC 增大"],["C","使用抗膽鹼藥物"],["D","阻斷氣道 β₂ 受器"],["E","氣道平滑肌放鬆"]],"ans":"D","exp":"阻斷 β₂ 受器會減弱腎上腺素的支氣管舒張作用，可能提高氣道阻力。"},
+{"src":"exam","tag":"B09 #6","slides":[196,197],"stem":"下列何者會使氧氣解離曲線往左移？","opts":[["A","PCO₂增加"],["B","體溫上升"],["C","CO 中毒"],["D","2,3-diphosphoglycerate 上升"],["E","pH 下降"]],"ans":"C","exp":"CO 會占據 Hb 的氧結合位點，降低攜氧量，並提高其餘位點對氧的親和力，使氧解離曲線左移、組織卸氧變難。"},
+{"src":"exam","tag":"B08 #13（重建）","slides":[52],"stem":"高山氣壓 600 mmHg，氣溫 10°C，體溫 37°C。肺尖肺泡 PO₂ 為 70、PCO₂ 為 30 mmHg。忽略其他微量氣體，肺尖肺泡 PN₂ 約為多少？<img src=\"qimg/q_image6.jpg\" alt=\"不同溫度的飽和水蒸氣壓\">","opts":[["A","500 mmHg"],["B","483 mmHg"],["C","453 mmHg"],["D","490.8 mmHg"],["E","423 mmHg"]],"ans":"C","exp":"肺泡氣以體溫下的飽和水蒸氣壓計算。PN₂ ≈ 600 − 47 − 70 − 30 = 453 mmHg。外氣 10°C 的 9.2 mmHg 不適用。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>","ch":9},
+{"src":"exam","tag":"B08 #14","slides":[196,201],"stem":"血液流經代謝活躍的四肢肌肉時，Hb 對 O₂ 與 CO₂ 的親和力分別如何改變？","opts":[["A","對氧親和力上升，二氧化碳對去氧血紅素親和力上升"],["B","對氧親和力上升，二氧化碳對去氧血紅素親和力下降"],["C","對氧親和力下降，二氧化碳對去氧血紅素親和力上升"],["D","對氧親和力下降，二氧化碳對去氧血紅素親和力下降"],["E","無變化"]],"ans":"C","exp":"代謝組織的 CO₂ 增多、pH 降低，促進 Hb 釋氧（Bohr 效應）。Hb 脫氧後更易結合 CO₂ 和 H⁺（Haldane 效應）。"},
+{"src":"exam","tag":"B08 #15（重建）","slides":[38,39],"stem":"一人吸氣吸到不能再吸時，肺體積為6000mL。吐到不能再吐時，肺體積為1000mL。正常吐氣結束時，肺體積 = 2000mL。另外吸氣儲備容積 = 3400mL。請問此人正常吸氣開始時到吸到不能再吸時的肺體積變化為何？","opts":[["A","600 mL"],["B","3400 mL"],["C","4000 mL"],["D","5000 mL"]],"ans":"C","exp":"正常吐氣末為 FRC，從此吸至 TLC 的容積是 IC = 6000 − 2000 = 4000 mL。"},
+{"src":"exam","tag":"B08 #16","slides":[162],"stem":"肺纖維化且胸壁力學不變時，FRC 如何改變？在相同肺容積下，比較所需的跨肺壓（Palv − Ppl）。","opts":[["A","增加；肋膜間壓(Ppl)的壓力變大"],["B","增加；肋膜間壓(Ppl)的壓力變小"],["C","減少；肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變大"],["D","減少；肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變小"],["E","不變；跨肺壓(PL)與跨胸壁壓(PW)的力矩相等"]],"ans":"C","exp":"纖維化使肺順應性下降，維持相同肺容積需要更大的跨肺壓。胸壁特性不變時，肺與胸壁在較小容積達到平衡。<img src=\"qimg/a_image23.jpg\" alt=\"纖維化的肺壓容曲線與 FRC\"> <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B08 #17","slides":[64,68],"stem":"肺炎患者吸入 50% 氧氣，PaCO₂ = 33、PaO₂ = 55 mmHg。氣壓 760 mmHg、體溫 37°C、R = 0.8。用簡化肺泡氣體方程式估算，A–a 氧分壓差約為多少？","opts":[["A","188 mmHg"],["B","260 mmHg"],["C","315 mmHg"],["D","225 mmHg"],["E","15 mmHg"]],"ans":"B","exp":"以簡化肺泡氣體方程式計算，PAO₂ ≈ 0.50 × (760 − 47) − 33/0.8 = 315.25 mmHg。A–a 氧分壓差 = 315.25 − 55 ≈ 260 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>"},
+{"src":"exam","tag":"B08 #18","slides":[98,99],"stem":"全肺肺泡通氣量降低，灌流量及 CO₂ 生成量固定且無其他代償。達新穩態後，肺微血管末端及全身動脈血的 PCO₂ 分別如何改變？","opts":[["A","增加，增加"],["B","減少，增加"],["C","不變，不變"],["D","增加，減少"],["E","減少，減少"]],"ans":"A","exp":"在穩態下，PaCO₂ 與 CO₂ 生成量成正比、與肺泡通氣量成反比。單一肺區 V̇A/Q̇ 改變則不足以預測全身 PaCO₂。"},
+{"src":"exam","tag":"B08 #19（重建）","slides":[48,53],"stem":"受試者體重 70 kg，每公斤解剖死腔 2.2 mL，潮氣容積 500 mL。PaCO₂ = 50、混合呼出氣 PĒCO₂ = 34 mmHg。忽略分流等干擾，估算肺泡死腔。","opts":[["A","0ml"],["B","6ml"],["C","4ml"],["D","7ml"],["E","1ml"]],"ans":"B","exp":"以 Enghoff 修正式估計生理死腔 = 500 × (50 − 34)/50 = 160 mL。解剖死腔 = 70 × 2.2 = 154 mL，相減得 6 mL。應使用混合呼出氣，不能用呼氣末氣體代替。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7344219/\" target=\"_blank\" rel=\"noopener noreferrer\">死腔估算</a>"},
+{"src":"exam","tag":"B08 #20","slides":[83],"stem":"關於分流(shunt)，下列敘述何者正確？","opts":[["A","分流(shunt)是指無法做氣體交換的氣體體積"],["B","血液流經有灌流但無通氣的肺泡周圍微血管，可形成肺內分流"],["C","解剖型分流(anatomical shunt)等於肺內分流(intrapulmonary shunt)加上生理性分流 (physiological shunt)"],["D","解剖型分流(anatomical shunt)的成因為沒有灌流量(perfusion)或灌流量降低所致"],["E","肺內分流(intrapulmonary shunt)包括支氣管循環(bronchial circulation)及冠狀循環(coronary circulation)"]],"ans":"B","exp":"真分流使部分靜脈血未經有效氧合就進入動脈端。有灌流卻沒有通氣時 V̇A/Q̇ = 0，反過來有通氣卻沒有灌流則形成肺泡死腔。"},
+{"src":"exam","tag":"B08 #21","slides":[163],"stem":"圖中 60% TLC 處，聲門關閉且呼吸肌放鬆，何者正確？以大氣壓為零。<img src=\"qimg/q_image7.jpg\" alt=\"肺、胸壁與呼吸系統的靜態壓容曲線\">","opts":[["A","跨肺壓(Transpulmonary pressure)=-10cmH₂O"],["B","肋膜間壓(Pleural pressure)=-10cmH₂O"],["C","跨肺壓(Transpulmonary pressure)=0cmH₂O"],["D","肋膜間壓(Pleural pressure)=10cmH₂O"],["E","肺泡壓(Alveolar pressure)=10cmH₂O"]],"ans":"E","exp":"依題圖，60% TLC 時胸壁被動回縮壓約 0，肺回縮壓約 +10 cmH₂O。肌肉放鬆時 Ppl ≈ 0，故 Palv = PL + Ppl ≈ +10 cmH₂O。"},
+{"src":"exam","tag":"B08 #22","slides":[72],"stem":"每次死腔量固定且大於零，CO₂ 生成量與呼吸頻率不變。欲使穩態肺泡 PCO₂ 減半，潮氣容積應如何調整？","opts":[["A","增至超過兩倍"],["B","增加至不到兩倍"],["C","減至一半"],["D","維持不變"]],"ans":"B","exp":"肺泡通氣量必須加倍，故 VT′ − VD = 2(VT − VD)。VT′ = 2VT − VD，比原來大，但不到兩倍。","ch":2},
+{"src":"exam","tag":"B08 #23","slides":[169,170],"stem":"如圖，肺回縮壓 +20、胸壁向內回縮壓 +4、吸氣肌向外作用大小 27 cmH₂O。以大氣壓為零，何者正確？<img src=\"qimg/q_image8.jpg\" alt=\"肺容積 90% TLC 時的壓力及方向\">","opts":[["A","跨肺壓(Transpulmonary pressure)=23 cmH₂O"],["B","肋膜間壓(Pleural pressure)=31 cmH₂O"],["C","跨胸壁壓(Trans-thoracic pressure) =-4 cmH₂O"],["D","大氣壓力(Atmospheric pressure)=4 cmH₂O"],["E","肺泡壓(Alveolar pressure)=-3 cmH₂O"]],"ans":"E","exp":"以向內為正，肋膜壓 Ppl = 4 − 27 = −23 cmH₂O。肺泡壓 Palv = Ppl + PL = −23 + 20 = −3 cmH₂O。"},
+{"src":"exam","tag":"B08 #24","slides":[219],"stem":"依圖在 B 處橫切並切斷雙側迷走神經，會出現哪種呼吸型態？<img src=\"qimg/q_image5.jpg\" alt=\"腦幹切斷位置與 A 至 E 呼吸波形\">","opts":[["A","規律快速呼吸"],["B","較深慢的規律呼吸"],["C","吸氣延長，呈平台狀"],["D","不規則呼吸"],["E","呼吸停止"]],"ans":"C","exp":"經典動物實驗中，橋腦中段橫切並切斷雙側迷走神經，吸氣終止訊號減弱，出現吸氣明顯延長的長吸式呼吸（apneusis）。"},
+{"src":"exam","tag":"B08 #25（修訂）","slides":[118],"stem":"依圖，聲門開啟，兩個零流量點肋膜壓由 −3 變為 −6 cmH₂O，肺容積增加 0.70 L。肺的動態順應性約為多少？<img src=\"qimg/q_image9.jpg\" alt=\"氣流、肋膜壓及容積隨時間變化\">","opts":[["A","266 ml/cmH₂O"],["B","233 ml/cmH₂O"],["C","4.28 cmH₂O/L"],["D","3.75 cmH₂O/L"],["E","以上皆非"]],"ans":"B","exp":"兩個零流量點之間，跨肺壓增加 3 cmH₂O，容積增加 700 mL。肺動態順應性 = ΔV/ΔPL = 700/3 ≈ 233 mL/cmH₂O。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B08 #26","slides":[37],"stem":"單用流速計（pneumotachograph），將流量對時間積分，可得到哪一項？","opts":[["A","Functional residual capacity"],["B","Residual volume"],["C","Total lung capacity"],["D","Closing capacity"],["E","Expiratory reserve volume"]],"ans":"E","exp":"將流量對時間積分，可得呼出或吸入的氣體容積，例如 ERV、VC。RV 無法呼出，含 RV 的 FRC、TLC 和 closing capacity 都無法用一般肺量計單獨測得。"},
+{"src":"exam","tag":"B08 #27（重建）","slides":[66,72],"stem":"依圖，呼吸頻率從 8 增至 12 次/分，吸入氧濃度改為 15%。原 PaCO₂ 為 77.83 mmHg，R = 0.83，其餘條件不變。用簡化公式估算新的 PaCO₂ 與 PAO₂（mmHg）。<img src=\"qimg/q_image11.jpg\" alt=\"調整前的氣體交換模擬數值\">","opts":[["A","51.9、44.4"],["B","77.8、44.4"],["C","51.9、59.3"],["D","116.7、58.2"]],"ans":"A","exp":"PaCO₂ ≈ 77.83 × 8/12 = 51.89 mmHg。PAO₂ ≈ 0.15 × (760 − 47) − 51.89/0.83 ≈ 44.4 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>"},
+{"src":"exam","tag":"B08 #28（重建）","slides":[228],"stem":"動脈低氧刺激呼吸，主要經由何者？","opts":[["A","肺牽張受器"],["B","中樞化學受器"],["C","周邊化學受器"],["D","J 受器"]],"ans":"C","exp":"動脈低氧主要由頸動脈體及主動脈體感受，尤其是頸動脈體。中樞化學受器主要回應 CO₂ 造成的局部酸化。"},
+{"src":"exam","tag":"B07 #14","slides":[48,54],"stem":"經有阻力的同一條開口管吸氣、呼氣，總死腔小於潮氣容積。潮氣容積、頻率及代謝不變，哪些會增加？","opts":[["A","總死腔容積"],["B","含管路的氣流阻力"],["C","arterial PCO₂"],["D","alveolar ventilation"],["E","外界大氣壓"]],"ans":"ABC","exp":"共用的管腔增加器械死腔和流動阻力。每分鐘肺泡通氣量下降，穩態 PaCO₂ 上升。"},
+{"src":"exam","tag":"B07 #15","slides":[43],"stem":"關於FRC哪個正確？","opts":[["A","可以單靠一般肺量計量得"],["B","正常吸氣完肺剩下的容積"],["C","當胸壁向內、肺向外的壓力相等時，肺的體積為FRC"],["D","皆對"],["E","皆錯"]],"ans":"E","exp":"正常平靜吐氣末，胸壁向外、肺向內的回縮力平衡。FRC = ERV + RV，需用氣體稀釋等方法測量。<img src=\"qimg/a_image29.jpg\" alt=\"肺容積的組成\">"},
+{"src":"exam","tag":"B07 #16（修訂）","slides":[64,66],"stem":"高山氣壓 600 mmHg，體溫 37°C，FiO₂ = 0.40，PaCO₂ = 48 mmHg，R = 0.8。用簡化肺泡氣體方程式估算 PAO₂。","opts":[["A","350 mmHg"],["B","166 mmHg"],["C","161.2 mmHg"],["D","85 mmHg"],["E","82 mmHg"]],"ans":"C","exp":"肺泡水蒸氣壓取 37°C 的 47 mmHg。PAO₂ ≈ 0.40 × (600 − 47) − 48/0.8 = 161.2 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>","ch":9},
+{"src":"exam","tag":"B07 #17（重建）","slides":[98,99],"stem":"某肺區通氣不變、灌流減少但未中斷，混合靜脈血氣不變。假設擴散平衡，何者錯誤？","opts":[["A","該區 V̇A/Q̇ 上升"],["B","全身動脈 PaCO₂ 必然下降"],["C","該區肺微血管末端 PCO₂ 降低"],["D","該區肺微血管末端 PO₂ 升高"]],"ans":"B","exp":"通氣不變但灌流減少，肺泡氣更接近吸入氣，PO₂ 升、PCO₂ 降。局部變化無法單獨決定全身動脈血氣。"},
+{"src":"exam","tag":"B07 #18（重建）","slides":[39,58],"stem":"TLC 6000、FRC 2400、VT 500、ERV 1000、closing volume 400 mL。下列哪項計算正確？","opts":[["A","IC = 3100 mL"],["B","RV = 1000 mL"],["C","Closing capacity = 1800 mL"],["D","IRV = 3600 mL"],["E","VC = 5000 mL"]],"ans":"C","exp":"IC = TLC − FRC = 3600，RV = FRC − ERV = 1400，CC = CV + RV = 1800，IRV = IC − VT = 3100，VC = TLC − RV = 4600 mL。"},
+{"src":"exam","tag":"B07 #19（重建）","slides":[153],"stem":"肺靜態壓容曲線由 A 變為 B，相同跨肺壓下容積較小，斜率也較小。哪一種疾病最符合？","opts":[["A","Asthma"],["B","Emphysema"],["C","Bronchiolitis"],["D","Fibrosis"],["E","Isolated upper airway obstruction"]],"ans":"D","exp":"肺壓容曲線斜率 ΔV/ΔPL 代表肺順應性。肺纖維化使肺變硬，氣喘與細支氣管炎則主要增加氣道阻力。"},
+{"src":"exam","tag":"B07 #20","slides":[51,53],"stem":"潮氣容積 480 mL，PaCO₂ = 40 mmHg，混合呼出氣 PĒCO₂ = 35 mmHg。估算生理死腔。","opts":[["A","11.5ml"],["B","57.5ml"],["C","60ml"],["D","145ml"],["E","150ml"]],"ans":"C","exp":"Enghoff 修正式以 PaCO₂ 近似肺泡 PCO₂。VD = 480 × (40 − 35)/40 = 60 mL。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7344219/\" target=\"_blank\" rel=\"noopener noreferrer\">死腔估算</a>"},
+{"src":"exam","tag":"B07 #21（重建）","slides":[95,101],"stem":"僅考慮重力造成的差異。在理想無重力模型中，哪一項必定肺尖大於肺底？","opts":[["A","V/Q"],["B","Ventilation"],["C","Perfusion"],["D","pH值"],["E","PCO₂"],["F","PO₂"],["G","Concentration CO₂"],["H","Concentration O2"],["I","Compliance"],["J","Intrapleural pressure"],["K","None of the above"]],"ans":"K","exp":"微重力下，重力造成的上下梯度減弱。理想模型假設上下相等，實際肺內仍有結構造成的不均勻。"},
+{"src":"exam","tag":"B07 #23（重建）","slides":[37],"stem":"將流速計搭配氮氣分析器，做單次呼吸氮沖洗，未另測 RV。由第 IV 相的呼出氣量可以求得何者？","opts":[["A","Residual volume"],["B","Closing volume"],["C","Functional residual capacity"],["D","Closing capacity"],["E","Total lung capacity"]],"ans":"B","exp":"單靠流量無法辨認小氣道開始關閉的時間。單次呼吸氮沖洗曲線第 IV 相開始到 RV 的呼出量為 closing volume，另加 RV 才是 closing capacity。<img src=\"qimg/a_image24.jpg\" alt=\"單次呼吸氮沖洗曲線及第 IV 相\"> <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9073299/\" target=\"_blank\" rel=\"noopener noreferrer\">小氣道關閉</a>"},
+{"src":"exam","tag":"B07 #24（重建）","slides":[164],"stem":"聲門開啟，呼吸肌維持肺容積在 50% TLC 且無氣流。此時跨肺壓為 +10 cmH₂O，體表與大氣壓為零。何者正確？","opts":[["A","跨肺壓 −10 cmH₂O"],["B","肺泡壓 −10 cmH₂O"],["C","肋膜壓 +10 cmH₂O"],["D","肋膜壓 −10 cmH₂O"],["E","肋膜壓 0 cmH₂O"]],"ans":"D","exp":"聲門開且無流量，Palv = 0。Ppl = Palv − PL = −10 cmH₂O。"},
+{"src":"exam","tag":"B07 #25","slides":[94,100],"stem":"某肺區因肺動脈部分栓塞，灌流減少而通氣維持。海平面呼吸空氣，哪組肺微血管末端血氣最符合該區的變化方向（mmHg）？","opts":[["A","PO₂ = 125; PCO₂ = 60"],["B","PO₂ = 125; PCO₂ = 20"],["C","PO₂ = 100; PCO₂ = 40"],["D","PO₂ = 80; PCO₂ = 20"],["E","PO₂ = 80; PCO₂ = 60"]],"ans":"B","exp":"局部 V̇A/Q̇ 升高使 PO₂ 升、PCO₂ 降。完全無灌流便沒有流出的血液可供取樣。單憑血氣不能確診肺栓塞。<img src=\"qimg/a_image31.jpg\" alt=\"不同通氣灌流比下的肺泡氣體分壓\">"},
+{"src":"exam","tag":"B07 #26（重建）","slides":[142,143,178],"stem":"塵肺症以肺纖維化為主，呈單純限制型通氣障礙。下列何者最符合？","opts":[["A","Increased anatomical dead space"],["B","Unaffected DL CO"],["C","Increased lung (interstitial) compliance"],["D","Increased TLC"],["E","FEV₁/FVC 正常或增加"]],"ans":"E","exp":"以纖維化為主的限制型病變使 TLC、肺順應性及 DLCO 下降。FEV₁ 和 FVC 可一起下降，比值通常正常或上升。"},
+{"src":"exam","tag":"B07 #27（重建）","slides":[54,55],"stem":"以下何者為每分鐘有效肺泡通氣量的定義？","opts":[["A","（肺活量 − 死腔量）× 呼吸頻率"],["B","每分鐘由肺泡擴散進血液的氧氣量"],["C","每分鐘到達有效氣體交換區的新鮮氣量"],["D","潮氣容積 × 呼吸頻率"],["E","每次吸氣進入肺部的氣量"]],"ans":"C","exp":"每分鐘有效肺泡通氣量 V̇A = (VT − VD) × f。VT × f 是每分鐘總通氣量，氣體實際溶入血中的量屬於氣體交換。"},
+{"src":"exam","tag":"B07 #28（重建）","slides":[169,170],"stem":"在 FRC 開始吸氣的瞬間，取向內為正、體表壓為零。吸氣肌壓 −15，胸壁被動回縮壓 −5，肺回縮壓 +5。何者正確（cmH₂O）？","opts":[["A","PL=0"],["B","PPl=-10"],["C","PL=-5"],["D","PPl=-20"],["E","Pal=-20"]],"ans":"D","exp":"Ppl = 胸壁被動回縮壓 + 肌肉壓 = −5 − 15 = −20 cmH₂O。Palv = PL + Ppl = −15 cmH₂O。"},
+{"src":"exam","tag":"B06 #13（重建）","slides":[241,242],"stem":"穩定狀態下動脈血 pH 7.40，PaCO₂ 60 mmHg，HCO₃⁻ 36 mmol/L。以正常 PaCO₂ 40、HCO₃⁻ 24 為基準，最符合哪種酸鹼異常？<img src=\"qimg/q_image17.jpg\" alt=\"不同二氧化碳分壓下的 Davenport 圖\">","opts":[["A","Metabolic alkalosis and respiratory alkalosis"],["B","Metabolic alkalosis and respiratory acidosis"],["C","Metabolic acidosis and respiratory acidosis"],["D","Metabolic acidosis and respiratory alkalosis"]],"ans":"B","exp":"PaCO₂ 升高 20 mmHg，單純慢性呼吸性酸中毒的 HCO₃⁻ 預期約 30–32 mmol/L，實測 36 更高。若單純代謝性鹼中毒，預期 PaCO₂ 約 47–49 mmHg，也低於實測值。兩種原發異常可使 pH 接近正常。 <a href=\"https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders\" target=\"_blank\" rel=\"noopener noreferrer\">酸鹼代償</a>"},
+{"src":"exam","tag":"B06 #14（重建）","slides":[227],"stem":"關於呼吸調控中的中樞化學受器，何者正確？","opts":[["A","對 CO₂ 引起的腦間質液酸化有反應"],["B","直接感受動脈血氧含量下降"],["C","主要位於頸動脈體"],["D","血中 H⁺ 比 CO₂ 更容易穿過血腦障壁"]],"ans":"A","exp":"CO₂ 容易通過血腦障壁，造成腦脊髓液及腦間質液酸化，刺激中樞化學感受途徑。"},
+{"src":"exam","tag":"B06 #15","slides":[27],"stem":"健康成人平靜呼氣時主要依靠下列哪一項肌肉主動收縮？","opts":[["A","Diaphragm"],["B","External intercostal muscle"],["C","Sternocleidomastoid muscle"],["D","Scalene muscle"],["E","None of the above"]],"ans":"E","exp":"平靜呼氣主要靠吸氣肌放鬆及呼吸系統的被動回縮。用力呼氣才需要腹肌等呼氣肌參與。","ch":4},
+{"src":"exam","tag":"B06 #17","slides":[162],"stem":"肺纖維化且胸壁力學不變時，FRC 如何改變？在相同肺容積下，比較所需的跨肺壓（Palv − Ppl）。","opts":[["A","增加，肋膜間壓(Ppl)的壓力變小"],["B","增加，肋膜間壓(Ppl)的壓力變大"],["C","減少，肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變小"],["D","減少，肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變大"],["E","不變，跨肺壓(PL)與跨胸壁壓(PW)的力矩相等"]],"ans":"D","exp":"纖維化使肺順應性下降，維持相同肺容積需要更大的跨肺壓。胸壁特性不變時，肺與胸壁在較小容積達到平衡。<img src=\"qimg/a_image23.jpg\" alt=\"纖維化的肺壓容曲線與 FRC\"> <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B06 #18（重建）","slides":[84,191],"stem":"讀取模擬圖，動脈血氧飽和度是多少？<img src=\"qimg/q_image18.jpg\" alt=\"氣體交換模擬：無分流，末端氧含量欄位以紅色標示\">","opts":[["A","19.9 mL/dL"],["B","71.4%"],["C","97.8%"],["D","101.8 mmHg"]],"ans":"C","exp":"圖中動脈 O₂ saturation 為 97.8%。19.9 mL/dL 是血氧含量，101.8 mmHg 則是氧分壓。","ch":6},
+{"src":"exam","tag":"B06 #19（重建）","slides":[39,58],"stem":"FRC 2400 mL、ERV 1100 mL、closing volume 400 mL。Closing capacity 是多少？","opts":[["A","1700 mL"],["B","1300 mL"],["C","1500 mL"],["D","2800 mL"]],"ans":"A","exp":"RV = FRC − ERV = 1300 mL，closing capacity = RV + closing volume = 1700 mL。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9073299/\" target=\"_blank\" rel=\"noopener noreferrer\">小氣道關閉</a>"},
+{"src":"exam","tag":"B06 #20（重建）","slides":[98,99],"stem":"全肺肺泡通氣量降低，灌流量及 CO₂ 生成量固定且無其他代償。在新的穩態下，何者錯誤？","opts":[["A","動脈 PaCO₂ 下降"],["B","肺泡 PCO₂ 上升"],["C","肺泡 PO₂ 下降"],["D","全肺 V̇A/Q̇ 下降"]],"ans":"A","exp":"在題設下，通氣不足使全身 PaCO₂ 上升，肺泡氧分壓降低。"},
+{"src":"exam","tag":"B06 #22","slides":[95,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。<br>問各項數值，何者於肺部下方比肺部上方大<br>(1) 通氣量 (Ventilation)<br>(2) V̇/Q<br>(3) pH<br>(4) 血中O2濃度<br>(5) 血中CO₂濃度<br>(6) PO₂<br>(7) PCO₂<br>(8) 順應性(Compliance)","opts":[["A","1, 2, 4, 6"],["B","2, 3, 4, 6"],["C","1, 5, 7, 8"],["D","3, 4, 6, 8"],["E","1, 2, 5, 7"]],"ans":"C","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。<img src=\"qimg/a_image8.jpg\" alt=\"直立肺各區通氣與灌流示例\">","ch":3},
+{"src":"exam","tag":"B06 #23（重建）","slides":[54],"stem":"以下何者為每分鐘有效肺泡通氣量的定義？","opts":[["A","（肺活量 − 死腔量）× 呼吸頻率"],["B","每分鐘到達有效氣體交換區的新鮮氣量"],["C","每分鐘由肺泡擴散進血液的氧氣量"],["D","潮氣容積 × 呼吸頻率"],["E","每次吸氣進入肺部的氣量"]],"ans":"B","exp":"每分鐘有效肺泡通氣量 V̇A = (VT − VD) × f。VT × f 是每分鐘總通氣量，氣體實際溶入血中的量屬於氣體交換。"},
+{"src":"exam","tag":"B05 #14（重建）","slides":[39,51,54],"stem":"TLC 5850、FRC 1900、IRV 3400 mL。假設每次生理死腔 150 mL，每分鐘呼吸 11 次。每分鐘有效肺泡通氣量為何？","opts":[["A","6050 mL/min"],["B","4400 mL/min"],["C","3850 mL/min"],["D","1650 mL/min"]],"ans":"B","exp":"VT = 5850 − 1900 − 3400 = 550 mL。V̇A = (550 − 150) × 11 = 4400 mL/min。"},
+{"src":"exam","tag":"B05 #15","slides":[64,68],"stem":"肺炎患者吸入 50% 氧氣，PaCO₂ = 33、PaO₂ = 55 mmHg。氣壓 760 mmHg、體溫 37°C、R = 0.8。用簡化肺泡氣體方程式估算，肺泡氧分壓約為多少？","opts":[["A","188 mmHg"],["B","315 mmHg"],["C","260 mmHg"],["D","225 mmHg"],["E","15 mmHg"]],"ans":"B","exp":"以簡化肺泡氣體方程式計算，PAO₂ ≈ 0.50 × (760 − 47) − 33/0.8 = 315.25 mmHg。本題求肺泡氧分壓，不需再扣除 PaO₂。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>"},
+{"src":"exam","tag":"B05 #16","slides":[196,197],"stem":"下列何者會使氧氣解離曲線往左移？","opts":[["A","PCO₂增加"],["B","體溫上升"],["C","CO中毒"],["D","2,3-diphosphoglycerate上升"],["E","pH下降"]],"ans":"C","exp":"CO 會占據 Hb 的氧結合位點，降低攜氧量，並提高其餘位點對氧的親和力，使氧解離曲線左移、組織卸氧變難。"},
+{"src":"exam","tag":"B05 #17","slides":[111,113],"stem":"體表壓 Pbs 為零且呼吸肌放鬆時，下列何者錯誤？","opts":[["A","Transmural pressure是障壁內的壓力減障壁外的壓力"],["B","Elastic recoil包含肺組織自己的彈性和表面張力"],["C","食道壓可近似肋膜壓"],["D","整個呼吸系統的跨壁壓等於肺泡壓"],["E","Trans-pulmonary pressure(PL)等於Palv-Body surface pressure(Pbs)"]],"ans":"E","exp":"PL = Palv − Ppl。Palv − Pbs 是整個呼吸系統的跨壁壓。食道壓可用於估計肋膜壓。"},
+{"src":"exam","tag":"B05 #18","slides":[228],"stem":"動脈血氧分壓下降時，哪類受器直接感受此變化並促進通氣？","opts":[["A","Pons"],["B","Dorsal medullary resp. group"],["C","Ventral medullary resp. group"],["D","中樞化學受器"],["E","周邊化學受器"]],"ans":"E","exp":"動脈低氧主要由頸動脈體及主動脈體感受，尤其是頸動脈體。中樞化學受器主要回應 CO₂ 造成的局部酸化。"},
+{"src":"exam","tag":"B05 #19","slides":[191],"stem":"氧飽和度(oxygen saturation)主要是在觀察哪一項生理指標？","opts":[["A","氧氣直接溶解於血漿的程度"],["B","血紅素可用的氧結合位點中，已結合氧的比例"],["C","氧氣直接溶解於血漿與血紅素結合的總量"],["D","氣體交換程度"],["E","細胞呼吸代謝的程度"]],"ans":"B","exp":"在沒有異常血紅素的情況下，飽和度反映 Hb 氧結合位點被氧占據的比例。血氧含量還取決於 Hb 濃度及溶解氧。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK493219/\" target=\"_blank\" rel=\"noopener noreferrer\">氧分壓與含氧量</a>"},
+{"src":"exam","tag":"B05 #20","slides":[151],"stem":"當肺泡表面活性劑減少、胸壁性質不變時，何者正確？","opts":[["A","肺的compliance上升"],["B","肺泡表面張力下降"],["C","肺通氣量上升"],["D","FRC下降"],["E","胸腔壁compliance下降"]],"ans":"D","exp":"表面活性劑減少使表面張力升高，肺順應性下降。同一容積下肺回縮力較大，需要更高的跨肺壓。胸壁不變時，平衡容積 FRC 下降。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B05 #21","slides":[52],"stem":"體溫 37°C，氣壓 760 mmHg，肺泡 PO₂ 110、PCO₂ 30 mmHg。忽略微量氣體，肺泡 PN₂ 約為多少 mmHg？","opts":[["A","573"],["B","620"],["C","680"],["D","727"],["E","資訊不足"]],"ans":"A","exp":"PN₂ ≈ 760 − 47 − 110 − 30 = 573 mmHg。"},
+{"src":"exam","tag":"B05 #22","slides":[201],"stem":"下列哪一項描述 Haldane 效應？","opts":[["A","pH上升，氧氣解離曲線右移"],["B","二氧化碳含量上升，氧氣解離曲線右移"],["C","血紅素和氧氣解離後，與二氧化碳親和力上升"],["D","二氧化碳和水分子結合，解離出氫離子和碳酸氫根離子"],["E","氣體總壓等於各氣體分壓之和"]],"ans":"C","exp":"相同 PCO₂ 下，脫氧血比含氧血可攜帶更多 CO₂。CO₂ 影響 Hb 的氧親和力則是 Bohr 效應。"},
+{"src":"exam","tag":"B05 #23（重建）","slides":[56,57],"stem":"健康人直立時，哪項最能解釋平靜吸氣的區域通氣差異？","opts":[["A","吸入空氣的重量"],["B","重力造成的肋膜壓梯度"],["C","肺尖氣道完全關閉"],["D","肺底肺泡沒有表面活性劑"]],"ans":"B","exp":"重力作用於肺組織，使肺尖肋膜壓更負，肺尖肺泡在 FRC 時已較膨脹。肺底的肺泡較容易隨吸氣擴張。<img src=\"qimg/a_image34.jpg\" alt=\"肋膜壓梯度與區域通氣\">"},
+{"src":"exam","tag":"B05 #24","slides":[167],"stem":"健康成人平靜自主呼吸時，哪一項相對於大氣壓通常在吸氣與呼氣均為負值？","opts":[["A","肋膜間壓"],["B","肺泡壓"],["C","跨肺壓"],["D","氣道壓"],["E","呼吸系統壓"]],"ans":"A","exp":"以大氣壓為零，平靜自主呼吸的肋膜壓通常全程為負。肺泡壓則在吸氣時略負、呼氣時略正。"},
+{"src":"exam","tag":"B05 #25（重建）","slides":[176,177],"stem":"測量 DLCO 時，CO 攝取速率為 10 mL/min，平均肺泡 CO 分壓 0.5 mmHg，忽略肺微血管 CO 分壓。DLCO 為多少 mL/min/mmHg？","opts":[["A","10"],["B","15"],["C","20"],["D","25"],["E","30"]],"ans":"C","exp":"DLCO = CO 攝取速率 / 平均肺泡與肺微血管 CO 分壓差 ≈ 10/0.5 = 20 mL/min/mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK556149/\" target=\"_blank\" rel=\"noopener noreferrer\">肺擴散能力</a>"},
+{"src":"exam","tag":"B05 #26（重建）","slides":[84],"stem":"圖中的紅色空格為肺微血管末端血氧含量，應填入多少？<img src=\"qimg/q_image18.jpg\" alt=\"氣體交換模擬：無分流，末端氧含量欄位以紅色標示\">","opts":[["A","14.4 mL/dL"],["B","19.9 mL/dL"],["C","97.8%"],["D","101.8 mmHg"]],"ans":"B","exp":"圖中無分流且無通氣灌流不均，因此肺微血管末端血氧含量與動脈血相同，為 19.9 mL/dL。"},
+{"src":"exam","tag":"B05 #1（重建）","slides":[95,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。哪些數值在肺底較大？","opts":[["A","V̇A/Q̇"],["B","通氣量"],["C","灌流量"],["D","PCO₂"],["E","PO₂"],["F","血中 CO₂ 含量"],["G","血中 O₂ 含量"],["H","順應性"],["I","pH"],["J","肋膜壓"]],"ans":"BCDFHJ","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。","ch":3},
+{"src":"exam","tag":"B04 #8","slides":[162],"stem":"肺纖維化且胸壁力學不變時，FRC 如何改變？在相同肺容積下，比較所需的跨肺壓（Palv − Ppl）。","opts":[["A","增加，肋膜間壓(Ppl)的壓力變小"],["B","增加，肋膜間壓(Ppl)的壓力變大"],["C","減少，肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變小"],["D","減少，肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變大"],["E","不變，跨肺壓(PL)與跨胸壁壓(PW)的力矩相等"]],"ans":"D","exp":"纖維化使肺順應性下降，維持相同肺容積需要更大的跨肺壓。胸壁特性不變時，肺與胸壁在較小容積達到平衡。<img src=\"qimg/a_image23.jpg\" alt=\"纖維化的肺壓容曲線與 FRC\"> <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B04 #9","slides":[227,241],"stem":"因代謝性酸負荷使動脈血 pH 由 7.40 降至 7.30，數分鐘內最可能出現哪種代償？","opts":[["A","降低Ventilation"],["B","增加腦脊髓液二氧化碳分壓"],["C","增加呼吸深度以利二氧化碳排出"],["D","增加腎臟 HCO3–排除"]],"ans":"C","exp":"代謝性酸化會刺激周邊化學受器，迅速增加通氣以降低 PaCO₂。血中 H⁺ 不易直接穿過血腦障壁。"},
+{"src":"exam","tag":"B04 #10（重建）","slides":[37],"stem":"單用流速計（pneumotachograph），將流量對時間積分，可得到哪一項？","opts":[["A","肺餘容積(RV)"],["B","吐氣儲備容積"],["C","全肺容量（TLC）"],["D","功能餘容量（FRC）"]],"ans":"B","exp":"將流量對時間積分，可得呼出或吸入的氣體容積，例如 ERV、VC。RV 無法呼出，含 RV 的 FRC、TLC 和 closing capacity 都無法用一般肺量計單獨測得。"},
+{"src":"exam","tag":"B04 #11","slides":[199],"stem":"體循環組織微血管中的 chloride shift 是指什麼？","opts":[["A","為Cl-從紅血球移動到血漿而產生的反應"],["B","為平衡紅血球內部的滲透壓而產生的反應"],["C","因為碳酸酐酶而產生的反應"],["D","HCO₃⁻ 離開紅血球，Cl⁻ 進入紅血球"]],"ans":"D","exp":"組織端 CO₂ 進入紅血球後生成 HCO₃⁻，透過陰離子交換蛋白移至血漿，Cl⁻ 進入紅血球以維持電中性。肺部則方向相反。"},
+{"src":"exam","tag":"B04 #12（重建）","slides":[169,170],"stem":"以向內為正，體表壓為零。肺回縮壓 +5，胸壁被動回縮壓 −5，肌肉壓 -10。何者正確？壓力單位均為 cmH₂O。","opts":[["A","跨肺壓=0 cmH₂O"],["B","肺泡壓=-10 cmH₂O"],["C","肋膜間壓=-10 cmH₂O"],["D","跨壁壓=5 cmH₂O"]],"ans":"B","exp":"Ppl = −5 + (-10) = -15 cmH₂O。Palv = Ppl + PL = -10 cmH₂O。"},
+{"src":"exam","tag":"B04 #13（重建）","slides":[84],"stem":"已知mixed venous O2 content為13.0 ml/dl，End capillary O2 content為19.4 ml/dl。請問當分流(shunt)比例為0.3時，動脈血氧含量(arterial O2 content)為何？","opts":[["A","13.0 mL/dL"],["B","17.5 mL/dL"],["C","19.4 mL/dL"],["D","14.9 mL/dL"]],"ans":"B","exp":"以血流比例加權，CaO₂ = (1 − 0.3) × 19.4 + 0.3 × 13 = 17.48 mL/dL，約 17.5 mL/dL。"},
+{"src":"exam","tag":"B03 #9","slides":[95,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。<br>在直立的肺中，哪項數值在下面的肺最小？","opts":[["A","血液裡的氧濃度"],["B","灌流量"],["C","PCO₂"],["D","通氣量"]],"ans":"A","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。<img src=\"qimg/a_image8.jpg\" alt=\"直立肺各區通氣與灌流示例\">","ch":3},
+{"src":"exam","tag":"B03 #10","slides":[75],"stem":"每分鐘總通氣量相同，每次死腔量固定。深慢呼吸比淺快呼吸有效率的原因為何？","opts":[["A","總通氣量較高"],["B","一定有較低的氣道阻力"],["C","每次解剖死腔較小"],["D","每分鐘肺泡通氣量較高"]],"ans":"D","exp":"每分鐘總通氣相同時，呼吸頻率越高，每分鐘消耗在死腔的氣量 VD × f 越大。<img src=\"qimg/a_image42.jpg\" alt=\"固定總通氣量的三種呼吸型態\">","ch":2},
+{"src":"exam","tag":"B03 #11","slides":[169,170],"stem":"如圖，肺回縮壓 +20、胸壁向內回縮壓 +4、吸氣肌向外作用大小 27 cmH₂O。以大氣壓為零，何者正確？<img src=\"qimg/q_image8.jpg\" alt=\"肺容積 90% TLC 時的壓力及方向\">","opts":[["A","跨肺壓(Transpulmonary pressure)=23 cmH₂O"],["B","肋膜間壓(Pleural pressure)=31 cmH₂O"],["C","跨胸壁壓(Trans-thoracic pressure) =-4 cmH₂O"],["D","大氣壓力(Atmospheric pressure)=4 cmH₂O"],["E","肺泡壓(Alveolar pressure)=-3 cmH₂O"]],"ans":"E","exp":"以向內為正，肋膜壓 Ppl = 4 − 27 = −23 cmH₂O。肺泡壓 Palv = Ppl + PL = −23 + 20 = −3 cmH₂O。"},
+{"src":"exam","tag":"B03 #12","slides":[196,201],"stem":"血液流經代謝活躍的四肢肌肉時，Hb 對 O₂ 與 CO₂ 的親和力分別如何改變？","opts":[["A","對氧親和力上升，二氧化碳對去氧血紅素親和力上升"],["B","對氧親和力上升，二氧化碳對去氧血紅素親和力下降"],["C","對氧親和力下降，二氧化碳對去氧血紅素親和力上升"],["D","對氧親和力下降，二氧化碳對去氧血紅素親和力下降"]],"ans":"C","exp":"代謝組織的 CO₂ 增多、pH 降低，促進 Hb 釋氧（Bohr 效應）。Hb 脫氧後更易結合 CO₂ 和 H⁺（Haldane 效應）。"},
+{"src":"exam","tag":"B03 #13（修訂）","slides":[52,62],"stem":"高山氣壓 500 mmHg，氣溫 0°C、體溫 37°C。吸入空氣的 FiO₂ = 0.21。氣管內氣體充分加濕後的 PO₂ 約為多少？","opts":[["A","95.1 mmHg"],["B","99.0 mmHg"],["C","100 mmHg"],["D","142.6 mmHg"]],"ans":"A","exp":"在氣管內充分加濕後，PIO₂ = 0.21 × (500 − 47) ≈ 95.1 mmHg。若另給 FiO₂ = 0.20，才會得到 90.6 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>","ch":9},
+{"src":"exam","tag":"B03 #14","slides":[219],"stem":"依圖在 C 處橫切，並切斷雙側迷走神經，呼吸型態對應哪個選項？<img src=\"qimg/q_image21.jpg\" alt=\"橫切平面及呼吸波形 A 至 E\">","opts":[["A","規律快呼吸"],["B","規律較深呼吸"],["C","不規則呼吸"],["D","圖 D 的大幅規律波形"],["E","吸氣延長呈平台狀"]],"ans":"C","exp":"經典動物模型中，橋腦與延腦間切斷後延腦仍可產生呼吸活動，但失去橋腦及迷走傳入調節，呈圖中 C 的不規則節律。"},
+{"src":"exam","tag":"B03 #15","slides":[56,58],"stem":"關於正常吐氣，下列選項何者正確？","opts":[["A","吐氣終了之氣體PCO₂較剛吐出之氣體PCO₂高"],["B","吐氣終了之氣體PO₂較剛吐出之氣體PO₂高"],["C","吐氣終了之氣體PCO₂與剛吐出之氣體PCO₂相等"],["D","吐氣終了之氣體PO₂與剛吐出之氣體PO₂相等"]],"ans":"A","exp":"開始呼出的氣體主要來自解剖死腔，接近吸入氣。吐氣末主要來自肺泡，因此 CO₂ 分壓較高。"},
+{"src":"exam","tag":"B03 #16","slides":[253,254],"stem":"沒有運動誘發支氣管收縮的健康人，在運動期間通常出現哪種氣道反應？","opts":[["A","氣道舒張，阻力升高"],["B","氣道舒張，阻力降低"],["C","氣道收縮，阻力升高"],["D","氣道收縮，阻力降低"]],"ans":"B","exp":"正常運動中氣道通常舒張、阻力下降。FEV₁ 是否增加仍受起始肺容積與測量條件影響。"},
+{"src":"exam","tag":"B03 #17（重建）","slides":[241,242],"stem":"穩定狀態下動脈血 pH 7.40，PaCO₂ 60 mmHg，HCO₃⁻ 36 mmol/L。以正常 PaCO₂ 40、HCO₃⁻ 24 為基準，最符合哪種酸鹼異常？","opts":[["A","呼吸性鹼中毒，代謝性酸中毒"],["B","呼吸性酸中毒，代謝性鹼中毒"],["C","呼吸性鹼中毒，代謝性鹼中毒"],["D","呼吸性酸中毒，代謝性酸中毒"]],"ans":"B","exp":"PaCO₂ 升高 20 mmHg，單純慢性呼吸性酸中毒的 HCO₃⁻ 預期約 30–32 mmol/L，實測 36 更高。若單純代謝性鹼中毒，預期 PaCO₂ 約 47–49 mmHg，也低於實測值。兩種原發異常可使 pH 接近正常。 <a href=\"https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders\" target=\"_blank\" rel=\"noopener noreferrer\">酸鹼代償</a>"},
+{"src":"exam","tag":"B03 #18","slides":[38,39],"stem":"張先生去醫院做各項檢查，吸飽氣時總胸腔體積為5850 ml，吐氣到沒氣時體積為1000 ml，正常呼吸時吐完體積為1900 ml，IRV吸氣儲備容積為3400 ml，請問他潮氣容積為何？","opts":[["A","400 ml"],["B","450 ml"],["C","500 ml"],["D","550 ml"]],"ans":"D","exp":"VT = TLC − IRV − FRC = 5850 − 3400 − 1900 = 550 mL。<img src=\"qimg/a_image44.jpg\" alt=\"肺容積與肺容量圖\">"},
+{"src":"exam","tag":"B03 #19（重建）","slides":[164],"stem":"依圖，呼吸肌出力維持 60% TLC，聲門開且無氣流。此時 PL 約 +10 cmH₂O，以大氣壓為零，何者正確？<img src=\"qimg/q_image7.jpg\" alt=\"60% TLC 的肺回縮壓\">","opts":[["A","PL = 0 cmH₂O"],["B","Ppl ≈ −10 cmH₂O"],["C","Ppl ≈ +10 cmH₂O"],["D","Palv ≈ +10 cmH₂O"]],"ans":"B","exp":"聲門開啟且無氣流，Palv = 0。PL 約為 +10 cmH₂O，所以 Ppl ≈ −10 cmH₂O。被動胸壁曲線無法單獨反映肌肉出力時的肋膜壓。"},
+{"src":"exam","tag":"B03 #20","slides":[64,68],"stem":"肺炎患者吸入 50% 氧氣，PaCO₂ = 33、PaO₂ = 55 mmHg。氣壓 760 mmHg、體溫 37°C、R = 0.8。用簡化肺泡氣體方程式估算，A–a 氧分壓差約為多少？","opts":[["A","188 mmHg"],["B","315 mmHg"],["C","260 mmHg"],["D","225 mmHg"],["E","15 mmHg"]],"ans":"C","exp":"以簡化肺泡氣體方程式計算，PAO₂ ≈ 0.50 × (760 − 47) − 33/0.8 = 315.25 mmHg。A–a 氧分壓差 = 315.25 − 55 ≈ 260 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>"},
+{"src":"exam","tag":"B03 #1","slides":[155,162,178],"stem":"肺氣腫如何影響 FRC、呼吸作功及氣體擴散能力？","opts":[],"ans":"FRC ↑、呼吸作功 ↑、DLCO ↓","exp":"肺泡壁破壞使肺順應性增加、回縮力降低，故 FRC 升高。小氣道失去牽拉支撐，呼氣較易塌陷並造成氣體滯留，呼吸作功增加。肺泡與微血管交換面積縮小使 DLCO 降低。"},
+{"src":"exam","tag":"B00–B02 #36","slides":[95,101],"stem":"僅考慮重力效應、忽略局部結構差異，在太空站的理想微重力模型中，何者正確？","opts":[["A","肺通氣量：肺尖&gt;肺底"],["B","血液灌流量：肺尖&lt;肺底"],["C","肺通氣量與血液灌流量之比值(V̇A/Q̇)：肺尖&lt;肺底"],["D","血液灌流量：肺尖=肺底"],["E","肺順應性：肺尖&gt;肺底"]],"ans":"D","exp":"微重力下，重力造成的上下梯度減弱。理想模型假設上下相等，實際肺內仍有結構造成的不均勻。"},
+{"src":"exam","tag":"B00–B02 #37","slides":[64,68],"stem":"肺炎患者吸入 50% 氧氣，PaCO₂ = 33、PaO₂ = 55 mmHg。氣壓 760 mmHg、體溫 37°C、R = 0.8。用簡化肺泡氣體方程式估算，A–a 氧分壓差約為多少？","opts":[["A","188 mmHg"],["B","315 mmHg"],["C","260 mmHg"],["D","225 mmHg"],["E","15 mmHg"]],"ans":"C","exp":"以簡化肺泡氣體方程式計算，PAO₂ ≈ 0.50 × (760 − 47) − 33/0.8 = 315.25 mmHg。A–a 氧分壓差 = 315.25 − 55 ≈ 260 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>"},
+{"src":"exam","tag":"B00–B02 #38","slides":[162],"stem":"肺纖維化且胸壁力學不變時，FRC 如何改變？在相同肺容積下，比較所需的跨肺壓（Palv − Ppl）。","opts":[["A","增加，肋膜間壓(Ppl)的壓力變小"],["B","增加，肋膜間壓(Ppl)的壓力變大"],["C","減少，肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變大"],["D","減少，肺泡壓(Pal)與肋膜間壓(Ppl)的壓力差變小"],["E","不變，跨肺壓(PL)與跨胸壁壓(PW)的力矩相等"]],"ans":"C","exp":"纖維化使肺順應性下降，維持相同肺容積需要更大的跨肺壓。胸壁特性不變時，肺與胸壁在較小容積達到平衡。<img src=\"qimg/a_image23.jpg\" alt=\"纖維化的肺壓容曲線與 FRC\"> <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B00–B02 #39","slides":[98,99],"stem":"全肺肺泡通氣量降低，灌流量及 CO₂ 生成量固定且無其他代償。達新穩態後，肺微血管末端及全身動脈血的 PCO₂ 分別如何改變？","opts":[["A","增加，增加"],["B","減少，增加"],["C","不變，不變"],["D","增加，減少"],["E","減少，減少"]],"ans":"A","exp":"在穩態下，PaCO₂ 與 CO₂ 生成量成正比、與肺泡通氣量成反比。單一肺區 V̇A/Q̇ 改變則不足以預測全身 PaCO₂。"},
+{"src":"exam","tag":"B00–B02 #40（重建）","slides":[52],"stem":"高山氣壓 600 mmHg，氣溫 10°C，體溫 37°C。肺尖肺泡 PO₂ 為 70、PCO₂ 為 30 mmHg。忽略其他微量氣體，肺尖肺泡 PN₂ 約為多少？<img src=\"qimg/q_image6.jpg\" alt=\"不同溫度的飽和水蒸氣壓\">","opts":[["A","500 mmHg"],["B","483 mmHg"],["C","453 mmHg"],["D","490.8 mmHg"],["E","423 mmHg"]],"ans":"C","exp":"肺泡氣以體溫下的飽和水蒸氣壓計算。PN₂ ≈ 600 − 47 − 70 − 30 = 453 mmHg。外氣 10°C 的 9.2 mmHg 不適用。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>","ch":9},
+{"src":"exam","tag":"B00–B02 #41（重建）","slides":[48,53],"stem":"受試者體重 70 kg，每公斤解剖死腔 2.2 mL，潮氣容積 500 mL。PaCO₂ = 50、混合呼出氣 PĒCO₂ = 34 mmHg。忽略分流等干擾，估算肺泡死腔。","opts":[["A","0ml"],["B","6ml"],["C","4ml"],["D","7ml"],["E","1ml"]],"ans":"B","exp":"以 Enghoff 修正式估計生理死腔 = 500 × (50 − 34)/50 = 160 mL。解剖死腔 = 70 × 2.2 = 154 mL，相減得 6 mL。應使用混合呼出氣，不能用呼氣末氣體代替。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7344219/\" target=\"_blank\" rel=\"noopener noreferrer\">死腔估算</a>"},
+{"src":"exam","tag":"B00–B02 #42","slides":[163],"stem":"圖中 60% TLC 處，聲門關閉且呼吸肌放鬆，何者正確？以大氣壓為零。<img src=\"qimg/q_image7.jpg\" alt=\"肺、胸壁與呼吸系統的靜態壓容曲線\">","opts":[["A","跨肺壓(Transpulmonary pressure)=-10cmH₂O"],["B","肋膜間壓(Pleural pressure)=-10cmH₂O"],["C","跨肺壓(Transpulmonary pressure)=0cmH₂O"],["D","肋膜間壓(Pleural pressure)=10cmH₂O"],["E","肺泡壓(Alveolar pressure)=10cmH₂O"]],"ans":"E","exp":"依題圖，60% TLC 時胸壁被動回縮壓約 0，肺回縮壓約 +10 cmH₂O。肌肉放鬆時 Ppl ≈ 0，故 Palv = PL + Ppl ≈ +10 cmH₂O。"},
+{"src":"exam","tag":"B00–B02 #43","slides":[169,170],"stem":"如圖，肺回縮壓 +20、胸壁向內回縮壓 +4、吸氣肌向外作用大小 27 cmH₂O。以大氣壓為零，何者正確？<img src=\"qimg/q_image8.jpg\" alt=\"肺容積 90% TLC 時的壓力及方向\">","opts":[["A","跨肺壓(Transpulmonary pressure)=23cmH₂O"],["B","肋膜間壓(Pleural pressure)=31cmH₂O"],["C","跨胸壁壓(Trans-thoracic pressure)=-4cmH₂O"],["D","大氣壓力(Atmospheric pressure)=4cmH₂O"],["E","肺泡壓(Alveolar pressure)=-3cmH₂O"]],"ans":"E","exp":"以向內為正，肋膜壓 Ppl = 4 − 27 = −23 cmH₂O。肺泡壓 Palv = Ppl + PL = −23 + 20 = −3 cmH₂O。"},
+{"src":"exam","tag":"B00–B02 #44","slides":[83],"stem":"關於分流(shunt)，下列敘述何者正確？","opts":[["A","分流(shunt)是指無法做氣體交換的氣體體積"],["B","血液流經有灌流但無通氣的肺泡周圍微血管，可形成肺內分流"],["C","解剖型分流(anatomical shunt)等於肺內分流(intrapulmonary shunt)加上生理性分流 (physiological shunt)"],["D","解剖型分流(anatomical shunt)的成因為沒有灌流量(perfusion)或灌流量降低所致"],["E","肺內分流(intrapulmonary shunt)包括支氣管循環(bronchial circulation)及冠狀循環(coronary circulation)"]],"ans":"B","exp":"真分流使部分靜脈血未經有效氧合就進入動脈端。有灌流卻沒有通氣時 V̇A/Q̇ = 0，反過來有通氣卻沒有灌流則形成肺泡死腔。"},
+{"src":"exam","tag":"B00–B02 #45","slides":[191],"stem":"氧飽和度（oxygen saturation）主要在觀察那一項生理指標？","opts":[["A","氧氣直接溶解於血漿的程度"],["B","血紅素可用的氧結合位點中，已結合氧的比例"],["C","氧氣直接溶解於血漿與血紅素結合的總量"],["D","氣體交換程度"],["E","細胞呼吸代謝的程度"]],"ans":"B","exp":"在沒有異常血紅素的情況下，飽和度反映 Hb 氧結合位點被氧占據的比例。血氧含量還取決於 Hb 濃度及溶解氧。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK493219/\" target=\"_blank\" rel=\"noopener noreferrer\">氧分壓與含氧量</a>"},
+{"src":"exam","tag":"B00–B02 #46","slides":[219],"stem":"依圖在 B 處橫切並切斷雙側迷走神經，會出現哪種呼吸型態？<img src=\"qimg/q_image5.jpg\" alt=\"腦幹切斷位置與 A 至 E 呼吸波形\">","opts":[["A","規律快速呼吸"],["B","較深慢的規律呼吸"],["C","吸氣延長，呈平台狀"],["D","不規則呼吸"],["E","呼吸停止"]],"ans":"C","exp":"經典動物實驗中，橋腦中段橫切並切斷雙側迷走神經，吸氣終止訊號減弱，出現吸氣明顯延長的長吸式呼吸（apneusis）。"},
+{"src":"exam","tag":"B00–B02 #47（修訂）","slides":[226,227,228],"stem":"正常成人 PaO₂ 正常，PaCO₂ 由 40 急升至 50 mmHg。哪些化學受器會參與通氣反應？","opts":[["A","僅中樞化學受器"],["B","僅周邊化學受器"],["C","兩者皆不參與"],["D","兩者都參與，周邊反應較快"],["E","兩者都參與，必定各占一半"]],"ans":"D","exp":"周邊化學受器反應較快，中樞化學受器也會因 CO₂ 擴散造成的局部酸化受刺激。相對貢獻會隨時間與條件改變。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC8894312/\" target=\"_blank\" rel=\"noopener noreferrer\">呼吸調控</a>"},
+{"src":"exam","tag":"B00–B02 #48","slides":[37],"stem":"單用流速計（pneumotachograph），將流量對時間積分，可得到哪一項？","opts":[["A","功能肺餘量(functional residual capacity)"],["B","肺餘容積(residual volume)"],["C","全肺容量(total lung capacity)"],["D","關閉量(closing capacity)"],["E","吐氣儲備容積(expiratory reserve volume)"]],"ans":"E","exp":"將流量對時間積分，可得呼出或吸入的氣體容積，例如 ERV、VC。RV 無法呼出，含 RV 的 FRC、TLC 和 closing capacity 都無法用一般肺量計單獨測得。"},
+{"src":"exam","tag":"B00–B02 #49（修訂）","slides":[118],"stem":"依圖，聲門開啟，兩個零流量點肋膜壓由 −3 變為 −6 cmH₂O，肺容積增加 0.70 L。肺的動態順應性約為多少？<img src=\"qimg/q_image9.jpg\" alt=\"氣流、肋膜壓及容積隨時間變化\">","opts":[["A","266 ml/cmH₂O"],["B","233 ml/cmH₂O"],["C","4.28 cmH₂O/L"],["D","3.75 cmH₂O/L"],["E","以上皆非"]],"ans":"B","exp":"兩個零流量點之間，跨肺壓增加 3 cmH₂O，容積增加 700 mL。肺動態順應性 = ΔV/ΔPL = 700/3 ≈ 233 mL/cmH₂O。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B00–B02 #50","slides":[52],"stem":"大氣壓力755 mmHg，測一個直立的人，其上半部的肺之PAO₂為110 mmHg，PACO₂為32 mmHg，求其PN₂為多少？ (假設飽和水蒸氣壓為47mmHg)","opts":[["A","613 mmHg"],["B","566 mmHg"],["C","598 mmHg"],["D","資料不足"],["E","以上皆非"]],"ans":"B","exp":"PN₂ ≈ 755 − 47 − 110 − 32 = 566 mmHg。"},
+{"src":"exam","tag":"B00–B02 #51（修訂）","slides":[64,68],"stem":"海平面氣壓 760 mmHg、體溫 37°C。患者吸入 40% 氧氣，測得體循環動脈 PaO₂ 60、PaCO₂ 30 mmHg，R = 0.8。用簡化式估算 A–a 氧分壓差（mmHg）。","opts":[["A","207"],["B","188"],["C","113"],["D","54"],["E","27"]],"ans":"B","exp":"簡化式 PAO₂ ≈ 0.4 × (760 − 47) − 30/0.8 = 247.7 mmHg。A–a 差 ≈ 247.7 − 60 = 187.7 mmHg。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK482268/\" target=\"_blank\" rel=\"noopener noreferrer\">肺泡氣體方程式</a>"},
+{"src":"exam","tag":"B00–B02 #52（重建）","slides":[217,218],"stem":"呼吸中樞與功能的配對，何者正確？","opts":[["A","延腦 pre-Bötzinger complex 參與吸氣節律產生"],["B","頸動脈體產生基本呼吸節律"],["C","橋腦是唯一能產生吸氣的部位"],["D","背側呼吸群專門支配用力呼氣"]],"ans":"A","exp":"延腦的 pre-Bötzinger complex 是產生吸氣節律的重要神經網路。橋腦參與呼吸相位轉換的調控。<img src=\"qimg/a_image51.jpg\" alt=\"橋腦與延腦的呼吸調控網路\"> <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC8894312/\" target=\"_blank\" rel=\"noopener noreferrer\">呼吸調控</a>"},
+{"src":"exam","tag":"B00–B02 #53","slides":[118],"stem":"潮氣容積 400 mL，聲門開啟，吸氣前後的零流量點肋膜壓分別為 −5 與 −9 cmH₂O。肺動態順應性為何？","opts":[["A","100L/cmH₂O"],["B","0.1L/cmH₂O"],["C","1.4L/cmH₂O/min"],["D","0.4cmH₂O/L/min"],["E","0.1cmH₂O/L/min"]],"ans":"B","exp":"聲門開且氣流為零時，PL = −Ppl。順應性 = 0.4/(9 − 5) = 0.1 L/cmH₂O。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>"},
+{"src":"exam","tag":"B00–B02 #54（重建）","slides":[54],"stem":"以下何者為每分鐘有效肺泡通氣量的定義？","opts":[["A","（肺活量 − 死腔量）× 呼吸頻率"],["B","每分鐘由肺泡擴散進血液的氧氣量"],["C","每分鐘到達有效氣體交換區的新鮮氣量"],["D","潮氣容積 × 呼吸頻率"],["E","每次吸氣進入肺部的氣量"]],"ans":"C","exp":"每分鐘有效肺泡通氣量 V̇A = (VT − VD) × f。VT × f 是每分鐘總通氣量，氣體實際溶入血中的量屬於氣體交換。"},
+{"src":"exam","tag":"B00–B02 #55（重建）","slides":[72,75],"stem":"總通氣量、每次死腔、代謝和吸入氣固定時，從淺快改為深慢呼吸，肺泡 PO₂ 為何可能升高？","opts":[["A","每分鐘死腔通氣增加"],["B","每分鐘總通氣量增加"],["C","吸入氧濃度增加"],["D","每分鐘肺泡通氣量增加"]],"ans":"D","exp":"深慢呼吸減少每分鐘死腔通氣，因此有效肺泡通氣增加。若代謝固定，肺泡 PCO₂ 下降、PO₂ 上升。","ch":2},
+{"src":"exam","tag":"B00–B02 #56","slides":[37],"stem":"單用流速計（pneumotachograph），將流量對時間積分，可得到哪一項？","opts":[["A","功能肺餘量(Functional Residual Capacity)"],["B","肺餘容積(Residual Volume)"],["C","肺活量(Vital Capacity)"],["D","肺總量(Total Lung Capacity)"],["E","以上皆非"]],"ans":"C","exp":"將流量對時間積分，可得呼出或吸入的氣體容積，例如 ERV、VC。RV 無法呼出，含 RV 的 FRC、TLC 和 closing capacity 都無法用一般肺量計單獨測得。"},
+{"src":"exam","tag":"B00–B02 #57（重建）","slides":[169,170],"stem":"以向內為正，體表壓為零。肺回縮壓 +5，胸壁被動回縮壓 −5，肌肉壓 +10。何者正確？壓力單位均為 cmH₂O。","opts":[["A","PL = 0 cmH₂O"],["B","肺泡壓(Alveolar Pressure) = -10 cmH₂O"],["C","Ppl = -10 cmH₂O"],["D","PL = -5 cmH₂O"],["E","Ppl = 5 cmH₂O"]],"ans":"E","exp":"Ppl = −5 + (10) = 5 cmH₂O。Palv = Ppl + PL = 10 cmH₂O。"},
+{"src":"exam","tag":"B00–B02 #58","slides":[56,86],"stem":"健康人由站立改為平躺仰臥，重力造成的肺灌流差異如何改變？","opts":[["A","肺尖灌流必定大於肺底"],["B","頭尾方向梯度減弱，背側成為依賴區"],["C","所有區域灌流完全相同"],["D","腹側成為依賴區"]],"ans":"B","exp":"仰臥時重力方向主要沿腹側至背側，原有頭尾方向的灌流梯度減弱，肺內仍可有區域差異。","ch":3},
+{"src":"exam","tag":"B00–B02 #59（重建）","slides":[87,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。<br>下列哪些敘述錯誤？","opts":[["A","通氣量：肺底 &gt; 肺尖"],["B","血中 O₂ 含量：肺尖 &lt; 肺底"],["C","灌流量：肺底 &gt; 肺尖"],["D","V̇A/Q̇：肺尖 &gt; 肺底"],["E","pH：肺底 &gt; 肺尖"]],"ans":"BE","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。<img src=\"qimg/a_image8.jpg\" alt=\"直立肺各區通氣與灌流示例\">","ch":3},
+{"src":"exam","tag":"B00–B02 #60","slides":[83],"stem":"關於分流(shunt)，下列敘述何者正確？","opts":[["A","分流(shunt)是指無法做氣體交換的氣體體積"],["B","血液流經有灌流但無通氣的肺泡周圍微血管，可形成肺內分流"],["C","解剖型分流(anatomical shunt)等於肺內分流(intrapulmonary shunt)加上生理性分流(physiological shunt)"],["D","解剖型分流(anatomical shunt)的成因為沒有灌流量(perfusion)或灌流量降低所致"],["E","肺內分流(intrapulmonary shunt)包括支氣管循環(bronchial circulation)及冠狀循環(coronary circulation)"]],"ans":"B","exp":"真分流使部分靜脈血未經有效氧合就進入動脈端。有灌流卻沒有通氣時 V̇A/Q̇ = 0，反過來有通氣卻沒有灌流則形成肺泡死腔。"},
+{"src":"exam","tag":"B00–B02 #61","slides":[167],"stem":"健康成人平靜自主呼吸時，哪一項相對於大氣壓通常在吸氣與呼氣均為負值？","opts":[["A","肋膜間壓(intrapleural pressure)"],["B","肺泡壓"],["C","呼吸道壓力"],["D","跨肺壓"]],"ans":"A","exp":"以大氣壓為零，平靜自主呼吸的肋膜壓通常全程為負。肺泡壓則在吸氣時略負、呼氣時略正。"},
+{"src":"exam","tag":"B00–B02 #62（重建）","slides":[213],"stem":"Hering–Breuer 肺膨脹反射的傳入受器是哪一種？","opts":[["A","頸動脈體"],["B","J 受器"],["C","中樞化學受器"],["D","慢適應肺牽張受器"]],"ans":"D","exp":"氣道慢適應牽張受器藉迷走神經傳入，肺膨脹時能抑制吸氣。"},
+{"src":"exam","tag":"B00–B02 #63（修訂）","slides":[241,242],"stem":"動脈血 pH 7.50、PaCO₂ 50 mmHg，最符合何種原發異常及代償？","opts":[["A","代謝性鹼中毒，伴代償性低通氣"],["B","代謝性酸中毒，伴代償性過度換氣"],["C","單純呼吸性酸中毒"],["D","呼吸性鹼中毒合併代謝性鹼中毒"]],"ans":"A","exp":"HCO₃⁻ ≈ 0.03 × 50 × 10^(7.50 − 6.1) ≈ 38 mmol/L。代謝性鹼中毒時，每增加 1 mmol/L HCO₃⁻，PaCO₂ 預期上升約 0.6–0.75 mmHg。預期約 48–51 mmHg，50 符合代償範圍。 <a href=\"https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders\" target=\"_blank\" rel=\"noopener noreferrer\">酸鹼代償</a>"},
+{"src":"exam","tag":"B00–B02 #64","slides":[196,197],"stem":"氧氣飽和曲線左移的原因可能為何？","opts":[["A","2,3-BPG增加"],["B","二氧化碳濃度增加"],["C","血液pH值降低"],["D","體溫上昇"],["E","一氧化碳中毒"]],"ans":"E","exp":"CO 會占據 Hb 的氧結合位點，降低攜氧量，並提高其餘位點對氧的親和力，使氧解離曲線左移、組織卸氧變難。"},
+{"src":"exam","tag":"B00–B02 #65","slides":[57,58],"stem":"健康人直立，自 RV 剛開始吸氣、依賴區小氣道尚未重新開啟時，氣體優先進入哪一區？","opts":[["A","肺底處"],["B","肺尖處"],["C","肺中央處"],["D","平均分布於肺中"],["E","以上皆非"]],"ans":"B","exp":"接近 RV 時，肺底部分小氣道已關閉，最初吸入的氣體優先進入仍通暢的上肺。待肺底小氣道重開後，分布會改變。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9073299/\" target=\"_blank\" rel=\"noopener noreferrer\">小氣道關閉</a>"},
+{"src":"exam","tag":"B00–B02 #66","slides":[164],"stem":"依圖，呼吸肌出力維持 60% TLC，聲門開且無氣流。此時 PL 約 +10 cmH₂O，以大氣壓為零，何者正確？<img src=\"qimg/q_image7.jpg\" alt=\"60% TLC 的肺回縮壓\">","opts":[["A","PL = 0 cmH₂O"],["B","Ppl ≈ −10 cmH₂O"],["C","Ppl ≈ +10 cmH₂O"],["D","Palv ≈ +10 cmH₂O"]],"ans":"B","exp":"聲門開啟且無氣流，Palv = 0。PL 約為 +10 cmH₂O，所以 Ppl ≈ −10 cmH₂O。被動胸壁曲線無法單獨反映肌肉出力時的肋膜壓。"},
+{"src":"exam","tag":"B00–B02 #67（重建）","slides":[95,101],"stem":"健康人直立平靜呼吸時，比較等量肺組織。氣體分壓指肺泡氣，血液指各區肺微血管末端血。<br>哪些數值在肺底較大？<br>(1) V/Q<br>(2) 通氣量 (Ventilation)<br>(3) 灌流量(Perfusion)<br>(4) 順應性(Compliance)<br>(5) PO₂<br>(6)  PCO₂<br>(7) pH<br>(8) 血中O₂濃度<br>(9) 血中CO₂濃度","opts":[["A","4、6、8、9"],["B","1、2、5、8"],["C","1、5、7、8"],["D","2、3、7、8"],["E","2、3、4、6、9"]],"ans":"E","exp":"直立平靜呼吸時，肺底的肋膜壓較不負，肺泡起始容積較小、順應性較高。通氣及灌流都較多，但灌流增幅更大，故肺底 V̇A/Q̇ 較低，肺泡 PO₂ 較低、PCO₂ 較高。流出血液的氧含量與 pH 較低，CO₂ 含量較高。<img src=\"qimg/a_image8.jpg\" alt=\"直立肺各區通氣與灌流示例\">","ch":3}
+];
+const P=[
+[2,"下列何者可以用 spirometer 直接量到？",["FRC","RV","TLC","IC","Closing capacity"],"D","Spirometer 和 pneumotachograph 只量得到進出口鼻的氣，凡是含 <b>RV</b> 的（RV、FRC、TLC、closing capacity）都量不到。IC = IRV + VT 可以。","p.37–38"],
+[2,"氦氣稀釋法：spirometer 內 2 L 氣體含 He 10%，受試者從 FRC 開始呼吸，平衡後 He 為 5%。FRC 為？",["1 L","2 L","3 L","4 L"],"B","質量守恆：0.10 × 2 = 0.05 × (2 + FRC) → <b>FRC = 2 L</b>。陷阱：要在 FRC（正常吐氣結束）時接上。","p.44"],
+[2,"量「解剖死腔」用哪個方法？",["Bohr's method","Fowler's method（single-breath N₂ washout）","Helium dilution","Body plethysmograph"],"B","<b>Fowler 量解剖死腔</b>；Bohr 用 CO₂ 量的是<b>生理死腔</b>（解剖＋肺泡死腔）。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC7344219/\" target=\"_blank\" rel=\"noopener noreferrer\">死腔估算</a>","p.48–51"],
+[2,"經一條長管子呼吸（等於增加死腔），VT 與頻率不變。下列何者正確？",["PaCO₂ 上升","P<sub>A</sub>O₂ 上升","肺泡通氣量增加","PaCO₂ 不變，因為 V̇E 不變"],"A","VD↑ → V̇A = (VT − VD) × f 下降 → <b>PaCO₂ 上升</b>、P<sub>A</sub>O₂ 下降。V̇E 不變但 V̇A 變少。","p.53–54"],
+[2,"同樣 V̇E = 6000 mL/min，哪一種呼吸方式的肺泡通氣量最大？（解剖死腔 150 mL）",["VT 150 × 40 次","VT 300 × 20 次","VT 500 × 12 次","VT 1000 × 6 次"],"D","V̇A = (VT − 150) × f：A 0、B 3000、C 4200、<b>D 5100</b>。深緩呼吸效率最好。","p.54"],
+[2,"Single-breath N₂ washout 曲線最後 N₂ 突然上升（phase IV）的原因？",["上肺小氣道先關閉","下肺小氣道先關閉，上肺富含 N₂ 的氣體占比上升","死腔氣體吐完","肺泡 CO₂ 增加"],"B","由 RV 吸純氧到 TLC，整體而言下肺的 N₂ 被稀釋較多。緩慢呼氣至低肺容積時，下肺小氣道先關閉，使呼出氣 N₂ 濃度升高。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9073299/\" target=\"_blank\" rel=\"noopener noreferrer\">小氣道關閉</a>","p.58"],
+[2,"由站立改為仰臥時，為何平靜呼氣末較容易發生小氣道關閉？",["肺活量必定上升","呼吸頻率必定減半","FRC 下降，更接近 closing capacity","胸腔內所有氣道阻力降為零"],"C","仰臥時橫膈上移，FRC 降低。當 FRC 低於 closing capacity，部分氣道在平靜呼氣末即可關閉。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9073299/\" target=\"_blank\" rel=\"noopener noreferrer\">小氣道關閉</a>","p.58"],
+[2,"在大氣壓 600 mmHg 的高山，吸入空氣進到氣管後的 PO₂ 約為？",["126 mmHg","116 mmHg","106 mmHg","150 mmHg"],"B","0.21 × (600 − <b>47</b>) ≈ 116。水蒸氣壓看體溫，高山照扣 47。","p.62"],
+[9,"激烈運動時，口鼻測得的呼吸交換率（RER）可大於 1，原因之一為何？",["脂肪代謝增加","蛋白質代謝增加","運動產生的 H⁺ 經 HCO₃⁻ 緩衝，釋放額外 CO₂","肺泡通氣量下降"],"C","RER = 呼出 CO₂ 量／攝取 O₂ 量。酸負荷緩衝及過度通氣可使 RER 超過 1，不能直接當作細胞代謝的呼吸商 RQ。","p.65、251"],
+[2,"A-a gradient 正常，但 PaO₂ 偏低、PaCO₂ 偏高，最可能是？",["Shunt","V̇/Q mismatch","Hypoventilation","擴散障礙"],"C","PaCO₂ 升高且 A–a 差正常，符合單純肺泡低通氣。高山吸入氧分壓低也可有正常 A–a 差，但通常會促進通氣。","p.68"],
+[2,"吐出氣（mixed expired gas）與肺泡氣相比，何者正確？",["吐出氣 PO₂ 較高、PCO₂ 較低","吐出氣 PO₂ 較低、PCO₂ 較高","兩者相同","吐出氣 PO₂ 較高、PCO₂ 也較高"],"A","吐出氣混了死腔裡的吸入氣（PO₂ 150、PCO₂ 0），所以 PO₂ 介於 100–150、PCO₂ 介於 0–40。","p.61"],
+[3,"Zone 1（無血流）的壓力關係與出現時機？",["Ppa > P<sub>A</sub> > Ppv；正常人肺尖","P<sub>A</sub> > Ppa > Ppv；大出血或正壓呼吸器","Ppa > Ppv > P<sub>A</sub>；肺底","Ppv > Ppa > P<sub>A</sub>；運動時"],"B","Zone 1 時肺泡壓超過局部肺動脈壓。大出血降低血管壓或正壓通氣提高肺泡壓都可促成此狀態。","p.87"],
+[3,"直立平靜呼吸時，哪些數值在肺尖較高？pH 指肺微血管末端血。",["V̇/Q","Q̇","P<sub>A</sub>O₂","P<sub>A</sub>N₂","pH"],"ACE","肺尖 V̇/Q 高 → PO₂ 高、PCO₂ 低、pH 高；肺底 V̇、Q̇、PCO₂、PN₂、compliance 較大。","p.95、101"],
+[3,"僅考慮重力梯度的理想模型中，微重力下肺尖與肺底的 V̇A/Q̇ 有何差異？",["肺尖仍較高","肺底較高","上下大致相同","無法判斷"],"C","微重力下，重力造成的上下梯度減弱。理想模型假設上下相等，實際肺內仍有結構造成的不均勻。","p.95"],
+[3,"肺動脈栓塞阻斷某一區的血流，該區肺泡的 PCO₂ 會？",["趨近混合靜脈血 46","趨近 0（吸入氣）","維持 40","上升到 60"],"B","沒有血流 → V̇/Q → ∞（dead space）→ 肺泡氣接近吸入氣：<b>PCO₂ → 0</b>、PO₂ → 150。","p.98"],
+[3,"Cc′O₂ 20、CaO₂ 18.5、CvO₂ 15 mL/dL，shunt 比例為？",["15%","20%","30%","50%"],"C","(20 − 18.5)/(20 − 15) = 1.5/5 = <b>30%</b>。","p.84"],
+[3,"病人吸 100% O₂ 後 PaO₂ 幾乎不上升，最可能的原因？",["Hypoventilation","擴散障礙","輕度 V̇/Q mismatch","大量 true shunt"],"D","真分流的血液繞過有效通氣的肺泡，吸入高濃度氧氣也無法直接氧合這部分血液，因此改善有限。","p.102"],
+[3,"關於 HPV（hypoxic pulmonary vasoconstriction），何者正確？",["P<sub>A</sub>O₂ < 70 mmHg 時肺小動脈擴張","可把血流導向通氣好的區域","和體循環對缺氧的反應相同","高山上會降低肺動脈壓"],"B","肺泡缺氧 → 肺小動脈<b>收縮</b>，把血導到通氣好的地方；高山全肺缺氧 → 肺高壓。","p.88"],
+[4,"在 FRC 時，下列何者正確？",["P<sub>L</sub> = 0","P<sub>W</sub> = 0","P<sub>rs</sub> = 0","P<sub>pl</sub> = 0"],"C","FRC 時肺往內（P<sub>L</sub> ≈ +5）與胸壁往外（P<sub>W</sub> ≈ −5）抵消 → <b>P<sub>rs</sub> = 0</b>。","p.161"],
+[4,"肺氣腫病人 FRC 上升的原因？",["胸壁 compliance 下降","肺 compliance 上升，回彈力下降","表面張力增加","肋膜腔壓變正"],"B","肺被破壞變鬆 → 同體積的回彈力小 → 要在更大的體積才和胸壁平衡。","p.162"],
+[4,"嚴重脊柱後側彎造成胸廓擴張受限時，FRC 最可能如何變化？",["上升，因為肺 compliance 上升","下降，因為胸壁 compliance 下降","不變","上升，因為胸壁回彈力下降"],"B","嚴重胸廓變形可限制擴張，使胸壁順應性及可達到的肺容積降低。","p.162"],
+[4,"假設胸壁的被動平衡容積為 60% TLC，該處肺回縮壓為正。此時聲門關閉、呼吸肌放鬆，何者正確？",["P<sub>pl</sub> = 0，P<sub>al</sub> > 0","P<sub>pl</sub> < 0，P<sub>al</sub> = 0","P<sub>pl</sub> > 0，P<sub>al</sub> = 0","P<sub>pl</sub> = P<sub>al</sub> = 0"],"A","60% TLC 胸壁沒有回彈力 → P<sub>pl</sub> = P<sub>W</sub> = 0；P<sub>al</sub> = P<sub>L</sub> + P<sub>pl</sub> = P<sub>L</sub> > 0。","p.161、163"],
+[4,"聲門打開、靠呼吸肌維持在某肺容積（此時 P<sub>L</sub> = 8 cmH₂O），下列何者正確？",["P<sub>al</sub> = 8","P<sub>pl</sub> = −8","P<sub>pl</sub> = P<sub>W</sub>","P<sub>al</sub> = −8"],"B","聲門開、無氣流 → P<sub>al</sub> = 0 → <b>P<sub>pl</sub> = −P<sub>L</sub> = −8</b>。有肌肉出力，不能拿胸壁曲線當 P<sub>pl</sub>。","p.164"],
+[4,"平靜呼吸時，吸氣與吐氣期都維持負壓的是？",["P<sub>al</sub>","P<sub>pl</sub>","P<sub>ao</sub>","P<sub>L</sub>"],"B","P<sub>pl</sub> 從約 −5 降到 −8 再回 −5，全程為負；P<sub>al</sub> 吸氣負、吐氣正。","p.167"],
+[4,"呼吸週期剛開始吸氣（吸氣肌剛收縮、體積還沒變）時，P<sub>mus</sub> = −27、FRC 時 P<sub>W</sub> = −5、P<sub>L</sub> = 5，P<sub>al</sub> 為？",["0","−5","−27","−32"],"C","P<sub>pl</sub> = P<sub>W</sub> + P<sub>mus</sub> = −32；P<sub>al</sub> = P<sub>L</sub> + P<sub>pl</sub> = 5 − 32 = <b>−27</b>。","p.170"],
+[4,"用力吐氣時流速到頂、不再隨用力增加，主要原因？",["肺泡壓下降","Dynamic airway compression：EPP 下游氣道被壓扁","呼氣肌疲乏","氣道平滑肌收縮"],"B","P<sub>pl</sub> 變正，氣道內壓沿途下降到等於 P<sub>pl</sub> 的點（EPP）之後，氣道被壓扁。","p.131"],
+[4,"噘嘴吐氣（pursed lip breathing）對肺氣腫病人有幫助，是因為？",["降低 P<sub>pl</sub>","把 EPP 移向有軟骨的大氣道","增加肺 compliance","增加死腔"],"B","噘嘴增加呼氣阻力及氣道內壓，使等壓點偏向有軟骨支撐的較大氣道，減少小氣道動態壓迫。","p.132"],
+[4,"哪些因素有助於降低氣道阻力？假設大氣道存在亂流。",["腎上腺素刺激 β₂ 受器","肺容積增加","副交感神經（ACh）","Histamine","吸入低密度氣體（He-O₂）"],"ABE","β₂ 擴張、肺容積大時氣道被牽開、低密度氣體減少亂流；ACh、histamine 收縮。","p.123"],
+[4,"Surfactant 減少時，何者「錯誤」？",["肺 compliance 上升","小肺泡容易塌陷","容易肺水腫","FRC 下降","呼吸功增加"],"A","表面張力上升 → <b>compliance 下降</b>、回彈力上升（FRC↓）、肺泡塌陷、水腫、呼吸功↑。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>","p.148–151"],
+[4,"依 Laplace 定律（ΔP = 2T/r），球形肺泡的表面張力不變、半徑減半，維持平衡所需的跨界面壓差為原來的多少？",["減半","不變","兩倍","四倍"],"C","壓差與半徑成反比。表面張力固定時，半徑減半，壓差變為兩倍。","p.149"],
+[4,"單純肺纖維化造成的限制型通氣障礙，何者最典型？",["FEV₁/FVC < 70%","TLC 上升","FEV₁/FVC 正常或上升，TLC 下降","RV 上升"],"C","限制型 FEV₁、FVC 一起降，比值正常或上升；判斷要看 <b>TLC</b>。","p.136"],
+[4,"VT 600 mL；吐氣末 P<sub>pl</sub> = −4、吸氣末 P<sub>pl</sub> = −10 cmH₂O，dynamic compliance？",["60 mL/cmH₂O","100 mL/cmH₂O","150 mL/cmH₂O","43 mL/cmH₂O"],"B","無氣流時 P<sub>L</sub> = −P<sub>pl</sub>：4 → 10，ΔP<sub>L</sub> = 6 → 600/6 = <b>100</b>。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK554517/\" target=\"_blank\" rel=\"noopener noreferrer\">肺順應性</a>","p.118"],
+[4,"離體肺灌生理食鹽水後，壓容曲線的遲滯現象（hysteresis）大幅減少，顯示哪一項有重要貢獻？",["組織彈性","表面張力","氣道阻力","肋膜"],"B","灌入生理食鹽水消除氣液界面，遲滯現象大幅減少。肺組織本身仍有黏彈性。","p.147"],
+[5,"為什麼用 CO 測 diffusing capacity？",["CO 與 Hb 親和力高，肺微血管 CO 分壓很低，便於估計分壓差","CO 不和 Hb 結合","CO 是 perfusion-limited","CO 擴散最快"],"A","CO 的肺泡與微血管分壓差可近似肺泡 CO 分壓。DLCO 同時受膜擴散能力、微血管血量及 Hb 結合速率影響。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK556149/\" target=\"_blank\" rel=\"noopener noreferrer\">肺擴散能力</a>","p.177"],
+[5,"未校正 Hb 濃度時，哪項可能使 DLCO 上升？",["肺氣腫","肺纖維化","貧血","Polycythemia"],"D","Hb 多 → θV<sub>C</sub> 上升。肺氣腫（面積↓）、纖維化（厚度↑）、貧血都下降。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK556149/\" target=\"_blank\" rel=\"noopener noreferrer\">肺擴散能力</a>","p.178"],
+[5,"正常人休息時 O₂ 的交換屬於？",["Diffusion-limited","Perfusion-limited","兩者皆非","只在運動時才有交換"],"B","正常靜息時氧通常在微血管前段即達平衡，增加血流可增加氧攝取。纖維化、低吸入氧分壓或極高血流等情況可能出現擴散限制。","p.182"],
+[6,"下列哪些會使氧解離曲線左移？（複選）",["PCO₂ 下降","體溫上升","CO 中毒","2,3-BPG 上升","胎兒血紅素（HbF）"],"ACE","左移＝親和力上升：PCO₂↓、pH↑、溫度↓、2,3-BPG↓、CO、HbF。","p.196"],
+[6,"Haldane effect 指的是？",["CO₂ 使 Hb 對 O₂ 親和力下降","Hb 脫氧後對 CO₂ 與 H⁺ 的親和力上升","溫度使曲線右移","CO 使曲線左移"],"B","A 是 Bohr effect；<b>Haldane：O₂ 影響 CO₂ 的結合</b>。","p.201"],
+[6,"在組織微血管，chloride shift 的方向？",["HCO₃⁻ 進入紅血球、Cl⁻ 出來","HCO₃⁻ 出到血漿、Cl⁻ 進入紅血球","Cl⁻ 與 HCO₃⁻ 都進入紅血球","只發生在肺"],"B","組織產生 CO₂ → 紅血球內變成 HCO₃⁻ → 經 band 3 換 Cl⁻ 進來；在肺相反。","p.200"],
+[6,"Hb 12 g/dL、SaO₂ 90%、PaO₂ 60 mmHg，動脈含氧量約為？（每克 Hb 攜氧量取 1.39 mL，溶解係數取 0.003）",["15.2 mL/dL","13.4 mL/dL","16.7 mL/dL","10.8 mL/dL"],"A","1.39 × 12 × 0.9 + 0.003 × 60 = 15.0 + 0.18 ≈ <b>15.2</b>。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK493219/\" target=\"_blank\" rel=\"noopener noreferrer\">氧分壓與含氧量</a>","p.191"],
+[6,"單純貧血、肺功能及氣體交換正常時，哪一項最直接下降？",["PaO₂ 下降","SaO₂ 下降","CaO₂ 下降","PaCO₂ 上升"],"C","PaO₂ 反映溶解氧分壓，SaO₂ 可維持正常。Hb 減少使每單位血液的攜氧量下降。 <a href=\"https://www.ncbi.nlm.nih.gov/books/NBK493219/\" target=\"_blank\" rel=\"noopener noreferrer\">氧分壓與含氧量</a>","p.191、203"],
+[7,"在延腦下方、膈神經運動神經元上方完全橫切，對自主呼吸運動有何影響？",["正常","深慢","不規則喘息","停止呼吸"],"D","延腦的節律訊號無法傳至膈肌與肋間肌的脊髓運動神經元，自主呼吸運動停止。","p.219"],
+[7,"貧血病人（PaO₂ 正常）的頸動脈體會被強烈刺激嗎？",["會，因為含氧量下降","不會，glomus cell 感受的是 PaO₂（分壓）","會，因為 PCO₂ 上升","只有中樞化學受器會"],"B","一般單純貧血時 PaO₂ 仍可正常，頸動脈體通常不會因血氧含量降低就產生強烈低氧反應。","p.228"],
+[7,"中樞化學受器為何對血中 H⁺ 的急性變化不敏感？",["它只感受 O₂","H⁺ 不易迅速通過血腦障壁，CO₂ 則容易通過","它在頸動脈","CSF 緩衝能力很強"],"B","CO₂ 進入 CSF 後產生 H⁺ 才刺激；CSF 蛋白少、緩衝差，所以對 PCO₂ 很敏感。 <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC8894312/\" target=\"_blank\" rel=\"noopener noreferrer\">呼吸調控</a>","p.227"],
+[7,"Hering-Breuer inflation reflex 的受器與傳入神經？",["Rapidly adapting receptor；舌咽神經","Slowly adapting stretch receptor；迷走神經","J receptor；膈神經","頸動脈體；迷走神經"],"B","肺膨脹 → 氣道平滑肌的 slowly adapting receptor → 迷走神經 → 抑制吸氣。","p.213"],
+[7,"肺水腫刺激哪一種受器而引起淺快呼吸？",["J receptor","Slowly adapting receptor","中樞化學受器","頸動脈體"],"A","J receptor 在肺泡壁靠近微血管。","p.214"],
+[8,"慢性穩定低通氣，pH 7.35、PaCO₂ 60 mmHg、HCO₃⁻ 32 mmol/L，判讀為何？",["代謝性酸中毒","慢性呼吸性酸中毒伴腎臟代償","呼吸性鹼中毒","代謝性鹼中毒"],"B","PaCO₂ 較 40 增加 20 mmHg，預期慢性代償使 HCO₃⁻ 由 24 增至約 30–32 mmol/L，符合實測值。 <a href=\"https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders\" target=\"_blank\" rel=\"noopener noreferrer\">酸鹼代償</a>","p.241"],
+[8,"pH 7.32、PaCO₂ 30 mmHg、HCO₃⁻ 15 mM，判讀？",["代謝性酸中毒合併呼吸代償","呼吸性鹼中毒","呼吸性酸中毒","代謝性鹼中毒"],"A","HCO₃⁻ 降低且血液偏酸。Winter 公式預期 PaCO₂ = 1.5 × 15 + 8 ± 2 = 30.5 ± 2 mmHg，實測 30 符合代償。 <a href=\"https://www.merckmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders\" target=\"_blank\" rel=\"noopener noreferrer\">酸鹼代償</a>","p.241"],
+[8,"細胞外液中可由肺與腎臟共同調節的主要開放式緩衝系統是什麼？",["Phosphate（pKa 最接近 7.4）","Hemoglobin","Bicarbonate","Protein"],"C","肺調整 CO₂ 排出，腎臟調節 HCO₃⁻ 的回收與再生，共同維持酸鹼平衡。","p.235"],
+[9,"高山適應數天後，哪種紅血球內的變化可使氧解離曲線右移，部分抵銷鹼中毒造成的左移？",["PCO₂ 上升","2,3-BPG 上升","體溫上升","EPO 上升"],"B","2,3-BPG（DPG）↑ → 右移；EPO 增加紅血球要數天到數週。","p.257"],
+[9,"剛到高山的立即反應，何者正確？",["通氣下降","呼吸性鹼中毒","2,3-BPG 立刻上升","肺血管擴張"],"B","周邊化學受器感受低 PO₂ → 過度換氣 → PCO₂↓ → 呼吸性鹼中毒；肺血管收縮（HPV）。","p.255"]
+];
+let seed=1;
+function random(){
+ seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+ return seed/4294967296;
+}
+const R=(a,b)=>a+Math.floor(random()*(b-a+1));
+const pickA=a=>a[Math.floor(random()*a.length)];
+const f1=x=>Math.round(x*10+1e-9)/10;
+function opts(correct,dist,unit){const pos=correct>0,set=[correct],ok=v=>(!pos||v>0)&&!set.some(s=>Math.abs(s-v)<0.6);
+ for(const d of dist){const v=f1(d);if(ok(v))set.push(v);if(set.length===4)break}
+ let t=0;while(set.length<4&&t<200){t++;const step=Math.max(1,Math.abs(correct)*0.2);const v=f1(correct+(random()<.5?-1:1)*step*(0.6+random()*1.4));if(ok(v))set.push(v)}
+ let k=1;while(set.length<4){const v=f1(correct+k*3);if(ok(v))set.push(v);k++}
+ const sh=set.map(v=>[random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ return {o:sh.map(v=>v+(unit?' '+unit:'')),a:'ABCD'[sh.indexOf(correct)]}}
+const G=[
+()=>{const Pa=pickA([760,600,520,450]),F=pickA([.21,.3,.4,.5]),C=R(28,46),r=.8;const c=f1(F*(Pa-47)-C/r);
+ const o=opts(c,[F*Pa-C/r,F*(Pa-47)-C,F*(Pa-47)-C*r],'mmHg');
+ return [2,`大氣壓 ${Pa} mmHg，F<sub>I</sub>O₂ = ${F}，PaCO₂ = ${C} mmHg，R = 0.8。體溫 37°C，以簡化公式估算 P<sub>A</sub>O₂。`,o.o,o.a,`${F} × (${Pa} − 47) − ${C}/0.8 ≈ <b>${c}</b>。常見錯誤：忘了扣 47、忘了除以 R。`,'p.64–66','Alveolar gas equation']},
+()=>{const Pa=pickA([760,600,560,500]),O=R(50,Math.round(.21*(Pa-47))),C=R(25,42);const c=Pa-47-O-C;const o=opts(c,[Pa-O-C,760-47-O-C,Pa-47-O]);
+ return [2,`大氣壓 ${Pa} mmHg 處，某區肺泡 PO₂ = ${O}、PCO₂ = ${C} mmHg，此處肺泡 PN₂ 約為多少 mmHg？（體溫 37°C，忽略其他氣體）`,o.o,o.a,`總壓 = P<sub>H₂O</sub> + PO₂ + PCO₂ + PN₂ → ${Pa} − 47 − ${O} − ${C} = <b>${c}</b>。`,'p.52、62','分壓計算']},
+()=>{const VT=pickA([400,450,500,600,700]),Pa=R(36,46),PE=R(18,Math.floor(Pa*(1-150/VT)));const vd=Math.round(VT*(Pa-PE)/Pa);const o=opts(vd,[Math.round(VT*PE/Pa),Math.round(VT*(Pa-PE)/PE),vd-150],'mL');
+ return [2,`VT = ${VT} mL，PaCO₂ = ${Pa}、混合呼出氣 PĒCO₂ = ${PE} mmHg。生理死腔約為？`,o.o,o.a,`Enghoff 修正式：VD = VT × (PaCO₂ − PĒCO₂)/PaCO₂ = ${VT} × ${Pa-PE}/${Pa} ≈ <b>${vd}</b> mL。若解剖死腔為 150 mL 且忽略分流，肺泡死腔約為 ${vd-150} mL。`,'p.51–52','Enghoff equation']},
+()=>{const VT=pickA([350,400,500,600,800]),f=R(8,24),VD=pickA([120,150,180]);const c=(VT-VD)*f;const o=opts(c,[VT*f,VT*f-VD,(VT-VD)*f+VD*f/2],'mL/min');
+ return [2,`VT = ${VT} mL、呼吸 ${f} 次/分、死腔 ${VD} mL。肺泡通氣量？`,o.o,o.a,`V̇A = (${VT} − ${VD}) × ${f} = <b>${c}</b> mL/min（V̇E 是 ${VT*f}）。`,'p.53–54','肺泡通氣量']},
+()=>{const TLC=pickA([5000,5500,6000,6500]),RV=pickA([1000,1200,1500]),ERV=pickA([900,1100,1300]),VT=pickA([400,500,600]);const FRC=RV+ERV,IC=TLC-FRC,IRV=IC-VT;const k=R(0,2);
+ const q=[['FRC',FRC,[ERV,TLC-RV,FRC+VT]],['IC',IC,[TLC-RV,IRV,TLC-FRC-RV]],['IRV',IRV,[IC,TLC-RV-VT,IRV+ERV]]][k];const o=opts(q[1],q[2],'mL');
+ return [2,`TLC = ${TLC}、RV = ${RV}、ERV = ${ERV}、VT = ${VT} mL。${q[0]} 為？`,o.o,o.a,`FRC = ERV + RV = ${FRC}；IC = TLC − FRC = ${IC}；IRV = IC − VT = ${IRV}。答案 <b>${q[1]}</b> mL。`,'p.38','肺容積']},
+()=>{const cc=pickA([19.5,20,20.5,21]),cv=pickA([14,15,15.5,16]),s=pickA([.05,.1,.15,.2,.25,.3]);const ca=f1(cc-s*(cc-cv));const c=Math.round((cc-ca)/(cc-cv)*100+1e-9);
+ const o=opts(c,[Math.round((cc-ca)/cc*100),Math.round((ca-cv)/(cc-cv)*100),Math.round((cc-ca)/(ca-cv)*100)],'%');
+ return [3,`Cc′O₂ = ${cc}、CaO₂ = ${ca}、C<sub>v</sub>O₂ = ${cv} mL/dL。Shunt 比例 Q̇s/Q̇t 約為？`,o.o,o.a,`(Cc′ − Ca)/(Cc′ − Cv) = ${f1(cc-ca)}/${f1(cc-cv)} ≈ <b>${c}%</b>。`,'p.84','Shunt equation']},
+()=>{const VT=pickA([400,500,600,750]),e=R(3,6),d=pickA([2,3,4,5]);const c=Math.round(VT/d);const o=opts(c,[Math.round(VT/(e+d)),Math.round(VT/e),Math.round(VT*d/100)],'mL/cmH₂O');
+ return [4,`VT = ${VT} mL；吐氣末 P<sub>pl</sub> = −${e}、吸氣末 P<sub>pl</sub> = −${e+d} cmH₂O（聲門開啟，兩點皆無氣流）。肺動態順應性約為多少？`,o.o,o.a,`無氣流時 P<sub>L</sub> = −P<sub>pl</sub>，ΔP<sub>L</sub> = ${d} → ${VT}/${d} ≈ <b>${c}</b>。`,'p.118','Compliance']},
+()=>{const Hb=pickA([8,10,12,14,15,16]),[S,P]=pickA([[.75,40],[.85,50],[.9,60],[.95,80],[.98,100]]);const c=f1(1.39*Hb*S+0.003*P);const o=opts(c,[1.39*Hb+0.003*P,1.39*Hb*S,1.34*Hb*S*1.1+0.03*P],'mL/dL');
+ return [6,`Hb ${Hb} g/dL、SO₂ ${Math.round(S*100)}%、PO₂ ${P} mmHg，含氧量約為？（Hb 攜氧係數 1.39，溶解係數 0.003）`,o.o,o.a,`1.39 × ${Hb} × ${S} + 0.003 × ${P} ≈ <b>${c}</b>。`,'p.191','含氧量']},
+()=>{const pr=pickA([[20,-30,3],[30,-15,4],[40,-5,5],[50,-2,7],[60,0,10],[80,8,15],[90,14,22]]);const Pw=pr[1],PL=pr[2],vol=pr[0];const v=R(0,1);
+ if(v===0){const c=PL+Pw;const o=opts(c,[PL-Pw,Pw,PL]);return [4,`聲門關閉、呼吸肌放鬆，肺容積 ${vol}% TLC。此時胸壁曲線 P<sub>W</sub> = ${Pw}、肺曲線 P<sub>L</sub> = ${PL} cmH₂O。P<sub>al</sub>？`,o.o,o.a,`肌肉放鬆 → P<sub>pl</sub> = P<sub>W</sub> = ${Pw}；P<sub>al</sub> = P<sub>L</sub> + P<sub>pl</sub> = <b>${c}</b>。`,'p.163','壓力判讀']}
+ const c=-PL;const o=opts(c,[Pw,PL+Pw,PL]);return [4,`聲門打開、靠呼吸肌維持在 ${vol}% TLC（P<sub>L</sub> = ${PL}，胸壁曲線 P<sub>W</sub> = ${Pw} cmH₂O）。P<sub>pl</sub>？`,o.o.map(x=>x),o.a,`聲門開、無氣流 → P<sub>al</sub> = 0 → P<sub>pl</sub> = −P<sub>L</sub> = <b>${c}</b>。有肌肉出力，不能用胸壁曲線。`,'p.164','壓力判讀']},
+()=>{const H=pickA([12,15,18,24,28,32,36]),C=pickA([25,30,35,40,45,50,60]);const c=Math.round((6.1+Math.log10(H/(0.03*C)))*100)/100;
+ const raw=[c,Math.round((6.1+Math.log10(H/C))*100)/100,Math.round((6.1+Math.log10(0.03*C/H)+2.6)*100)/100,Math.round((c+0.12)*100)/100];
+ const sh=[...new Set(raw)].slice(0,4);let kk=1;while(sh.length<4){const v=Math.round((c-0.07*kk)*100)/100;if(!sh.includes(v))sh.push(v);kk++}const s2=sh.map(v=>[random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ return [8,`HCO₃⁻ = ${H} mM、PaCO₂ = ${C} mmHg，血液 pH 約為？`,s2.map(String),'ABCD'[s2.indexOf(c)],`pH = 6.1 + log(${H} / (0.03 × ${C})) ≈ <b>${c}</b>。`,'p.236','Henderson-Hasselbalch']}
+];
+const ITEMS=[];
+EXAM.forEach((x,i)=>ITEMS.push({id:'e'+i,src:'exam',ch:x.ch||chOf(x.slides),tag:'考古 '+x.tag,where:'簡報 p.'+x.slides.join('、'),stem:x.stem,opts:x.opts,ans:x.ans,exp:x.exp}));
+P.forEach((p,i)=>ITEMS.push({id:'p'+i,src:'pred',ch:p[0],tag:'壓題',topic:'',where:'簡報 '+p[5],stem:p[1],opts:p[2].map((t,k)=>['ABCDE'[k],t]),ans:p[3],exp:p[4]}));
+const LS='respQuiz.v2';let st={w:{},n:0,ok:0};
+try{
+ const j=JSON.parse(localStorage.getItem(LS));
+ if(j && j.w && typeof j.w==='object' && Number.isSafeInteger(j.n) && Number.isSafeInteger(j.ok))st=j;
+}catch{}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+const card=document.getElementById('card');let src='all',ch=0,cur=null,picked=new Set(),done=false,recent=[];
+document.getElementById('chs').innerHTML=[[0,'全部章節'],...Object.entries(CH)].map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${+k===0}">${v}</button>`).join('');
+const bind=(id,fn)=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset.v);recent=[];next()});
+bind('src',v=>src=v);bind('chs',v=>ch=+v);
+const generators=G.map((make,i)=>({make,i,ch:make()[0]}));
+function available(){return generators.filter(t=>!ch||t.ch===ch)}
+function generated(t,start){
+ seed=start;
+ const [chapter,stem,options,ans,exp,ref]=t.make();
+ return {id:'g'+t.i+'-'+start,src:'gen',ch:chapter,tag:'計算變化題',where:'簡報 '+ref,
+         stem,opts:options.map((v,k)=>['ABCD'[k],v]),ans,exp};
+}
+function pool(){
+ const rows=ITEMS.filter(x=>(!ch||x.ch===ch)&&(src==='all'||(src==='wrong'?st.w[x.id]:x.src===src)));
+ if(src==='wrong'){
+  for(const key of Object.keys(st.w)){
+   const m=/^g(\d)-(\d{1,10})$/.exec(key);
+   if(m && (!ch || generators[+m[1]].ch===ch))rows.push(generated(generators[+m[1]],+m[2]));
+  }
+ }
+ return rows;
+}
+function stats(){
+ const count=pool().length, types=available().length;
+ const label=src==='gen'?types+' 種計算題':src==='all'&&types?count+' 題＋'+types+' 種計算題':count+' 題';
+ document.getElementById('st1').textContent=label;
+ document.getElementById('st2').textContent=`已作答 ${st.n}・答對 ${st.ok}・錯題本 ${Object.keys(st.w).length}`;
+}
+const choose=xs=>xs[Math.floor(Math.random()*xs.length)];
+function next(){
+ if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start'});
+ picked=new Set();done=false;
+ const types=available(),rows=pool();
+ if(types.length && (src==='gen'||(src==='all'&&(!rows.length||Math.random()<.25)))){
+  cur=generated(choose(types),Math.floor(Math.random()*4294967296));
+ }else{
+  const fresh=rows.filter(x=>!recent.includes(x.id));
+  cur=choose(fresh.length?fresh:rows);
+  if(!cur){
+   card.textContent=src==='wrong'?'這個範圍沒有錯題。':src==='gen'?'本章沒有計算變化題。':'這個範圍沒有題目。';
+   stats();return;
+  }
+  recent=[cur.id,...recent].slice(0,Math.min(15,rows.length-1));
+ }
+ const keys=cur.opts,multi=keys.length>0 && cur.ans.length>1;
+ cur._mode=keys.length?'mc':'self';cur._multi=multi;
+ card.innerHTML=`<div class="meta"><span class="src ${cur.src}">${cur.tag}</span><span>${CH[cur.ch]}${multi?'　複選':''}</span></div>
+ <div class="stem">${cur.stem}</div>
+ ${cur._mode==='mc'?`<div class="opts">${keys.map(([k,t])=>`<button type="button" class="opt" data-k="${k}" aria-pressed="false"><span class="k">${k}</span><span>${t}</span></button>`).join('')}</div>`:'<p class="hint">簡答題，作答後自行核對。</p>'}
+ <div class="row"><button class="go" id="go" type="button" ${cur._mode==='mc'?'disabled':''}>${cur._mode==='mc'?'確認':'看答案'}</button><button class="ghost" id="sk" type="button">跳過</button></div>
+ <div class="res" id="res" hidden></div>`;
+ stats()}
+function reveal(){done=true;const res=document.getElementById('res');let ok=null;
+ if(cur._mode==='mc'){const a=[...picked].sort().join('');ok=a===cur.ans;
+  card.querySelectorAll('.opt').forEach(b=>{const k=b.dataset.k;if(cur.ans.includes(k))b.classList.add('ok');else if(picked.has(k))b.classList.add('bad');b.disabled=true})}
+ if(ok!==null){st.n++;if(ok){st.ok++;delete st.w[cur.id]}else st.w[cur.id]=1;save()}
+ res.hidden=false;
+ res.innerHTML=`${ok===null?'':`<div class="vd ${ok?'ok':'bad'}">${ok?'答對了':'答錯了'}</div>`}
+ <div class="ansline">答案　${cur.ans}</div>
+ <div class="exp">${cur.exp}</div><div class="where">${cur.where}</div>
+ ${ok===null?'<div class="row"><button class="ghost" id="selfok" type="button">我會了</button><button class="ghost" id="selfbad" type="button">加入錯題本</button></div>':''}`;
+ const g=document.getElementById('go');g.textContent='下一題';g.disabled=false;document.getElementById('sk').hidden=true;stats();
+ if(res.getBoundingClientRect().bottom>innerHeight)g.scrollIntoView({block:'start'});
+}
+card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('opt')&&!done){const k=b.dataset.k;if(cur._multi){picked.has(k)?picked.delete(k):picked.add(k)}else picked=new Set([k]);
+  card.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',String(picked.has(x.dataset.k))));document.getElementById('go').disabled=!picked.size;return}
+ if(b.id==='go'){done?next():reveal();return}
+ if(b.id==='sk'){next();return}
+ if(b.id==='selfok'){delete st.w[cur.id];save();next();return}
+ if(b.id==='selfbad'){st.w[cur.id]=1;save();next();return}});
+document.getElementById('clr').addEventListener('click',()=>{if(!confirm('清除全部作答紀錄和錯題？'))return;st={w:{},n:0,ok:0};save();next()});
+next();
+}
+</script>
+</body></html>
