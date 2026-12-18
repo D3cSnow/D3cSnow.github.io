@@ -2,19 +2,11 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>腎臟箭頭推理</title>
 <link rel="stylesheet" href="portal-nav.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: clinical, calm, quick to use between pages of notes
-   IDEA: a hospital lab-result slip — each scenario is a "patient", each row a value you mark high / low / unchanged
-   PICTURE: the slip itself, with ↑ ↓ — toggles and a stamped verdict after reveal
-   COLOUR and TYPE: white paper, ink #14171f, prussian #0b4f8a for correct, carmine #c1121f for wrong; Noto Sans TC
-   LAYOUT: one column, slip first, controls under it; stacks naturally on a phone */
-:root{color-scheme:light dark;--bg:#f3f1ec;--paper:#ffffff;--ink:#14171f;--mut:#5f6672;--line:#dcd8cf;--ok:#0b4f8a;--bad:#c1121f;--okbg:#e7f0fa;--badbg:#fdecee;--sel:#14171f;--selink:#ffffff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101318;--paper:#181c23;--ink:#e9ebef;--mut:#9aa2ae;--line:#2c323c;--ok:#6fb1ff;--bad:#ff6b75;--okbg:#14263b;--badbg:#3a1519;--sel:#e9ebef;--selink:#101318}}
-:root[data-theme=dark]{--bg:#101318;--paper:#181c23;--ink:#e9ebef;--mut:#9aa2ae;--line:#2c323c;--ok:#6fb1ff;--bad:#ff6b75;--okbg:#14263b;--badbg:#3a1519;--sel:#e9ebef;--selink:#101318}
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#101318);--paper:light-dark(#ffffff,#181c23);--ink:light-dark(#14171f,#e9ebef);--mut:light-dark(#5f6672,#9aa2ae);--line:light-dark(#dcd8cf,#2c323c);--ok:light-dark(#0b4f8a,#6fb1ff);--bad:light-dark(#c1121f,#ff6b75);--okbg:light-dark(#e7f0fa,#14263b);--badbg:light-dark(#fdecee,#3a1519);--sel:light-dark(#14171f,#e9ebef);--selink:light-dark(#ffffff,#101318)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+@supports not (color:light-dark(black,white)){:root{color-scheme:light;--bg:#f3f1ec;--paper:white;--ink:#14171f;--mut:#5f6672;--line:#dcd8cf;--ok:#0b4f8a;--bad:#c1121f;--okbg:#e7f0fa;--badbg:#fdecee;--sel:#14171f;--selink:white}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
@@ -31,7 +23,7 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:4px 0 4px}
 <div class="wrap">
 <a class="portal-back" href="./">← 複習入口</a>
 <h1>腎臟箭頭推理</h1>
-<p class="sub">每個病人情境，把每一列標成 ↑、↓ 或 —（不太變），全部選完再按「揭曉」。題目取自林水龍老師考古常考的情境。</p>
+<p class="sub">依典型趨勢選擇 ↑ 上升、↓ 下降或 — 大致不變。全部選完後揭曉推演。</p>
 <div class="bar">
 <select id="mode" aria-label="出題範圍"><option value="all">全部情境隨機</option><option value="wrong">只練錯過的</option><option value="seq">照順序</option></select>
 <button id="reset" type="button">清除紀錄</button>
@@ -64,235 +56,118 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:4px 0 4px}
 .note{font-size:13px;color:var(--mut);margin-top:12px}
 @media(max-width:480px){.row{padding:10px 12px}.head,.foot{padding-left:12px;padding-right:12px}.tg button{width:44px}}
 </style>
-<div class="slip" id="slip" aria-live="polite"></div>
+<style>
+.chain a{color:var(--ok)}.lab,.chain,.case{overflow-wrap:anywhere}.tg button:disabled{opacity:1;cursor:default;-webkit-text-fill-color:currentColor}.chain{display:none;padding:14px 18px 6px;border-top:2px dashed var(--line);background:var(--paper);font-size:15px;line-height:1.7}
+.done .chain{display:block}
+.chain .cht{font-weight:700;font-size:17px;margin:0 0 6px}
+.chain .chs{font-size:13px;color:var(--mut);margin:-4px 0 8px}
+.chain ol,.chain ul{padding-left:1.3em;margin:6px 0}.chain li{margin:4px 0}
+.chain strong{font-weight:700}
+.chain table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0;display:block;overflow-x:auto}
+.chain th,.chain td{border:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+.chain th{background:var(--okbg)}
+.box{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0;background:color-mix(in srgb,var(--ok) 6%,transparent)}
+.box.trap{background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.box .bh{font-weight:700;margin-bottom:2px}
+.box p{margin:4px 0}
+.chain .tg{font-size:11px;font-weight:700;color:#fff;padding:0 5px;border-radius:4px;margin-left:4px;vertical-align:2px}
+.t-must{background:#c62828}.t-imp{background:#ef7d1a}.t-calc{background:#00796b}
+sub{font-size:.72em;line-height:0}
+details.parts{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+details.parts summary{min-height:46px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details.parts .chain{display:block;border:0;padding:0 0 10px}
+.cht2{font-weight:700;font-size:16px;margin:14px 0 4px}
+</style><div class="slip" id="slip" aria-live="polite"></div>
+<details class="parts" id="parts"><summary>腎小管通道與驅動力</summary><div class="chain" id="partsBody"></div></details>
 <p class="note">— 代表「不太變」或「維持正常」。部分題目有兩個可接受的答案（例如 DKA 的血鉀），選其中一個就算對。紀錄只存在這台裝置的瀏覽器裡。</p>
 </div>
 
 <script>
 {
-const U='u',D='d',N='n';
 const S=[
-{t:'心衰竭（未治療）',tag:'B10、B08、B05、B04',h:'先想：腎臟「感覺到」的有效循環血量是多還是少？',r:[
-['有效循環血量',D,'心輸出量↓，動脈端灌流不足；雖然全身水分其實變多。'],
-['腎交感神經',U,'Baroreceptor 感受低壓 → 交感↑。'],
-['Renin',U,'交感（β₁）、afferent 壓力↓、macula densa NaCl↓ 三條路都促進。'],
-['Aldosterone',U,'Ang II 刺激腎上腺。'],
-['ANP',U,'心房、心室被撐開 → ANP、BNP↑（看的是心房被撐，不是動脈血壓）。'],
-['ADH',U,'有效循環血量↓ 是非滲透壓刺激。'],
-['PCT 的 NHE3 活性',U,'Ang II（AT1）與交感（α₁）都活化 NHE3，留鈉。'],
-['RBF',D,'交感使 afferent、efferent 收縮；GFR 下降較少 → filtration fraction↑。']]},
-{t:'醛固酮瘤（原發性高醛固酮）',tag:'B09、B08、B05',h:'Aldosterone 是自己亂分泌的，不受 renin 控制。',r:[
-['血壓',U,'ENaC、NCC 過度回收 Na⁺。'],
-['Plasma renin',D,'體液、血壓上升 → JG cell 被抑制。'],
-['ANP',U,'輕度 volume expansion 撐開心房 → aldosterone escape 的機制之一。'],
-['血鉀',D,'ENaC↑ → 管腔更負 → ROMK 排 K⁺；沒有 Ang II 在近端先拿走 Na⁺。'],
-['血液 pH',U,'Intercalated cell H⁺-ATPase↑ → 代謝性鹼中毒。'],
-['TTKG',U,'Aldosterone 作用強，> 10。'],
-['水腫',N,'不會水腫：ANP 與 pressure natriuresis 使排鈉回到等於攝入（escape）。']]},
-{t:'醛固酮瘤病人輸注 2 L 生理食鹽水',tag:'B05',h:'正常人輸鹽水後 RAAS 會被壓下來，腫瘤呢？',r:[
-['Aldosterone',N,'腫瘤是 autonomous，降不下來 → 這就是確診 protocol。'],
-['Renin',D,'本來就被抑制，輸鹽水後更低。'],
-['ANP',U,'體液再增加，心房被撐開。']]},
-{t:'醛固酮瘤合併低血鉀，又給 furosemide',tag:'B09',h:'NKCC2 被擋 → 更多 Na⁺ 跑去哪裡？',r:[
-['送到 CD 的 Na⁺',U,'TAL 回收不到的 Na⁺ 往下送。'],
-['血鉀',D,'更多 Na⁺ 到 ENaC＋aldosterone 本來就高 → 排鉀更多，低血鉀更嚴重。'],
-['血液 pH',U,'H⁺ 分泌也增加，鹼中毒更嚴重。'],
-['尿鈣',U,'TAL 管腔正電位消失，Ca²⁺ paracellular 回收↓。']]},
-{t:'Liddle syndrome（ENaC β、γ 過度活化）',tag:'B03',h:'和醛固酮瘤長得很像，差在哪一個數值？',r:[
-['血壓',U,'ENaC 一直開著，Na⁺ 回收過多。'],
-['Renin',D,'體液多 → 被抑制。'],
-['Aldosterone',D,'Renin、Ang II 低 → 被抑制（和醛固酮瘤的鑑別點）。'],
-['血鉀',D,'Na⁺ 進細胞多，管腔更負 → 排 K⁺。'],
-['血液 pH',U,'代謝性鹼中毒。']]},
-{t:'分泌 renin 的腫瘤',tag:'B08',h:'從 renin 往下推整條 RAAS。',r:[
-['Renin',U,'腫瘤直接分泌。'],
-['Aldosterone',U,'Ang II↑ 刺激（續發性高醛固酮）。'],
-['血壓',U,'Ang II 收縮血管＋鈉水滯留。'],
-['血鉀',D,'Aldosterone↑ 排鉀。'],
-['血液 pH',U,'代謝性鹼中毒。']]},
-{t:'長期服用 thiazide（NCC 抑制劑）',tag:'B10、B08、B07',h:'像 Gitelman syndrome。',r:[
-['有效循環血量',D,'排鈉利尿。'],
-['Renin',U,'體液↓ → RAAS 代償。'],
-['Aldosterone',U,'Ang II↑。'],
-['血鉀',D,'更多 Na⁺ 到 CD＋aldosterone↑＋流量↑ → 排鉀。'],
-['血液 pH',U,'代謝性鹼中毒。'],
-['尿鈣',D,'低尿鈣：體液↓ 使 PCT 回收 Ca²⁺↑；DCT 細胞內 Na⁺↓ 使 TRPV5／NCX1 回收↑。'],
-['血鎂',D,'DCT 的 TRPM6 下調。'],
-['血壓',D,'長期排鈉 → 臨床用於高血壓。']]},
-{t:'服用 furosemide（NKCC2 抑制劑）',tag:'B00–B02',h:'像 Bartter syndrome；注意 macula densa 也有 NKCC2。',r:[
-['有效循環血量',D,'最強的利尿劑。'],
-['Renin',U,'體液↓，加上 macula densa 的 NKCC2 被擋 → 以為 NaCl 很少 → renin 大增。'],
-['Aldosterone',U,'跟著 Ang II。'],
-['血鉀',D,'更多 Na⁺ 與流量到 CD。'],
-['血液 pH',U,'代謝性鹼中毒。'],
-['尿鈣',U,'TAL 管腔正電位消失 → paracellular 回收↓（可治高血鈣）。'],
-['尿液濃縮能力',D,'髓質梯度靠 TAL 的 NKCC2 建立。']]},
-{t:'服用 spironolactone（aldosterone 受體拮抗劑）',tag:'',h:'把 aldosterone 的作用拿掉。',r:[
-['血鉀',U,'ENaC↓ → 失去排鉀的驅動力（保鉀利尿劑）。'],
-['血液 pH',D,'H⁺ 分泌↓，傾向代謝性酸中毒。'],
-['Renin',U,'輕度失鈉 → RAAS 代償。'],
-['Aldosterone',U,'受體被擋，負回饋失效、renin↑ → 血中 aldosterone 反而上升。']]},
-{t:'服用 ARB',tag:'B08',h:'Ang II 的作用被擋。',r:[
-['Renin',U,'Ang II 對 JG cell 的負回饋消失。'],
-['Aldosterone',D,'Ang II 無法刺激腎上腺。'],
-['血鉀',U,'Aldosterone↓ → 排鉀↓（ACEI／ARB 的副作用）。'],
-['TTKG',D,'Aldosterone 作用變弱。'],
-['PCT 的 HCO₃⁻ 再吸收',D,'Ang II 本來活化 NHE3，NHE3 的 H⁺ 是回收 HCO₃⁻ 的工具。'],
-['Intercalated cell 的 H⁺ 分泌',D,'Aldosterone↓ → H⁺-ATPase↓。']]},
-{t:'服用 ARB 又低血壓（或脫水）',tag:'B08',h:'低血壓時 GFR 原本靠什麼撐？',r:[
-['Afferent arteriole 阻力',D,'Autoregulation 已經讓 afferent 擴張。'],
-['Efferent arteriole 阻力',D,'本來靠 Ang II 收縮 efferent 撐住 P_GC，被 ARB 拿掉了。'],
-['P_GC',D,'下游水龍頭打開 → 腎小球內壓掉下來。'],
-['GFR',D,'可能大降（急性腎損傷）。']]},
-{t:'嚴重腹瀉',tag:'B05',h:'流失的是水、Na⁺、K⁺，還有 HCO₃⁻。',r:[
-['有效循環血量',D,'大量流失體液。'],
-['Renin',U,'低血容。'],
-['Aldosterone',U,'Ang II↑。'],
-['ADH',U,'低血容的非滲透壓刺激。'],
-['ANP',D,'心房沒有被撐開。'],
-['血鉀',D,'腸液含 K⁺，加上 aldosterone↑。'],
-['血液 pH',D,'腸液、胰液富含 HCO₃⁻ → 代謝性酸中毒。'],
-['腎臟 NH₄⁺ 排泄',U,'酸中毒時增加的排酸幾乎全靠 NH₄⁺（glutamine 代謝↑）。']]},
-{t:'大量嘔吐',tag:'B04',h:'吐掉的是 HCl。',r:[
-['有效循環血量',D,'失水失鹽。'],
-['Aldosterone',U,'RAAS 代償。'],
-['血鉀',D,'Aldosterone↑＋鹼中毒使 K⁺ 進細胞、腎排鉀。'],
-['血液 pH',U,'失 HCl → 代謝性鹼中毒。'],
-['尿 Cl⁻',D,'腎拚命回收 NaCl → 尿 Cl⁻ 很低（和 Bartter、Gitelman、利尿劑相反）。']]},
-{t:'SIADH',tag:'B10',h:'ADH 關不掉，但鈉的處理正常。',r:[
-['ADH',U,'不當分泌。'],
-['血清滲透壓',D,'水被留太多 → 稀釋。'],
-['血鈉',D,'稀釋性低血鈉。'],
-['尿滲透壓',U,'不當地濃（> 血清）。'],
-['Free water clearance',D,'C_H₂O 為負值。'],
-['有效循環血量',N,'Euvolemic，不水腫。'],
-['尿鈉',U,'體液稍多 → aldosterone 稍降、排鈉正常偏高。']]},
-{t:'腦部手術後中樞性尿崩症',tag:'B05',h:'下視丘或後腦下垂體受損。',r:[
-['ADH',D,'分泌不足。'],
-['尿量',U,'CD 的 AQP2 插不上去，大量低張尿。'],
-['尿滲透壓',D,'稀尿。'],
-['Free water clearance',U,'C_H₂O 為正值。'],
-['血清滲透壓',U,'失去自由水。'],
-['血鈉',U,'高血鈉、口渴。']]},
-{t:'鋰鹽造成的腎性尿崩症',tag:'',h:'ADH 有，但腎臟聽不到。',r:[
-['ADH',U,'血漿滲透壓高 → 下視丘分泌更多，但沒效。'],
-['尿滲透壓',D,'AQP2↓，尿無法濃縮。'],
-['給 desmopressin 後尿量',N,'腎臟沒反應（central DI 才會有效）。']]},
-{t:'喝太多酒',tag:'',h:'酒精對 ADH 的作用。',r:[
-['ADH',D,'酒精抑制 ADH 分泌。'],
-['尿量',U,'Water diuresis。'],
-['尿滲透壓',D,'稀尿。']]},
-{t:'泡在水裡、水深到脖子',tag:'',h:'靜水壓把下肢的血擠回胸腔。',r:[
-['回心血量',U,'中心血量增加。'],
-['ANP',U,'心房被撐開。'],
-['Renin',D,'ANP 抑制、灌流增加。'],
-['Aldosterone',D,'Renin 與 ANP 都讓它下降。'],
-['ADH',D,'心房 stretch receptor 抑制 ADH。'],
-['尿量',U,'所以泡溫泉想尿尿。']]},
-{t:'第一型糖尿病酮酸中毒（DKA）',tag:'B10、B08、B07',h:'高血糖＋酮酸＋缺 insulin。',r:[
-['有效循環血量',D,'滲透性利尿。'],
-['ADH',U,'高滲＋低血容。'],
-['Renin',U,'低血容。'],
-['血液 pH',D,'酮酸 → 代謝性酸中毒。'],
-['PaCO₂',D,'周邊化學受器 → 過度換氣（Kussmaul）代償。'],
-['濾過的 HCO₃⁻ 量',D,'Filtered load = GFR × 血漿 HCO₃⁻，血漿 HCO₃⁻ 已被酸用掉。'],
-['腎臟 NH₄⁺ 排泄',U,'PCT 的 glutamine 代謝↑，產生新的 HCO₃⁻。'],
-['血鉀（血中濃度）',[U,N],'缺 insulin、酸中毒、高滲使 K⁺ 移出細胞 → 正常或偏高；但身體總鉀因利尿而流失。']]},
-{t:'早期糖尿病的腎小球（hyperfiltration）',tag:'B08',h:'Glucose 多 → SGLT 也多 → 連帶誰被回收？',r:[
-['PCT 的 Na⁺ 再吸收',U,'SGLT1/2 表現↑，Na⁺ 一起被帶走（hyper-reabsorption）。'],
-['流到 macula densa 的 NaCl',D,'在近端就被拿走了。'],
-['Afferent arteriole 阻力',D,'TGF：NaCl 少 → NO↑、adenosine↓ → afferent 擴張。'],
-['P_GC',U,'Afferent 擴張＋RAS 收縮 efferent。'],
-['GFR',U,'Hyperfiltration，長期傷腎。']]},
-{t:'服用 SGLT2 inhibitor',tag:'B10、B08、B03、B00–B02',h:'把上一題的 hyper-reabsorption 拿掉。',r:[
-['尿糖',U,'擋住 PCT 90% 的 glucose 回收。'],
-['血糖',D,'糖從尿流失。'],
-['尿鈉',U,'SGLT2 同時帶 Na⁺。'],
-['流到 macula densa 的 NaCl',U,'近端沒回收的 Na⁺ 往下送。'],
-['P_GC',D,'TGF 使 afferent 收縮 → 矯正 hyperfiltration（腎保護）。'],
-['GFR（剛開始用藥）',D,'初期小降，長期保護腎功能。'],
-['心臟負擔',D,'利尿、降壓 → 前、後負荷↓。']]},
-{t:'Bartter syndrome（NKCC2 等失功能）',tag:'B10',h:'像吃了 furosemide。',r:[
-['血壓',[D,N],'失鹽 → 低或正常。'],
-['Renin',U,'低血容＋macula densa 的 COX-2／PGE₂ 路徑。'],
-['Aldosterone',U,'續發性高醛固酮。'],
-['血鉀',D,'更多 Na⁺ 到 CD＋aldosterone↑。'],
-['血液 pH',U,'代謝性鹼中毒。'],
-['尿鈣',[U,N],'TAL 的 paracellular 回收也壞了 → 上升或正常（不會低尿鈣）。']]},
-{t:'Gitelman syndrome（NCC 失功能）',tag:'B07、B00–B02',h:'像吃了 thiazide；兒童低血鎂、低血鉀。',r:[
-['Renin',U,'失鹽。'],
-['Aldosterone',U,'續發性。'],
-['血鉀',D,'同 thiazide。'],
-['血液 pH',U,'代謝性鹼中毒。'],
-['尿鈣',D,'低尿鈣（和 Bartter 的鑑別點）。'],
-['血鎂',D,'TRPM6 下調。']]},
-{t:'Gordon syndrome（PHA-II，NCC 過度活化）',tag:'B00–B02',h:'WNK1↑ 或 WNK4 失功能 → NCC 煞車壞了。',r:[
-['血壓',U,'DCT 回收太多 Na⁺。'],
-['Renin',D,'體液多。'],
-['Aldosterone',D,'Renin 低（所以叫 pseudohypoaldosteronism）。'],
-['血鉀',U,'送到 CD 的 Na⁺ 太少，ENaC 換不出 K⁺。'],
-['血液 pH',D,'H⁺ 也排不出去 → 高氯性代謝性酸中毒。'],
-['尿鈣',U,'高尿鈣。']]},
-{t:'PHA-I（ENaC 三個 subunit 失功能）',tag:'',h:'Aldosterone 再高也沒有東西可以作用。',r:[
-['血壓',D,'新生兒嚴重失鹽。'],
-['Aldosterone',U,'代償性大量上升，但沒用。'],
-['血鉀',U,'沒有 ENaC 就沒有排鉀的電位驅動力。'],
-['血液 pH',D,'代謝性酸中毒。']]},
-{t:'單側腎動脈狹窄（2K1C）',tag:'B08、B07',h:'被夾的腎以為血壓很低，另一顆腎看到的是高血壓。',r:[
-['Renin',U,'被夾的腎灌流↓ → JG cell 分泌。'],
-['Aldosterone',U,'Ang II↑。'],
-['血壓',U,'Renin-dependent hypertension。'],
-['ANP',N,'對側腎以 pressure natriuresis 把多的鹽水排掉，體液不太增加。'],
-['血鉀',D,'Aldosterone↑。']]},
-{t:'唯一的腎動脈狹窄（1K1C），4 週後',tag:'',h:'沒有另一顆腎幫忙排鹽水。',r:[
-['體液量',U,'鈉水滯留（volume-dependent）。'],
-['ANP',U,'大幅上升。'],
-['Renin',N,'先升，之後因體液增加、下游壓力恢復而回到接近正常。'],
-['血壓',U,'仍然高。']]},
-{t:'腎質量減少（單腎或切除 70%）後吃高鹽',tag:'B10',h:'Pressure natriuresis 還正常嗎？',r:[
-['Pressure natriuresis 能力',D,'剩下的腎用 RAAS 撐 GFR，排鈉曲線變平。'],
-['血壓（吃鹽後）',U,'鹽敏感型高血壓；改喝白開水會回來。']]},
-{t:'慢性高血壓（腎功能正常）',tag:'B07',h:'JGA 長期看到的是高灌流壓。',r:[
-['Renin 活性',D,'高灌流壓抑制 JG cell。'],
-['Afferent arteriole 阻力',U,'Myogenic 收縮、長期增厚，保護腎小球。']]},
-{t:'高鉀飲食（腎功能正常的高血壓病人）',tag:'B07',h:'血鉀稍升時，DCT 怎麼反應？',r:[
-['NCC 活性',D,'血鉀↑ 使 NCC 去磷酸化。'],
-['尿鈉',U,'更多 Na⁺ 往下送、排出。'],
-['尿鉀',U,'Na⁺ 到 CD 方便換 K⁺。'],
-['血壓',D,'效果在高血壓者明顯。']]},
-{t:'肝硬化病人用 furosemide',tag:'B10',h:'利尿劑對有效循環血量和血鉀的影響，再想到肝。',r:[
-['Renin',U,'有效循環血量更少。'],
-['BUN',U,'Prerenal：GFR↓、urea 回收↑。'],
-['血鉀',D,'利尿＋aldosterone↑。'],
-['腎臟 NH₄⁺ 合成',U,'低血鉀促進 PCT 的 glutamine → NH₄⁺。'],
-['血氨',U,'鹼中毒使 NH₃ 比例↑，肝又代謝不了 → 肝性腦病變。']]},
-{t:'COPD 慢性呼吸性酸中毒（腎的代償）',tag:'B10',h:'問題在肺，代償靠腎。',r:[
-['血漿 HCO₃⁻',U,'腎保留、新生 HCO₃⁻。'],
-['腎臟 NH₄⁺ 排泄',U,'排酸增加。'],
-['尿 HCO₃⁻',D,'幾乎為 0。'],
-['尿 pH',D,'尿液變酸。']]},
-{t:'剛到高山（過度換氣）',tag:'',h:'低 PO₂ → 周邊化學受器 → 呼吸變快。',r:[
-['PaCO₂',D,'過度換氣。'],
-['血液 pH',U,'呼吸性鹼中毒。'],
-['腎臟 HCO₃⁻ 排出',U,'腎代償，尿變鹼。'],
-['游離 Ca²⁺',D,'鹼血症使 Ca²⁺ 和蛋白結合增加（手腳發麻）。']]},
-{t:'CKD 中後期的礦物質代謝',tag:'B08、B05、B00–B02',h:'哪個最早掉、哪個最早升？',r:[
-['Klotho',D,'最早下降（腎製造）。'],
-['FGF23',U,'最早上升，抑制 PCT 磷回收。'],
-['PTH',U,'跟著上升（次發性副甲狀腺亢進）。'],
-['1α-hydroxylase 活性',D,'腎質量↓＋FGF23 抑制。'],
-['1,25-(OH)₂D',D,'同上。'],
-['血磷（中後期）',U,'代償不夠、GFR 又下降。']]},
-{t:'抑制 FGF23 後 24 小時內',tag:'B00–B02',h:'FGF23 原本在做什麼？',r:[
-['PCT 的 NaPi-2a',U,'不再被降解。'],
-['尿磷',D,'磷回收增加。'],
-['血磷',U,'回收增加。'],
-['1,25-(OH)₂D',U,'1α-hydroxylase 的抑制被解除。']]},
-{t:'高蛋白飲食（腎功能正常）',tag:'',h:'胺基酸的回收也是 Na⁺-dependent。',r:[
-['流到 macula densa 的 NaCl',D,'Na⁺ 跟著胺基酸在近端被回收。'],
-['GFR',U,'TGF 使 afferent 擴張；長期 hyperfiltration。'],
-['尿 urea 排出',U,'Urea 生成↑，腎提高 clearance（血漿 UN 維持）。']]}
+{"t": "低心輸出量心衰竭，合併鬱血（未治療）", "tag": "B10、B08、B05、B04", "h": "先想：腎臟「感覺到」的有效循環血量是多還是少？", "r": [["有效循環血量", "d", "心輸出量↓，動脈端灌流不足；雖然全身水分其實變多。"], ["腎交感神經", "u", "Baroreceptor 感受低壓 → 交感↑。"], ["Renin", "u", "交感（β₁）、afferent 壓力↓、macula densa NaCl↓ 三條路都促進。"], ["Aldosterone", "u", "Ang II 刺激腎上腺。"], ["ANP", "u", "心房、心室被撐開 → ANP、BNP↑（看的是心房被撐，不是動脈血壓）。"], ["ADH", "u", "有效循環血量↓ 是非滲透壓刺激。"], ["PCT 的 NHE3 活性", "u", "Ang II（AT1）與交感（α₁）都活化 NHE3，留鈉。"], ["RBF", "d", "腎交感活性上升，腎血管收縮，腎灌流減少。"]]},
+{"t": "原發性高醛固酮症（典型醛固酮瘤）", "tag": "B09、B08、B05", "h": "與健康狀態相比，推測未治療時的典型趨勢。", "r": [["血壓", "u", "醛固酮促進遠端鈉回收，使細胞外液擴張。"], ["Plasma renin", "d", "體液、血壓上升 → JG cell 被抑制。"], ["ANP", "u", "輕度 volume expansion 撐開心房 → aldosterone escape 的機制之一。"], ["血鉀", ["d", "n"], "ENaC 回收 Na⁺ 使管腔更負，促進 ROMK 排鉀。部分患者仍可維持正常血鉀。"], ["血液 pH", "u", "Intercalated cell H⁺-ATPase↑ → 代謝性鹼中毒。"], ["TTKG（簡化模型）", "u", "假設遠端鈉供應充足、尿液不比血漿稀，依醛固酮作用推估方向。尿素再循環會影響 TTKG，不能用固定切點確診。"], ["水腫", "n", "通常無明顯水腫。ANP 與 pressure natriuresis 使排鈉回到等於攝入（escape）。"]]},
+{"t": "醛固酮瘤病人輸注 2 L 生理食鹽水", "tag": "B05", "h": "與輸注前比較，假設典型自主分泌，renin 原已受抑制。", "r": [["Aldosterone", ["n", "d"], "醛固酮未充分受抑制，可略降或仍接近原值。"], ["Renin", ["d", "n"], "低基線下可進一步降低或變化很小。"], ["ANP", "u", "體液再增加，心房被撐開。"]]},
+{"t": "醛固酮瘤合併低血鉀，又給 furosemide", "tag": "B09", "h": "NKCC2 被擋 → 更多 Na⁺ 跑去哪裡？", "r": [["送到 CD 的 Na⁺", "u", "TAL 回收不到的 Na⁺ 往下送。"], ["血鉀", "d", "更多 Na⁺ 到 ENaC＋aldosterone 本來就高 → 排鉀更多，低血鉀更嚴重。"], ["血液 pH", "u", "H⁺ 分泌也增加，鹼中毒更嚴重。"], ["尿鈣", "u", "TAL 管腔正電位消失，Ca²⁺ paracellular 回收↓。"]]},
+{"t": "Liddle syndrome（ENaC 功能增強）", "tag": "B03", "h": "和醛固酮瘤長得很像，差在哪一個數值？", "r": [["血壓", "u", "膜上有效 ENaC 增多，促進 Na⁺ 回收。"], ["Renin", "d", "體液多 → 被抑制。"], ["Aldosterone", "d", "Renin、Ang II 低 → 被抑制（和醛固酮瘤的鑑別點）。"], ["血鉀", "d", "Na⁺ 進細胞多，管腔更負 → 排 K⁺。"], ["血液 pH", "u", "代謝性鹼中毒。"]]},
+{"t": "分泌 renin 的腫瘤", "tag": "B08", "h": "從 renin 往下推整條 RAAS。", "r": [["Renin", "u", "腫瘤直接分泌。"], ["Aldosterone", "u", "Ang II↑ 刺激（續發性高醛固酮）。"], ["血壓", "u", "Ang II 收縮血管＋鈉水滯留。"], ["血鉀", "d", "Aldosterone↑ 排鉀。"], ["血液 pH", "u", "代謝性鹼中毒。"]]},
+{"t": "長期服用 thiazide（NCC 抑制劑）", "tag": "B10、B08、B07", "h": "像 Gitelman syndrome。", "r": [["有效循環血量", "d", "排鈉利尿。"], ["Renin", "u", "體液↓ → RAAS 代償。"], ["Aldosterone", "u", "Ang II↑。"], ["血鉀", "d", "更多 Na⁺ 到 CD＋aldosterone↑＋流量↑ → 排鉀。"], ["血液 pH", "u", "代謝性鹼中毒。"], ["尿鈣", "d", "輕度容量收縮增加近端 Na⁺、水與 Ca²⁺ 回收，遠端鈣轉運也可參與。"], ["血鎂", "d", "DCT 的 TRPM6 下調。"], ["血壓", "d", "初期利鈉，長期降壓也與周邊血管阻力下降有關。"]]},
+{"t": "服用 furosemide（NKCC2 抑制劑）", "tag": "B00–B02", "h": "像 Bartter syndrome；注意 macula densa 也有 NKCC2。", "r": [["有效循環血量", "d", "最強的利尿劑。"], ["Renin", "u", "體液↓，加上 macula densa 的 NKCC2 被擋 → 以為 NaCl 很少 → renin 大增。"], ["Aldosterone", "u", "跟著 Ang II。"], ["血鉀", "d", "遠端鈉輸送及流量增加，促進鉀分泌。"], ["血液 pH", "u", "代謝性鹼中毒。"], ["尿鈣", "u", "粗升支管腔正電位減弱，Ca²⁺ 旁細胞回收減少。"], ["尿液濃縮能力", "d", "髓質梯度靠 TAL 的 NKCC2 建立。"]]},
+{"t": "服用 spironolactone（aldosterone 受體拮抗劑）", "tag": "", "h": "把 aldosterone 的作用拿掉。", "r": [["血鉀", "u", "ENaC↓ → 失去排鉀的驅動力（保鉀利尿劑）。"], ["血液 pH", "d", "H⁺ 分泌↓，傾向代謝性酸中毒。"], ["Renin", "u", "輕度失鈉 → RAAS 代償。"], ["Aldosterone", "u", "失鈉使 renin 上升，血鉀上升也會直接刺激醛固酮分泌。"]]},
+{"t": "服用 ARB", "tag": "B08", "h": "比較開始用藥前後，假設未發生醛固酮突破。", "r": [["Renin", "u", "Ang II 對 JG cell 的負回饋消失。"], ["Aldosterone", "d", "Ang II 無法刺激腎上腺。"], ["血鉀", "u", "Aldosterone↓ → 排鉀↓（ACEI／ARB 的副作用）。"], ["TTKG（簡化模型）", "d", "假設遠端鈉供應充足、尿液不比血漿稀，依醛固酮作用推估方向。尿素再循環會影響 TTKG，不能用固定切點確診。"], ["PCT 的 HCO₃⁻ 再吸收", "d", "Ang II 本來活化 NHE3，NHE3 的 H⁺ 是回收 HCO₃⁻ 的工具。"], ["Intercalated cell 的 H⁺ 分泌", "d", "Aldosterone↓ → H⁺-ATPase↓。"]]},
+{"t": "服用 ARB 又低血壓（或脫水）", "tag": "B08", "h": "已服用 ARB，與未用藥且血壓正常時相比。假設入球自我調節仍在作用，無強烈交感收縮。", "r": [["Afferent arteriole 阻力", "d", "Autoregulation 已經讓 afferent 擴張。"], ["Efferent arteriole 阻力", "d", "本來靠 Ang II 收縮 efferent 撐住 腎小球微血管壓，被 ARB 拿掉了。"], ["腎小球微血管壓", "d", "下游水龍頭打開 → 腎小球內壓掉下來。"], ["GFR", "d", "可能大降（急性腎損傷）。"]]},
+{"t": "大量水瀉，腎功能保留", "tag": "B05", "h": "流失的是水、Na⁺、K⁺，還有 HCO₃⁻。", "r": [["有效循環血量", "d", "大量流失體液。"], ["Renin", "u", "低血容。"], ["Aldosterone", "u", "Ang II↑。"], ["ADH", "u", "低血容的非滲透壓刺激。"], ["ANP", "d", "心房沒有被撐開。"], ["血鉀", "d", "腸液含 K⁺，加上 aldosterone↑。"], ["血液 pH", "d", "腸液、胰液富含 HCO₃⁻ → 代謝性酸中毒。"], ["腎臟 NH₄⁺ 排泄", "u", "酸中毒時增加的排酸幾乎全靠 NH₄⁺（glutamine 代謝↑）。"]]},
+{"t": "持續嘔吐，已有缺氯及容量收縮", "tag": "B04", "h": "吐掉的是 HCl。", "r": [["有效循環血量", "d", "失水失鹽。"], ["Aldosterone", "u", "RAAS 代償。"], ["血鉀", "d", "Aldosterone↑＋鹼中毒使 K⁺ 進細胞、腎排鉀。"], ["血液 pH", "u", "失 HCl → 代謝性鹼中毒。"], ["尿 Cl⁻ 濃度", "d", "腎臟保留氯離子。利尿劑仍在起效時，尿氯則常較高。"]]},
+{"t": "SIADH", "tag": "B10", "h": "假設飲食攝鹽正常。尿滲透壓與自由水清除率，均與相同低血漿滲透壓下的正常反應比較。", "r": [["ADH 抗利尿作用", "u", "相對低張血漿而言，抗利尿作用未被適當抑制。"], ["血清滲透壓", "d", "水被留太多 → 稀釋。"], ["血鈉", "d", "稀釋性低血鈉。"], ["尿滲透壓", "u", "尿液未充分稀釋，通常 > 100 mOsm/kg，不一定高於血漿。"], ["Free water clearance", "d", "自由水排出受限，但清除率的正負仍取決於尿液與血漿的滲透壓比。"], ["臨床容量狀態", "n", "可有輕微細胞外液擴張，通常無明顯水腫或脫水。"], ["尿鈉濃度（與低血容量性低鈉血症相比）", "u", "攝鹽足夠且未用利尿劑時，通常高於 30 mmol/L。"]]},
+{"t": "腦部手術後中樞性尿崩症", "tag": "B05", "h": "假設完全性缺乏 ADH，尚未補足流失的水分。", "r": [["ADH", "d", "分泌不足。"], ["尿量", "u", "CD 的 AQP2 插不上去，大量低張尿。"], ["尿滲透壓", "d", "稀尿。"], ["Free water clearance", "u", "C_H₂O 為正值。"], ["血清滲透壓", "u", "失去自由水。"], ["血鈉", "u", "高血鈉、口渴。"]]},
+{"t": "鋰鹽造成的腎性尿崩症", "tag": "", "h": "假設完全性腎性尿崩症，失水尚未補足。最後一列與給藥前相比。", "r": [["ADH", "u", "血漿滲透壓高 → 下視丘分泌更多，但沒效。"], ["尿滲透壓", "d", "AQP2↓，尿無法濃縮。"], ["給 desmopressin 後尿量", "n", "腎臟沒反應（central DI 才會有效）。"]]},
+{"t": "急性飲酒初期，尚未明顯脫水", "tag": "", "h": "酒精對 ADH 的作用。", "r": [["ADH", "d", "酒精抑制 ADH 分泌。"], ["尿量", "u", "Water diuresis。"], ["尿滲透壓", "d", "稀尿。"]]},
+{"t": "直立浸泡至頸部（水溫中性）", "tag": "", "h": "靜水壓把下肢的血擠回胸腔。", "r": [["回心血量", "u", "中心血量增加。"], ["ANP", "u", "心房被撐開。"], ["Renin", "d", "ANP 抑制、灌流增加。"], ["Aldosterone", "d", "Renin 減少使 Ang II 下降，ANP 也會抑制醛固酮分泌。"], ["ADH", "d", "心房 stretch receptor 抑制 ADH。"], ["尿量", "u", "所以泡溫泉想尿尿。"]]},
+{"t": "第一型糖尿病酮酸中毒（DKA）", "tag": "B10、B08、B07", "h": "典型高血糖型 DKA，尚未治療，腎臟排酸及呼吸代償功能保留。", "r": [["有效循環血量", "d", "滲透性利尿。"], ["ADH", "u", "高滲＋低血容。"], ["Renin", "u", "低血容。"], ["血液 pH", "d", "酮酸 → 代謝性酸中毒。"], ["PaCO₂", "d", "周邊化學受器 → 過度換氣（Kussmaul）代償。"], ["濾過的 HCO₃⁻ 量", "d", "Filtered load = GFR × 血漿 HCO₃⁻，血漿 HCO₃⁻ 已被酸用掉。"], ["腎臟 NH₄⁺ 排泄", "u", "PCT 的 glutamine 代謝↑，產生新的 HCO₃⁻。"], ["初診血鉀（典型表現）", ["u", "n"], "缺乏胰島素與高張狀態使鉀移向細胞外。總鉀通常減少，少數人初診已低血鉀。"]]},
+{"t": "早期糖尿病的腎小球（hyperfiltration）", "tag": "B08", "h": "Glucose 多 → SGLT 也多 → 連帶誰被回收？", "r": [["PCT 的 Na⁺ 再吸收", "u", "近端鈉糖共同運輸增加，連帶增加鈉回收。"], ["流到 macula densa 的 NaCl", "d", "在近端就被拿走了。"], ["Afferent arteriole 阻力", "d", "TGF：NaCl 少 → NO↑、adenosine↓ → afferent 擴張。"], ["腎小球微血管壓", "u", "Afferent 擴張＋RAS 收縮 efferent。"], ["GFR", "u", "Hyperfiltration，長期傷腎。"]]},
+{"t": "早期糖尿病合併高過濾，開始使用 SGLT2 抑制劑", "tag": "B10、B08、B03、B00–B02", "h": "比較用藥前與用藥初期，採典型管球回饋模型。", "r": [["尿糖", "u", "近端 SGLT2 受到抑制，後段 SGLT1 可代償部分回收。"], ["血糖", "d", "糖從尿流失。"], ["初期尿鈉排泄量", "u", "初期可短暫增加，之後遠端代償使排鈉量回到接近攝取量。"], ["流到 macula densa 的 NaCl", "u", "近端沒回收的 Na⁺ 往下送。"], ["腎小球微血管壓", "d", "TGF 使 afferent 收縮 → 矯正 hyperfiltration（腎保護）。"], ["GFR（剛開始用藥）", "d", "初期小降，長期保護腎功能。"], ["心臟前負荷", "d", "滲透性利尿與初期排鈉可減少血管內容量。"]]},
+{"t": "Bartter syndrome 第 1 型（NKCC2 失功能）", "tag": "B10", "h": "像吃了 furosemide。", "r": [["血壓", ["d", "n"], "失鹽 → 低或正常。"], ["Renin", "u", "低血容＋macula densa 的 COX-2／PGE₂ 路徑。"], ["Aldosterone", "u", "續發性高醛固酮。"], ["血鉀", "d", "更多 Na⁺ 到 CD＋aldosterone↑。"], ["血液 pH", "u", "代謝性鹼中毒。"], ["尿鈣", ["u", "n"], "第 1 型常有高尿鈣，也可能正常。第 3 型有時會出現低尿鈣。"]]},
+{"t": "Gitelman syndrome（NCC 失功能）", "tag": "B07、B00–B02", "h": "從遠曲小管 NaCl 回收減少開始推理。", "r": [["Renin", "u", "失鹽。"], ["Aldosterone", "u", "續發性。"], ["血鉀", "d", "同 thiazide。"], ["血液 pH", "u", "代謝性鹼中毒。"], ["尿鈣", "d", "低尿鈣（和 Bartter 的鑑別點）。"], ["血鎂", "d", "TRPM6 下調。"]]},
+{"t": "Gordon syndrome（PHA-II）", "tag": "B00–B02", "h": "從遠曲小管 NCC 活性增加開始推理。", "r": [["血壓", "u", "DCT 回收太多 Na⁺。"], ["Renin", "d", "體液多。"], ["醛固酮（相對同程度高血鉀的預期值）", "d", "血中絕對濃度可變。相對於高血鉀應有的刺激，醛固酮常偏低。"], ["血鉀", "u", "遠端鈉輸送下降，ENaC 造成的管腔負電位減弱，鉀分泌下降。"], ["血液 pH", "d", "高血鉀抑制腎臟產氨，淨排酸減少。"], ["尿鈣", ["u", "n"], "部分患者出現高尿鈣，也可正常。"]]},
+{"t": "全身型 PHA-I（ENaC 任一亞基的雙等位基因失功能）", "tag": "", "h": "假設新生兒出現嚴重失鹽。", "r": [["血壓", "d", "新生兒嚴重失鹽。"], ["Aldosterone", "u", "代償性大量上升，但沒用。"], ["血鉀", "u", "沒有 ENaC 就沒有排鉀的電位驅動力。"], ["血液 pH", "d", "代謝性酸中毒。"]]},
+{"t": "單側腎動脈狹窄（2K1C，早期高 renin 模型）", "tag": "B08、B07", "h": "對側正常腎能代償排鈉，假設心房充盈變化不大。", "r": [["Renin", "u", "被夾的腎灌流↓ → JG cell 分泌。"], ["Aldosterone", "u", "Ang II↑。"], ["血壓", "u", "Renin-dependent hypertension。"], ["ANP", "n", "對側腎以 pressure natriuresis 把多的鹽水排掉，體液不太增加。"], ["血鉀", ["d", "n"], "醛固酮升高促進排鉀，血鉀可下降或仍在正常範圍。"]]},
+{"t": "單腎腎動脈狹窄（1K1C，約 4 週後的容量依賴期）", "tag": "", "h": "沒有另一顆腎幫忙排鹽水。", "r": [["體液量", "u", "鈉水滯留（volume-dependent）。"], ["ANP", "u", "大幅上升。"], ["Renin", ["n", "d"], "與狹窄前比較，容量擴張後可恢復近正常或受抑制。"], ["血壓", "u", "仍然高。"]]},
+{"t": "腎實質大幅減少後攝取高鹽（鹽敏感模型）", "tag": "B10", "h": "Pressure natriuresis 還正常嗎？", "r": [["Pressure natriuresis 能力", "d", "有效腎元減少，壓力排鈉曲線可變平或右移。"], ["血壓（吃鹽後）", "u", "需較高血壓才能在高鹽攝取下達到鈉平衡。"]]},
+{"t": "慢性高血壓（腎功能正常，單看灌流壓升高的作用）", "tag": "B07", "h": "假設位於自我調節範圍內，排除藥物、交感及其他病因干擾。", "r": [["Renin 活性", "d", "高灌流壓抑制 JG cell。"], ["Afferent arteriole 阻力", "u", "Myogenic 收縮、長期增厚，保護腎小球。"]]},
+{"t": "高鉀飲食（腎功能正常的高血壓病人）", "tag": "B07", "h": "血鉀稍升時，DCT 怎麼反應？", "r": [["NCC 活性", "d", "血鉀↑ 使 NCC 去磷酸化。"], ["初期尿鈉排泄量", "u", "NCC 活性下降可短暫促進排鈉。"], ["尿鉀", "u", "Na⁺ 到 CD 方便換 K⁺。"], ["長期平均血壓", "d", "腎功能正常的高血壓族群平均有下降趨勢。"]]},
+{"t": "肝硬化合併腹水，使用 furosemide 後過度利尿", "tag": "B10", "h": "利尿劑對有效循環血量和血鉀的影響，再想到肝。", "r": [["Renin", "u", "有效循環血量更少。"], ["BUN", "u", "Prerenal：GFR↓、urea 回收↑。"], ["血鉀", "d", "利尿＋aldosterone↑。"], ["腎臟 NH₄⁺ 合成", "u", "低血鉀促進 PCT 的 glutamine → NH₄⁺。"], ["血氨上升的風險", "u", "低鉀促進腎臟產氨，肝臟清除受限。鹼血症增加 NH₃ 比例，不能只靠 pH 判定總血氨。"]]},
+{"t": "COPD 慢性呼吸性酸中毒（腎的代償）", "tag": "B10", "h": "比較 CO₂ 開始持續滯留後數天的腎代償與原先狀態，假設腎功能正常。", "r": [["血漿 HCO₃⁻", "u", "腎保留、新生 HCO₃⁻。"], ["腎臟 NH₄⁺ 排泄", "u", "排酸增加。"], ["濾過 HCO₃⁻ 的回收能力", "u", "近端小管增加 H⁺ 分泌，有助於回收更多濾過的 HCO₃⁻。"], ["腎臟淨排酸（建立代償期間）", "u", "淨排酸增加可補充血漿 HCO₃⁻。尿 pH 受緩衝物質影響，不一定持續降低。"]]},
+{"t": "抵達高山後初期（過度換氣，腎代償開始）", "tag": "", "h": "低 PO₂ → 周邊化學受器 → 呼吸變快。", "r": [["PaCO₂", "d", "過度換氣。"], ["血液 pH", "u", "呼吸性鹼中毒。"], ["腎臟 HCO₃⁻ 排出", "u", "腎代償，尿變鹼。"], ["游離 Ca²⁺", "d", "鹼血症使 Ca²⁺ 和蛋白結合增加（手腳發麻）。"]]},
+{"t": "晚期 CKD 的礦物質代謝（未治療、排磷代償不足）", "tag": "B08、B05、B00–B02", "h": "考慮殘存腎元、磷排泄及活性維生素 D 的變化。", "r": [["Klotho", "d", "腎臟 Klotho 表現常在病程早期即減少。"], ["FGF23", "u", "早期即可升高，降低近端磷回收。"], ["PTH", "u", "跟著上升（次發性副甲狀腺亢進）。"], ["1α-hydroxylase 活性", "d", "腎質量↓＋FGF23 抑制。"], ["1,25-(OH)₂D", "d", "同上。"], ["血磷（晚期）", "u", "殘存腎元排磷不足，血磷上升。中期仍可能正常。"]]},
+{"t": "抑制 FGF23 後 24 小時內", "tag": "B00–B02", "h": "FGF23 原本在做什麼？", "r": [["PCT 的 NaPi-2a", "u", "不再被降解。"], ["磷的分率排泄", "d", "在其他調節因素不變時，近端磷回收增加。"], ["血磷", "u", "回收增加。"], ["1,25-(OH)₂D", "u", "1α-hydroxylase 的抑制被解除。"]]},
+{"t": "高蛋白飲食（腎功能正常）", "tag": "", "h": "胺基酸的回收也是 Na⁺-dependent。", "r": [["流到 macula densa 的 NaCl", "d", "Na⁺ 跟著胺基酸在近端被回收。"], ["GFR", "u", "TGF 使 afferent 擴張；長期 hyperfiltration。"], ["尿 urea 排出", "u", "胺基酸分解增加尿素生成，尿素排出量增加，無法單憑此判斷清除率。"]]}
 ];
+const CHAIN={X:[
+{"n": "3.1", "t": "心衰竭", "h": "<ol><li>心輸出量下降使動脈壓力感受器的牽張減少，腎交感活性上升。即使全身水分過多，有效動脈血量仍可偏低。</li><li>交感 β₁ 刺激、入球小動脈灌流不足與緻密斑 NaCl 供應下降均促進 renin 釋放。Ang II 經 AT₁ 增強近端 NHE3 活性，並刺激 aldosterone 分泌。</li><li>集合管主細胞的 ENaC 與 ADH 調控的 AQP2 分別加強鈉、水回收。心房擴張可增加 ANP，但其排鈉效應可能不足以抵消鈉水滯留。</li></ol>"},
+{"n": "2.1", "t": "醛固酮瘤（原發性高醛固酮）", "h": "<ol><li>醛固酮自主分泌，活化主細胞的 MR → SGK1 抑制 Nedd4-2 介導的 ENaC 移除。基底外側 Na⁺/K⁺-ATPase 維持鈉梯度。</li><li>管腔負電位促進排鉀，α 型介在細胞分泌 H⁺ 增加，可能形成低血鉀及代謝性鹼中毒。</li><li>鈉水潴留使血壓升高並抑制 renin。壓力性排鈉及 ANP 使排鈉量逐漸回到攝入量，通常沒有明顯水腫。</li></ol><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC8116912/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "2.1", "t": "醛固酮瘤（原發性高醛固酮）", "h": "<ol><li>等張鹽水擴張細胞外液，增加心房牽張並抑制 renin。正常情況下，Ang II 下降會讓醛固酮明顯降低。</li><li>自主分泌時仍可能部分下降。判讀重點是輸注後醛固酮是否充分受抑制，需配合採血姿勢、血鉀和檢驗方法。</li></ol><p><a href=\"https://www.endocrine.org/clinical-practice-guidelines/primary-aldosteronism-2\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "2.1", "t": "醛固酮瘤（原發性高醛固酮）", "h": "<ol><li>Furosemide 抑制粗升支 NKCC2，減少 K⁺ 循環形成的管腔正電位，Ca²⁺ 旁細胞回收減少。</li><li>遠端鈉輸送與流量增加，醛固酮使 ENaC 活性高，管腔變負。ROMK 和流量敏感的 BK 促進鉀分泌。</li><li>失氯、容量收縮及低鉀使腎臟維持較多 HCO₃⁻，加重代謝性鹼中毒。</li></ol>"},
+{"n": "2.2", "t": "Liddle syndrome（ENaC 不會被移除）", "h": "<p><strong>壞掉的零件</strong>：ENaC 的 β 或 γ subunit 尾端（<strong>PY motif</strong>）典型突變 → <strong>Nedd4-2 抓不到 → ENaC 不被 ubiquitin 標記、膜上數量增加</strong>。</p>\n<ol>\n<li><strong>[CD] Na⁺ 回收↑ → 管腔更負 → 排 K⁺↑、排 H⁺↑ → 低血鉀、代謝性鹼中毒</strong>。</li>\n<li><strong>[全身] 鈉滯留 → 高血壓</strong>（年輕、難控制）。</li>\n<li><strong>[JG cell] 灌流壓↑ → renin↓ → Ang II↓ → aldosterone↓</strong>。</li>\n<li>治療：<strong>amiloride 直接擋通道</strong>有效；spironolactone 無效（ENaC 本來就不受 aldosterone 控制了）。</li>\n</ol>"},
+{"n": "2.3", "t": "分泌 renin 的腫瘤", "h": "<ol>\n<li><strong>[腫瘤] renin↑ → Ang I → Ang II↑</strong>。</li>\n<li><strong>[Ang II 的作用點]</strong>：<ul>\n<li>血管 AT1 → 收縮 → 血壓↑。</li>\n<li><strong>PCT NHE3↑ → Na⁺、HCO₃⁻ 回收↑</strong>。</li>\n<li><strong>Efferent 收縮 → P<sub>GC</sub> 撐高</strong>。</li>\n<li><strong>腎上腺 → aldosterone↑</strong> → 促進 ENaC 回收鈉與遠端排鉀 → <strong>低血鉀、代謝性鹼中毒</strong>。</li>\n</ul>\n</li>\n<li>和原發性的差別：<strong>renin 和 aldosterone 都高</strong>（續發性）。</li>\n</ol>"},
+{"n": "1.2", "t": "Thiazide（擋 NCC）", "h": "<p><strong>被擋的零件</strong>：DCT apical 的 <strong>NCC</strong>。</p>\n<ol>\n<li><strong>[DCT 管腔] Na⁺、Cl⁻ 留在管腔</strong> → 往 CD 送的 Na⁺ 與流量↑（只有 5–7%，比 furosemide 溫和）。</li>\n<li><strong>[DCT 細胞內] Na⁺ 進不來 → 細胞內 Na⁺ 更低</strong>。<br />\n   → basolateral <strong>NCX1（3 Na⁺ 進 : 1 Ca²⁺ 出）的 Na⁺ 梯度變大</strong> → 把 Ca²⁺ 打出細胞更快 → <strong>細胞內 Ca²⁺ 更低</strong> → apical <strong>TRPV5 的 Ca²⁺ 內流梯度變大</strong> → <strong>Ca²⁺ 回收↑ → 尿鈣↓（低尿鈣）</strong>。<br />\n   （另外 NCC 被擋時細胞內 Cl⁻↓、膜過極化，也讓 TRPV5 更容易讓 Ca²⁺ 進來。）</li>\n<li><strong>[全身] 失鹽 → 有效循環血量↓</strong> → <strong>[PCT] Ang II、交感活化 NHE3 → 水鈉回收↑ → 管腔 Ca²⁺ 濃度上升 → 跟著被動回收↑</strong> → 尿鈣再↓。</li>\n<li><strong>[DCT] TRPM6 表現下調 → Mg²⁺ 回收↓ → 低血鎂</strong>。</li>\n<li><strong>[CD] 管腔 Na⁺↑ ＋ renin → Ang II → aldosterone↑</strong> → ENaC 回收更多 → <strong>管腔更負 → 排 K⁺↑（低血鉀）、排 H⁺↑（鹼中毒）</strong>。</li>\n<li><strong>TAL 沒被擋 → 管腔正電位還在 → 髓質梯度還在 → 濃縮能力正常</strong>，只有稀釋能力變差（DCT 也是稀釋段）→ 容易<strong>低血鈉</strong>。</li>\n</ol>\n<table>\n<thead>\n<tr>\n<th>被擋</th>\n<th>DCT 細胞內 Na⁺</th>\n<th>尿鈣</th>\n<th>血鎂</th>\n<th>Aldo</th>\n<th>血鉀</th>\n<th>酸鹼</th>\n<th>濃縮</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>NCC</td>\n<td><strong>↓</strong></td>\n<td><strong>↓</strong></td>\n<td>↓</td>\n<td>↑</td>\n<td><strong>↓</strong></td>\n<td><strong>鹼</strong></td>\n<td>正常</td>\n</tr>\n</tbody>\n</table>\n<div class=\"box trap\">\n<div class=\"bh\">Thiazide vs furosemide 的尿鈣：關鍵在「哪一個梯度」</div>\n<ul>\n<li><strong>Furosemide</strong>：TAL 的<strong>管腔正電位</strong>沒了 → 細胞間的 Ca²⁺ 回收沒力 → 尿鈣↑。</li>\n<li><strong>Thiazide</strong>：DCT <strong>細胞內 Na⁺↓</strong> → NCX1 更有力 → 細胞內 Ca²⁺↓ → TRPV5 更有力 → 尿鈣↓。</li>\n</ul>\n</div>"},
+{"n": "1.1", "t": "Furosemide（擋 NKCC2）", "h": "<ol><li>Furosemide 抑制粗升支 NKCC2，K⁺ 經 ROMK 回流減少，管腔正電位減弱，Ca²⁺ 與 Mg²⁺ 旁細胞回收下降。</li><li>NaCl 回收下降使管液稀釋能力減弱，髓質滲透梯度也降低，因此即使有 ADH，濃縮能力仍下降。</li><li>緻密斑的 NKCC2 也受抑制，COX-2／PGE₂ 訊號促進 renin 分泌。容量收縮進一步活化 RAAS。</li><li>遠端流量與 Na⁺ 供應增加，ENaC、ROMK 和 BK 促進排鉀。醛固酮增加、失氯及容量收縮共同促進代謝性鹼中毒。</li></ol>"},
+{"n": "1.3", "t": "Amiloride（擋 ENaC）與 spironolactone（擋 MR）", "h": "<ol><li>Spironolactone 拮抗 MR，使 SGK1 對 Nedd4-2 的抑制減弱，膜上 ENaC 減少。Amiloride 則直接抑制 ENaC。</li><li>Na⁺ 回收減少，管腔負電位減弱，K⁺ 與 H⁺ 分泌下降。高血鉀也抑制腎臟產氨，減少淨排酸。</li><li>失鈉刺激 RAAS，升高的血鉀還可直接促進醛固酮分泌。</li></ol>"},
+{"n": "1.6", "t": "ACEI／ARB", "h": "<ol><li>ACEI 減少 Ang II 生成。ARB 阻斷 AT₁ 受體，減弱對腎小球旁細胞的負回饋，renin 與 Ang II 濃度反而可能升高。</li><li>AT₁ 訊號減弱使醛固酮分泌減少，降低遠端排鉀與排酸。近端 NHE3 活性也降低，使 HCO₃⁻ 回收減少。</li><li>低灌流時，入球小動脈可代償擴張。阻斷 Ang II 對出球小動脈的收縮作用，會降低腎小球微血管壓，使 GFR 進一步下降。</li></ol>"},
+{"n": "1.6", "t": "ACEI／ARB", "h": "<ol><li>ACEI 減少 Ang II 生成。ARB 阻斷 AT₁ 受體，減弱對腎小球旁細胞的負回饋，renin 與 Ang II 濃度反而可能升高。</li><li>AT₁ 訊號減弱使醛固酮分泌減少，降低遠端排鉀與排酸。近端 NHE3 活性也降低，使 HCO₃⁻ 回收減少。</li><li>低灌流時，入球小動脈可代償擴張。阻斷 Ang II 對出球小動脈的收縮作用，會降低腎小球微血管壓，使 GFR 進一步下降。</li></ol>"},
+{"n": "3.2", "t": "嚴重腹瀉", "h": "<ol>\n<li><strong>[腸道] 腸液、胰液富含 HCO₃⁻ 和 K⁺ → 大量流失 → 血漿 HCO₃⁻↓ → 代謝性酸中毒</strong>；也失水失鹽。</li>\n<li><strong>[全身] 有效循環血量↓ → 交感↑、renin↑ → aldosterone↑、ADH↑；ANP↓</strong>。</li>\n<li><strong>[血鉀] 腸液帶走 K⁺ ＋ aldosterone 排 K⁺ → 低血鉀</strong>（酸中毒原本會讓 K⁺ 出細胞，但抵不過流失）。</li>\n<li><strong>[PCT] 酸中毒＋低血鉀 → 細胞內酸化 → glutaminase 活化 → NH₄⁺ 合成↑、新 HCO₃⁻↑</strong>。</li>\n<li><strong>[CD] NH₃ 擴散進管腔接 H⁺ → NH₄⁺ 被困住排出 → NH₄⁺ 排泄大增</strong>（尿 anion gap 為負）。</li>\n<li><strong>[呼吸] 周邊化學受器 → 過度換氣 → PCO₂↓</strong>。</li>\n</ol>"},
+{"n": "3.3", "t": "大量嘔吐", "h": "<ol>\n<li><strong>[胃] 失去 HCl → 壁細胞把 HCO₃⁻ 送進血液沒有對應的 H⁺ 消耗 → 血漿 HCO₃⁻↑ → 代謝性鹼中毒</strong>；也失水失 Cl⁻。</li>\n<li><strong>[腎，第一天] 血漿 HCO₃⁻ 太高 → 濾過的 HCO₃⁻ 超過 PCT 能回收的量 → 尿中排 HCO₃⁻（帶著 Na⁺、K⁺）→ 失 K⁺</strong>。</li>\n<li><strong>[全身] 失水 → 有效循環血量↓ → Ang II↑ → PCT NHE3↑ → HCO₃⁻ 全部被回收 → 鹼中毒維持住</strong>（contraction alkalosis）。</li>\n<li><strong>aldosterone↑ → CD 排 K⁺、排 H⁺↑ → 低血鉀、鹼中毒加重</strong>（尿反而偏酸：paradoxical aciduria）。</li>\n<li><strong>[尿] 腎拚命留 NaCl → 尿 Cl⁻ 很低（&lt; 20 mmol/L）</strong>。</li>\n</ol>\n<div class=\"box key\">\n<div class=\"bh\">低血鉀＋代謝性鹼中毒的四種原因怎麼分（B04）</div>\n<p><strong>驗尿 Cl⁻</strong>：嘔吐 → 腎小管是好的、在留 NaCl → <strong>尿 Cl⁻ 低</strong>；利尿劑作用期間、Bartter、Gitelman → 運輸蛋白被擋或壞了，留不住 → <strong>尿 Cl⁻ 高</strong>。</p>\n</div>"},
+{"n": "2.4", "t": "SIADH", "h": "<ol><li>低張血漿原應抑制 ADH。抗利尿作用持續時，V₂ → cAMP → PKA 訊號增加 AQP2 在頂膜的表現，水回收增加，造成稀釋性低血鈉。</li><li>自由水清除率 = 尿流量 × (1 − 尿滲透壓／血漿滲透壓)。只有尿滲透壓高於血漿時才是負值。</li><li>輕度容量擴張抑制 RAAS 並促進排鈉，臨床常呈正常容量狀態。</li></ol><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC11975258/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "2.5", "t": "中樞性尿崩症（術後）", "h": "<ol>\n<li><strong>[下視丘／後腦下垂體] ADH↓</strong>。</li>\n<li><strong>[principal cell] 沒有 V₂ 訊號 → cAMP↓ → AQP2 被收回細胞內</strong>。</li>\n<li><strong>[CD] 髓質梯度還在，但水過不了 apical 膜 → 大量低張尿（50–100 mOsm/L）</strong>，<strong>C<sub>H₂O</sub> 為正</strong>。</li>\n<li><strong>[血漿] 失去自由水 → 血清滲透壓↑、高血鈉 → 口渴</strong>。</li>\n<li>給 desmopressin（V₂ 促效劑）→ <strong>有效</strong>（腎臟是好的）。</li>\n</ol>"},
+{"n": "1.8", "t": "鋰鹽（腎性尿崩症）", "h": "<ol>\n<li><strong>[principal cell] 鋰經 ENaC 進入細胞</strong>，抑制 GSK-3β 等訊號 → <strong>AQP2 表現↓</strong>、對 ADH 的 cAMP 反應變差。</li>\n<li><strong>[CD] 即使 ADH 增加，AQP2 反應仍不足 → 水回收不到 → 大量稀尿</strong>。</li>\n<li><strong>[全身] 失去自由水 → 血清滲透壓↑ → ADH 分泌更多（但沒用）</strong>；給 desmopressin 無效。</li>\n</ol>"},
+{"n": "3.10", "t": "喝酒", "h": "<ol>\n<li><strong>[下視丘] 酒精抑制 ADH 釋放 → [principal cell] cAMP↓ → AQP2 被收回</strong>。</li>\n<li>→ <strong>water diuresis</strong>：大量稀尿 → 血清滲透壓↑、口渴（宿醉）。</li>\n</ol>"},
+{"n": "3.9", "t": "泡在水裡、水深到脖子", "h": "<ol>\n<li><strong>[下肢] 水的靜水壓把血擠回胸腔 → 回心血量↑ → 心房被撐開</strong>。</li>\n<li><strong>ANP↑</strong>；心房 stretch receptor 經迷走神經 → <strong>ADH↓</strong>；交感↓、灌流↑ → <strong>renin↓ → aldosterone↓</strong>。</li>\n<li>ENaC↓（ANP 上升、aldosterone 下降）、AQP2↓ → <strong>排鈉、排水 → 尿量↑</strong>。</li>\n</ol>"},
+{"n": "4.1", "t": "第一型糖尿病酮酸中毒（DKA）", "h": "<ol><li>胰島素不足使血糖及酮酸增加。濾過葡萄糖超過回收能力後引起滲透性利尿，水、鈉、鉀流失。含糖的尿液滲透壓仍可很高。</li><li>低血容量刺激 renin、醛固酮及 ADH。酮酸消耗 HCO₃⁻，濾過負荷隨血漿 HCO₃⁻ 下降而減少，過度通氣使 PaCO₂ 下降。</li><li>近端小管增加麩醯胺代謝，排出 NH₄⁺ 並補充新 HCO₃⁻。嚴重腎損傷時此反應可能受限。</li><li>胰島素不足減少細胞攝鉀，高張狀態促使鉀外移，所以血鉀可正常或偏高。胰島素作用恢復後，鉀進入細胞，血鉀可能迅速下降。</li></ol><p><a href=\"https://doi.org/10.2337/dci24-0032\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "4.2", "t": "早期糖尿病的 hyperfiltration", "h": "<ol>\n<li><strong>[PCT] 長期高血糖 → 鈉糖共同運輸增加 → glucose 回收↑，每回收一個 glucose 也帶走 Na⁺ → PCT Na⁺ 再吸收↑（hyper-reabsorption）</strong>。</li>\n<li><strong>[Macula densa] 送來的 NaCl↓ → 細胞內 Cl⁻↓ → ATP／adenosine↓、NO↑ → afferent 擴張</strong>；RAS 使 efferent 收縮。</li>\n<li><strong>[腎小球] 上游打開、下游收緊 → P<sub>GC</sub>↑ → GFR↑（hyperfiltration）</strong>。</li>\n<li>長期高壓可能 → 濾過屏障受損 → 蛋白尿 → 腎元壞掉 → GFR 下降 → CKD。</li>\n<li><strong>SGLT2i 剛好擋在第 1 步 → 把 NaCl 送回 macula densa → afferent 收縮 → 矯正</strong>；ACEI／ARB 放鬆 efferent。</li>\n</ol>"},
+{"n": "1.5", "t": "SGLT2 inhibitor", "h": "<ol><li>近端前段 SGLT2 以 1 Na⁺ 配 1 葡萄糖共同運輸。抑制後，後段 SGLT1 仍能回收部分葡萄糖，其餘由尿排出並引起滲透性利尿。</li><li>緻密斑收到更多 NaCl，促進 ATP／腺苷訊號。典型高過濾模型下，A₁ 受體使入球小動脈收縮，降低腎小球內壓。不同患者也可能有出球擴張的貢獻。</li><li>GFR 初期常小幅下降。排鈉作用可隨遠端代償而減弱，不能據此推論 renin 必然下降。</li></ol><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC10475968/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "2.6", "t": "Bartter syndrome（TAL 零件壞掉）", "h": "<ol><li>粗升支 NKCC2 失功能使 NaCl 回收下降，K⁺ 回流形成的管腔正電位減弱，Ca²⁺ 旁細胞回收減少。髓質滲透梯度也減弱。</li><li>緻密斑 NKCC2 訊號減弱及鹽分流失促進 renin 分泌。遠端鈉輸送增加和醛固酮上升一起促進排鉀及排酸。</li><li>其他亞型可涉及 ROMK、ClC-Kb 或 barttin，尿鈣與血鎂表現不完全相同。</li></ol><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6007694/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "2.7", "t": "Gitelman syndrome（NCC 失功能）", "h": "<p><strong>壞掉的零件</strong>：DCT 的 <strong>NCC</strong>（像長期吃 thiazide）。</p>\n<ol>\n<li><strong>[DCT 細胞內] Na⁺ 進不來 → 細胞內 Na⁺↓ → NCX1 把 Ca²⁺ 打出去更快 → TRPV5 回收 Ca²⁺↑ → 低尿鈣</strong>；失鹽使 PCT 回收↑，Ca²⁺ 也跟著被回收。</li>\n<li><strong>[DCT] TRPM6 下調 → 低血鎂</strong>（B07：低血鎂＋低血鉀）。</li>\n<li><strong>[全身] 失鹽 → renin↑ → aldosterone↑</strong>。</li>\n<li><strong>[CD] Na⁺ 送下來＋aldosterone → 低血鉀、代謝性鹼中毒</strong>。</li>\n<li>TAL 正常 → 濃縮能力正常，症狀比 Bartter 輕、比 Bartter 常見。</li>\n</ol>"},
+{"n": "2.8", "t": "Gordon syndrome（PHA-II，NCC 活性增加）", "h": "<ol><li>WNK1、WNK4、KLHL3 或 CUL3 的致病變異可增強 WNK–SPAK/OSR1 訊號，增加 NCC 磷酸化與 NaCl 回收。</li><li>體液擴張抑制 renin。高血鉀會刺激醛固酮，因此實測濃度不固定。</li><li>送往連接小管與集合管的鈉減少，排鉀受限。高血鉀又減少產氨和淨排酸，出現高氯性代謝性酸中毒。</li></ol><p><a href=\"https://www.ncbi.nlm.nih.gov/books/NBK65707/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "2.9", "t": "PHA-I（ENaC 或 MR 失功能）", "h": "<ol>\n<li><strong>[CD] 沒有 ENaC（或 aldosterone 無法作用）→ Na⁺ 回收不到 → 管腔不負</strong>。</li>\n<li>→ <strong>排 K⁺↓、排 H⁺↓ → 高血鉀、代謝性酸中毒</strong>。</li>\n<li><strong>[全身] 嚴重失鹽 → 新生兒低血壓、脫水 → renin↑↑ → aldosterone↑↑</strong>（但沒有東西可以作用）。</li>\n</ol>"},
+{"n": "3.4", "t": "單側腎動脈狹窄（2K1C）", "h": "<ol>\n<li><strong>[被夾的腎] afferent 灌流壓↓ → JG cell 細胞內 Ca²⁺↓ → renin↑</strong>；流到 macula densa 的 NaCl↓ → PGE₂ → renin 再↑。</li>\n<li><strong>[全身] Ang II↑ → 血管收縮 → 高血壓；aldosterone↑ → ENaC↑ → 排 K⁺↑（可能低血鉀）</strong>。</li>\n<li><strong>[對側正常腎] 看到的是高血壓 → pressure natriuresis：灌流壓↑ → 髓質血流與間質靜水壓↑ → PCT 回收↓ → 排鹽水</strong>。</li>\n<li>→ 體液沒有明顯增加 → <strong>心房沒被撐開 → ANP 大致不變</strong>。</li>\n<li>被夾的腎一直看到低壓 → <strong>renin 持續高</strong>（renin-dependent）。</li>\n</ol>"},
+{"n": "3.5", "t": "唯一的腎動脈狹窄（1K1C）", "h": "<ol><li>初期狹窄後灌流壓下降，renin 和 Ang II 增加。缺少對側正常腎協助排鈉，細胞外液逐漸擴張。</li><li>心房牽張促使 ANP 分泌。血壓回升及容量擴張會抑制 renin，血壓可持續偏高。實際時程取決於狹窄程度與攝鹽量。</li></ol>"},
+{"n": "3.6", "t": "腎質量減少（單腎、切除 70%、CKD）與鹽敏感", "h": "<ol><li>殘存腎元提高單一腎元濾過率，仍未必能完全補償腎元數量的下降。</li><li>高鹽負荷下，鈉水滯留使細胞外液擴張，直到較高的灌流壓能使排鈉量追上攝入量。單腎者並非一定出現這種變化。</li></ol>"},
+{"n": "3.7", "t": "慢性高血壓（腎功能正常）", "h": "<ol>\n<li><strong>[afferent] 血壓高 → 平滑肌被撐開 → stretch-activated 通道 → Ca²⁺ 進入 → 收縮（myogenic）</strong>；長期 → 平滑肌增厚。</li>\n<li><strong>[JG cell] 被撐開、細胞內 Ca²⁺↑ → renin 活性↓</strong>。</li>\n<li>結果：腎小球被保護，autoregulation 的範圍往高壓移。</li>\n</ol><p>臨床高血壓的 renin 可高、正常或低，取決於病因及用藥。</p>"},
+{"n": "3.8", "t": "高鉀飲食降血壓", "h": "<ol>\n<li><strong>[DCT] 血鉀↑ → basolateral K⁺ 通道（Kir4.1/5.1）讓 K⁺ 不易離開 → 細胞去極化 → Cl⁻ 留在細胞內 → 細胞內 Cl⁻↑</strong>。</li>\n<li><strong>→ WNK 被抑制 → SPAK 不再磷酸化 NCC → NCC 活性下降</strong>。</li>\n<li><strong>[DCT 管腔] NaCl 往下送 → [CD] ENaC 有 Na⁺ 可回收 → 管腔變負 → 排 K⁺↑</strong>（把多吃的 K⁺ 排掉）。</li>\n<li><strong>同時排鈉↑ → 血壓↓</strong>（高血壓者明顯）。腎病病人排鉀能力差，要小心高血鉀。</li>\n</ol>"},
+{"n": "4.4", "t": "肝硬化病人用 furosemide", "h": "<ol><li>肝硬化伴內臟血管擴張時，有效動脈血量可能不足。過度利尿加重低灌流，刺激 RAAS，並可增加尿素回收，使 BUN 上升。</li><li>遠端鈉輸送增加、醛固酮偏高，促進排鉀與排酸。低血鉀促進近端小管產氨，部分氨進入腎靜脈。</li><li>肝臟清除能力下降使高血氨風險增加。鹼血症提高非離子型 NH₃ 的比例，血氨數值本身無法確診肝性腦病。</li></ol><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC5107182/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "4.5", "t": "慢性呼吸性酸中毒（COPD）的腎代償", "h": "<ol><li>PaCO₂ 持續升高，腎小管細胞內 CO₂ 水合產生 H⁺ 和 HCO₃⁻。近端 NHE3 促進 H⁺ 分泌，以回收已濾過的 HCO₃⁻。</li><li>近端產氨及 α 型介在細胞排酸增加。H⁺ 以 NH₄⁺ 和可滴定酸形式排出，腎臟可補充新的 HCO₃⁻。</li><li>淨排酸量 = 尿 NH₄⁺ + 可滴定酸 − 尿 HCO₃⁻，均以單位時間排出量計。達新穩態後淨排酸又趨近每日酸負荷。</li></ol><p><a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC8116912/\" target=\"_blank\" rel=\"noopener noreferrer\">參考資料</a></p>"},
+{"n": "4.6", "t": "剛到高山（過度換氣）", "h": "<ol>\n<li><strong>[頸動脈體] PaO₂↓ → 過度換氣 → PaCO₂↓ → 呼吸性鹼中毒</strong>。</li>\n<li><strong>[腎小管細胞] 細胞內 CO₂↓ → H⁺ 產生↓ → NHE3、H⁺-ATPase 介導的 H⁺ 分泌↓ → 濾過的 HCO₃⁻ 回收不完 → 排 HCO₃⁻（尿變鹼）</strong>；type B intercalated cell 也分泌 HCO₃⁻。</li>\n<li><strong>[血漿] 鹼血症 → albumin 上的 H⁺ 離開、空出的負電荷位置去抓 Ca²⁺ → 游離 Ca²⁺↓ → 手腳發麻</strong>。</li>\n<li>Acetazolamide 抑制碳酸酐酶，使尿中 HCO₃⁻ 排泄增加。</li>\n</ol>"},
+{"n": "4.7", "t": "CKD 的礦物質骨病變", "h": "<ol>\n<li><strong>[腎] 腎元減少 → 腎製造的 klotho↓；近端小管的 1α-hydroxylase（CYP27B1）↓ → 1,25-(OH)₂D↓</strong>。</li>\n<li><strong>[骨] 磷排不太出去的早期 → osteocyte 分泌 FGF23↑</strong>。</li>\n<li><strong>[PCT] FGF23 ＋ klotho → FGFR1 → ERK1/2、SGK1 → NHERF-1 磷酸化 → NaPi-2a 被內吞降解 → 磷回收↓ → 排磷↑</strong>；同時 <strong>FGF23 抑制 1α-hydroxylase → 活性 D 更低</strong>。</li>\n<li><strong>[腸] 活性 D↓ → 鈣吸收↓ → 血鈣↓ → [副甲狀腺] CaSR 感受到 → PTH↑</strong>；PTH 經 PKA、PKC 也讓 NaPi-2a 降解 → 再排磷。</li>\n<li><strong>早期：FGF23、PTH 撐住 → 血磷正常</strong>。</li>\n<li><strong>晚期：腎元太少，再多 FGF23、PTH 也排不出去 → 血磷↑ → 和鈣結合沉積 → 血管鈣化</strong>；PTH 長期高 → 骨頭被溶蝕。</li>\n</ol>\n<table>\n<thead>\n<tr>\n<th>Klotho</th>\n<th>FGF23</th>\n<th>PTH</th>\n<th>1α-hydroxylase</th>\n<th>1,25-(OH)₂D</th>\n<th>血磷（早）</th>\n<th>血磷（晚）</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>↓</td>\n<td>↑</td>\n<td>↑</td>\n<td>↓</td>\n<td>↓</td>\n<td>正常</td>\n<td>↑</td>\n</tr>\n</tbody>\n</table>"},
+{"n": "4.8", "t": "抑制 FGF23 後 24 小時內", "h": "<ol>\n<li><strong>[PCT] FGF23 訊號沒了 → NHERF-1 不再被磷酸化 → NaPi-2a 回到 apical 膜 → 磷回收↑ → 尿磷↓、血磷↑</strong>。</li>\n<li><strong>[PCT] 1α-hydroxylase 的抑制解除 → 1,25-(OH)₂D↑</strong> → 腸道鈣磷吸收↑。</li>\n</ol>"},
+{"n": "4.3", "t": "高蛋白飲食", "h": "<ol><li>近端小管利用 Na⁺ 梯度回收胺基酸，送達緻密斑的 NaCl 可減少，管球回饋使入球阻力降低，GFR 增加。</li><li>肝臟將多餘氮轉為尿素，穩態下尿素排出量增加。</li></ol>"}
+],P:[
+{"n": "0.1", "t": "近曲小管（PCT）：回收 60–65% 的 Na⁺", "h": "<table>\n<thead>\n<tr>\n<th>位置</th>\n<th>運輸蛋白</th>\n<th>驅動力</th>\n<th>運送</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Apical</td>\n<td><strong>NHE3</strong></td>\n<td>細胞內 Na⁺ 低</td>\n<td>Na⁺ 進、<strong>H⁺ 出</strong></td>\n</tr>\n<tr>\n<td>Apical</td>\n<td><strong>SGLT2</strong>（前段，1 Na⁺:1 glucose）、SGLT1（後段，2:1）</td>\n<td>細胞內 Na⁺ 低</td>\n<td>Glucose 跟著 Na⁺ 進</td>\n</tr>\n<tr>\n<td>Apical</td>\n<td>NaPi-2a、Na⁺-胺基酸 cotransporter</td>\n<td>細胞內 Na⁺ 低</td>\n<td>磷、胺基酸</td>\n</tr>\n<tr>\n<td>管腔＋細胞</td>\n<td><strong>Carbonic anhydrase</strong></td>\n<td>—</td>\n<td>管腔 H⁺ + HCO₃⁻ → CO₂ + H₂O；細胞內反過來</td>\n</tr>\n<tr>\n<td>Basolateral</td>\n<td><strong>NBCe1</strong></td>\n<td>細胞內 HCO₃⁻</td>\n<td>HCO₃⁻ 回血液</td>\n</tr>\n<tr>\n<td>細胞內</td>\n<td>Glutaminase 等酵素</td>\n<td>酸中毒、低血鉀時活化</td>\n<td>Glutamine → <strong>2 NH₄⁺ + 2 HCO₃⁻（新的）</strong></td>\n</tr>\n<tr>\n<td>跨細胞與細胞間</td>\n<td>AQP1（跨細胞）、旁細胞路徑</td>\n<td>溶質回收造成局部滲透梯度</td>\n<td><strong>水跟著走</strong>；水走了以後管腔的 Ca²⁺、K⁺、urea 濃度上升 → 被動跟著回收</td>\n</tr>\n</tbody>\n</table>\n<p><strong>產生的狀態</strong>：管腔液維持等滲；Na⁺、HCO₃⁻、glucose 大量被拿走。<strong>Ang II（AT1）與交感（α₁）活化 NHE3</strong> → 體液不足時 PCT 拿得更多。</p>"},
+{"n": "0.2", "t": "粗升支（TAL）：回收 25–30%，製造管腔正電位", "h": "<ol>\n<li><strong>NKCC2</strong>（apical）：靠細胞內 Na⁺ 低，一次帶 <strong>1 Na⁺ + 1 K⁺ + 2 Cl⁻</strong> 進細胞。</li>\n<li>管腔 K⁺ 只有約 4 mM，不夠 NKCC2 用 → <strong>ROMK 把 K⁺ 送回管腔</strong>（K⁺ recycling），NKCC2 才能繼續轉。</li>\n<li>Cl⁻ 經 basolateral <strong>CLC-Kb（需要 barttin）</strong> 出細胞；Na⁺ 經 Na⁺-K⁺ ATPase 出細胞。</li>\n<li>淨結果：<strong>正電荷（K⁺）回到管腔、負電荷（Cl⁻）往血液走 → 管腔帶正電（約 +10 mV）</strong>。</li>\n<li><strong>管腔正電位把 Na⁺、Ca²⁺、Mg²⁺ 從細胞間（claudin-16/19）推回血液</strong>——Ca²⁺ 的 20–25%、<strong>Mg²⁺ 的約 65%</strong> 在這裡回收。</li>\n<li>TAL <strong>不透水</strong> → 管內液越來越稀（diluting segment）、髓質間質越來越濃（尿液濃縮的動力）。</li>\n<li><strong>Macula densa</strong> 是 TAL 末端的特化細胞，<strong>也用 NKCC2 感受管腔 NaCl</strong>。</li>\n</ol>\n<p>NKCC2、ROMK、ClC-Kb 或 barttin 異常均可降低粗升支的 NaCl 回收，嚴重程度及尿鈣表現因亞型而異。</p>"},
+{"n": "0.3", "t": "遠曲小管（DCT）：回收 5–7%，Ca²⁺ 與 Mg²⁺ 的最終調控", "h": "<table>\n<thead>\n<tr>\n<th>位置</th>\n<th>運輸蛋白</th>\n<th>驅動力</th>\n<th>重點</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Apical</td>\n<td><strong>NCC</strong>（Na⁺-Cl⁻）</td>\n<td>細胞內 Na⁺ 低</td>\n<td>Thiazide 的標的；<strong>WNK–SPAK 磷酸化才活化</strong></td>\n</tr>\n<tr>\n<td>Apical</td>\n<td><strong>TRPV5</strong></td>\n<td>細胞內 Ca²⁺ 極低（被 calbindin 抓住、被打出去）</td>\n<td>Ca²⁺ 進細胞</td>\n</tr>\n<tr>\n<td>Basolateral</td>\n<td><strong>NCX1</strong>（3 Na⁺ 進 : 1 Ca²⁺ 出）、PMCA</td>\n<td><strong>NCX1 靠「細胞外 Na⁺ 高、細胞內 Na⁺ 低」的梯度</strong></td>\n<td>Ca²⁺ 出細胞</td>\n</tr>\n<tr>\n<td>Apical</td>\n<td><strong>TRPM6</strong></td>\n<td>—</td>\n<td>Mg²⁺ 回收（EGF 促進）</td>\n</tr>\n<tr>\n<td>Basolateral</td>\n<td>Kir4.1/5.1（K⁺ 通道）</td>\n<td>—</td>\n<td>決定膜電位 → 決定細胞內 Cl⁻ → 決定 WNK 活性</td>\n</tr>\n</tbody>\n</table>\n<div class=\"box key\">\n<div class=\"bh\">NCC 的開關：細胞內 Cl⁻</div>\n<ul>\n<li><strong>血鉀低</strong> → basolateral K⁺ 通道讓膜<strong>過極化</strong> → Cl⁻ 被推出細胞 → <strong>細胞內 Cl⁻↓ → WNK 活化 → SPAK → NCC 磷酸化（打開）</strong>。</li>\n<li><strong>血鉀高</strong> → 膜去極化 → 細胞內 Cl⁻↑ → WNK 被抑制 → <strong>NCC 活性下降</strong>。</li>\n<li>WNK4 可透過 SPAK／OSR1 增加 NCC 磷酸化，細胞內 Cl⁻ 升高可抑制這條路徑。</li>\n</ul>\n</div>"},
+{"n": "0.4", "t": "集尿管 principal cell：最後 2–5% 的 Na⁺，決定排鉀", "h": "<ol>\n<li><strong>ENaC</strong>（apical）只讓 Na⁺ 進細胞、<strong>沒有陰離子跟著</strong> → 正電荷離開管腔 → <strong>管腔帶負電（−10 到 −50 mV）</strong>。這是 electrogenic 的。</li>\n<li>Basolateral Na⁺-K⁺ ATPase 把 Na⁺ 打出去、把 <strong>K⁺ 打進細胞</strong> → 細胞內 K⁺ 很高。</li>\n<li>細胞內 K⁺ 高 ＋ <strong>管腔負電位吸引正電荷</strong> → K⁺ 經 <strong>ROMK</strong>（流量大時加 <strong>BK channel</strong>）流到管腔 → <strong>排鉀</strong>。</li>\n<li>管腔流速快 → 分泌出來的 K⁺ 立刻被沖走 → 管腔 K⁺ 維持低 → 濃度梯度維持 → 排更多。</li>\n</ol>\n<p><strong>排鉀的三個驅動力：① 管腔有多少 Na⁺ 給 ENaC 回收（決定管腔負電位）② aldosterone（ENaC 和 pump 的數量）③ 管腔流速。</strong></p>\n<div class=\"box key\">\n<div class=\"bh\">Aldosterone 的分子機制</div>\n<p>Aldosterone → 細胞內 <strong>mineralocorticoid receptor（MR）</strong> → 轉錄 <strong>SGK1</strong> → SGK1 磷酸化 <strong>Nedd4-2</strong> → Nedd4-2 失去作用 → <strong>ENaC 不會被 ubiquitin 標記、不被移除</strong> → 膜上 ENaC 數量↑。同時 Na⁺-K⁺ ATPase、ROMK 也增加。<br />\n<strong>ANP</strong> 則經 cGMP 抑制 ENaC（方向相反）。<br />\n<strong>ADH（V₂ → cAMP → PKA）</strong> 讓 AQP2 插上 apical 膜；也增加 ENaC。</p>\n</div>"},
+{"n": "0.5", "t": "集尿管 type A intercalated cell：排酸", "h": "<ol>\n<li>細胞內 CO₂ + H₂O → carbonic anhydrase → H⁺ + HCO₃⁻。</li>\n<li><strong>H⁺</strong> 經 apical <strong>H⁺-ATPase</strong>（aldosterone 促進）與 <strong>H⁺-K⁺ ATPase</strong>（同時回收 K⁺）送入管腔；<strong>管腔負電位幫忙把 H⁺ 推出去</strong>。</li>\n<li><strong>新的 HCO₃⁻</strong> 經 basolateral <strong>AE1（換 Cl⁻）</strong> 回血液。</li>\n<li>管腔的 H⁺ 被 HPO₄²⁻（titratable acid）和 <strong>NH₃</strong>（變成 NH₄⁺ 被困住）接走，才不會讓管腔 pH 低於 4.5。</li>\n</ol>\n<p><strong>所以 principal cell 的 ENaC 越活躍（管腔越負），intercalated cell 越容易排 H⁺；ENaC 受抑時，排鉀及排酸的驅動力降低。</strong></p>"},
+{"n": "0.6", "t": "Juxtaglomerular apparatus：感應器", "h": "<table>\n<thead>\n<tr>\n<th>Macula densa 細胞內 Cl⁻（經 NKCC2 進來）</th>\n<th>釋放</th>\n<th>Afferent</th>\n<th>Renin</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>高</strong>（流到這裡的 NaCl 多）</td>\n<td>ATP → <strong>adenosine（A₁ 受體，平滑肌 Ca²⁺↑）</strong></td>\n<td><strong>收縮</strong> → GFR↓</td>\n<td>↓</td>\n</tr>\n<tr>\n<td><strong>低</strong>（NaCl 少，或 NKCC2 被擋）</td>\n<td><strong>COX-2 → PGE₂</strong>、nNOS → NO</td>\n<td>擴張 → GFR↑</td>\n<td><strong>↑</strong></td>\n</tr>\n</tbody>\n</table>\n<p><strong>JG cell 分泌 renin 的細胞內開關</strong>：<br />\n- <strong>cAMP↑ → renin↑</strong>：交感 β₁、PGE₂（EP 受體）都是走這條。<br />\n- <strong>細胞內 Ca²⁺↑ → renin↓</strong>（Ca²⁺ paradox）：afferent 被撐開（高血壓）、Ang II（AT1）、adenosine 都讓 Ca²⁺ 上升。</p>"},
+{"n": "0.7", "t": "K⁺ 與 H⁺ 的細胞內外交換", "h": "<table>\n<thead>\n<tr>\n<th>改變</th>\n<th>細胞層級的機制</th>\n<th>結果</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>無機酸所致代謝性酸中毒</td>\n<td>跨膜離子轉運改變，K⁺ 可移到細胞外。酮酸中毒須另考慮胰島素缺乏及高張狀態</td>\n<td><strong>血鉀↑</strong></td>\n</tr>\n<tr>\n<td>鹼中毒</td>\n<td>相反</td>\n<td>血鉀↓</td>\n</tr>\n<tr>\n<td>缺 insulin</td>\n<td>Insulin 原本活化 Na⁺-K⁺ ATPase 把 K⁺ 打進細胞</td>\n<td>血鉀↑（總鉀可能↓）</td>\n</tr>\n<tr>\n<td>高滲透壓</td>\n<td>水被拉出細胞，K⁺ 跟著被帶出（solvent drag），細胞內 K⁺ 濃度也上升</td>\n<td>血鉀↑</td>\n</tr>\n<tr>\n<td><strong>低血鉀</strong></td>\n<td>細胞內 K⁺ 出去、H⁺ 進來 → <strong>PCT 細胞內酸化</strong> → glutaminase 活化</td>\n<td><strong>NH₄⁺ 合成↑、新 HCO₃⁻↑</strong> → 鹼中毒更嚴重</td>\n</tr>\n</tbody>\n</table>"}
+]};
 const LS='renalArrow.v1';let st={wrong:{},seen:0,correct:0};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)st=j}catch(e){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
@@ -302,25 +177,27 @@ const slip=document.getElementById('slip'),mode=document.getElementById('mode'),
 let cur=-1,seqI=-1,picks=[],done=false;
 function pickNext(){
  const m=mode.value;let pool=S.map((_,i)=>i);
- if(m==='wrong'){pool=pool.filter(i=>st.wrong[i]);if(!pool.length){mode.value='all';pool=S.map((_,i)=>i)}}
+ if(m==='wrong'){pool=pool.filter(i=>st.wrong[i]);if(!pool.length)return -1;}
  if(m==='seq'){seqI=(seqI+1)%S.length;return seqI}
  if(pool.length>1)pool=pool.filter(i=>i!==cur);
  return pool[Math.floor(Math.random()*pool.length)];
 }
 function showStat(){const w=Object.keys(st.wrong).length;stat.textContent=`作答 ${st.seen} 題・全對 ${st.correct}・待複習 ${w} 個情境`}
 function render(){
+ if(cur<0){slip.classList.remove('done');slip.innerHTML='<div class="head">目前沒有待複習的情境。</div>';showStat();return}
  const s=S[cur];picks=s.r.map(()=>null);done=false;slip.classList.remove('done');
  slip.innerHTML=`<div class="head"><div class="meta"><span>情境 ${cur+1} / ${S.length}</span><span>${s.tag?'考古 '+esc(s.tag):'延伸練習'}</span></div>
  <div class="case">${esc(s.t)}</div><p class="hint">${esc(s.h)}</p></div>
  <div id="rows">${s.r.map((r,i)=>{const a=Array.isArray(r[1])?r[1]:[r[1]];return `<div class="row" id="r${i}">
  <div class="lab" data-ans="${esc('答案 '+a.map(x=>sym[x]).join(' 或 '))}">${esc(r[0])}</div><div class="tg" role="group" aria-label="${esc(r[0])}">${['u','d','n'].map(v=>`<button type="button" data-i="${i}" data-v="${v}" aria-pressed="false" aria-label="${{u:'上升',d:'下降',n:'不太變'}[v]}">${sym[v]}</button>`).join('')}</div>
  <div class="why">${esc(r[2])}</div></div>`}).join('')}</div>
- <div class="foot"><button class="go" id="go" type="button" disabled>揭曉</button><button class="ghost" id="skip" type="button">換一題</button><span class="verdict" id="verdict"></span></div>`;
+ <div class="foot"><button class="go" id="go" type="button" disabled>揭曉</button><button class="ghost" id="skip" type="button">換一題</button><span class="verdict" id="verdict"></span></div>
+ <div class="chain"><div class="cht">完整推演</div>${CHAIN.X[cur].h}</div>`;
  showStat();
 }
 slip.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='skip'){cur=pickNext();render();return}
+ if(b.id==='skip'){cur=pickNext();render();slip.scrollIntoView({block:'start'});return}
  if(b.id==='go'){if(done){cur=pickNext();render();window.scrollTo({top:0,behavior:'smooth'});return}reveal();return}
  if(b.dataset.v&&!done){const i=+b.dataset.i;picks[i]=b.dataset.v;
   b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
@@ -335,10 +212,11 @@ function reveal(){
  const v=document.getElementById('verdict');v.textContent=all?'全對！':`${ok} / ${s.r.length} 對`;v.className='verdict '+(all?'ok':'bad');
  const g=document.getElementById('go');g.textContent='下一題';g.disabled=false;
  slip.querySelectorAll('.tg button').forEach(x=>x.disabled=true);
- showStat();
+ showStat();slip.scrollIntoView({block:'start'});
 }
 mode.addEventListener('change',()=>{seqI=-1;cur=pickNext();render()});
-document.getElementById('reset').addEventListener('click',()=>{st={wrong:{},seen:0,correct:0};save();showStat()});
+document.getElementById('reset').addEventListener('click',()=>{if(!confirm('清除腎臟箭頭推理的作答及錯題紀錄？'))return;st={wrong:{},seen:0,correct:0};save();if(mode.value==='wrong'){cur=-1;render()}else showStat()});
+document.getElementById('partsBody').innerHTML=CHAIN.P.map(p=>`<div class="cht2">${p.n} ${p.t}</div>${p.h}`).join('');
 cur=pickNext();render();
 }
 </script>
